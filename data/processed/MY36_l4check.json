@@ -18,7 +18,7 @@
  "coherent": false,
  "settings": {
   "l4_after_l3": true,
-  "l4_check": "clause",
+  "l4_check": "way",
   "model": "claude-opus-5-5",
   "backend": "claude-cli"
  }

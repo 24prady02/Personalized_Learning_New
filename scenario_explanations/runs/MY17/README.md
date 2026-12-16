@@ -1154,7 +1154,7 @@ Root-cause walk: held on [], broken at [], prerequisites {'array_initializer': [
 - loop_control: L3 via relation_to_neighbour "The loop visits each index from 0 to a.length - 1 and adds that element to sum; With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
 - loop_variable: L3 via purpose_of_the_whole "The loop visits each index from 0 to a.length - 1 and adds that element to sum; so the loop runs once more and prints Total: 20, with no other change to the code"
 
-**Stop:** max depth at depth 3; prompts {'prune': 18, 'label': 37}, fresh model calls 0, cache hits 55
+**Stop:** max depth at depth 3; prompts {'prune': 18, 'label': 37}, fresh model calls 1, cache hits 55
 
 ### Held misconceptions
 (none)
@@ -1187,9 +1187,39 @@ Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the la
 
 The base level is L3, so the answer is checked once against the question. Scope of the question (what the code and the question contain): concepts accumulator_pattern, array_bounds, array_declaration, array_initializer, array_traversal, assignment, block, boolean_expression, comparison_operators, compound_assignment, control_flow, data_structure, data_type, declaration, expression, for_loop, identifier, increment_operators, indexing, int, length_field, literal, loop_body, loop_control, loop_scope, loop_variable, primitive_type, println, standard_output, statement, string_concatenation, string_conversion, string_literal, variable; code elements `" ( ) + ++ += , . : ; < = System Total [ ] a for i int length out println sum { }`
 
-Rules pick the clauses that hold something new to the code and the question (a code token or construct, a concept named by its exact name or a code token, an input condition, a generalization). Each such clause is put to the model once: is it the task, or does it go beyond the question and the program? One clause confirmed as beyond gives L4.
-
-No clause of the answer holds anything new, so nothing was asked.
+Every L4 way of every component was put to the model in one question (beyond / within / not shown). A beyond label counts only with a confidence above the floor, on clauses that are not all clauses of a held misconception, and when the rules find something new in its clauses:
+| concept | way | label | clauses | confidence | new thing (model) | new kinds (rules) | counts | why |
+|---|---|---|---|---|---|---|---|---|
+| array_traversal | predict a change | not shown |  | 0.7 |  |  | no | not shown |
+| array_traversal | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| array_traversal | transfer to a new program | not shown |  | 0.9 |  |  | no | not shown |
+| array_traversal | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| array_traversal | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| array_traversal | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| for_loop | predict a change | within | c3, c4 | 0.5 |  |  | no | within |
+| for_loop | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| for_loop | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| for_loop | transfer to a new program | not shown |  | 0.9 |  |  | no | not shown |
+| for_loop | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| for_loop | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| for_loop | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| for_loop | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| length_field | predict a change | within | c3, c4 | 0.75 |  |  | no | within |
+| length_field | transfer to a new program | not shown |  | 0.8 |  |  | no | not shown |
+| length_field | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| length_field | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| length_field | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| loop_body | predict a change | not shown |  | 0.9 |  |  | no | not shown |
+| loop_body | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| loop_body | transfer to a new program | not shown |  | 0.9 |  |  | no | not shown |
+| loop_control | predict a change | within | c3, c4 | 0.45 |  |  | no | within |
+| loop_control | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| loop_control | transfer to a new program | not shown |  | 0.9 |  |  | no | not shown |
+| loop_control | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| loop_control | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| loop_variable | predict a change | not shown |  | 0.85 |  |  | no | not shown |
+| loop_variable | transfer to a new program | not shown |  | 0.9 |  |  | no | not shown |
+| loop_variable | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
 
 **Final overall level: L3** (decided by: largest share)
 
@@ -2380,7 +2410,7 @@ start concepts (3): array_traversal, for_loop, loop_control
  "unexplained_clauses": [],
  "stop_reason": "max depth",
  "depth_reached": 3,
- "llm_calls": 0,
+ "llm_calls": 1,
  "llm_cache_hits": 55,
  "llm_calls_by_step": {
   "prune": 18,

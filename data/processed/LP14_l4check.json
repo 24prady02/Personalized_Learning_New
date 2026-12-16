@@ -44,8 +44,301 @@
    "println"
   ]
  },
- "mode": "clause",
- "clauses": [],
+ "ways": [
+  {
+   "concept": "for_loop",
+   "way": "predict a change",
+   "edge": "lvl:for_loop@L4#0",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.9,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "for_loop",
+   "way": "diagnose an error",
+   "edge": "lvl:for_loop@L4#1",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "for_loop",
+   "way": "diagnose an error",
+   "edge": "lvl:for_loop@L4#2",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "for_loop",
+   "way": "transfer to a new program",
+   "edge": "lvl:for_loop@L4#3",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "for_loop",
+   "way": "diagnose an error",
+   "edge": "lvl:for_loop@L4#4",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "for_loop",
+   "way": "diagnose an error",
+   "edge": "lvl:for_loop@L4#5",
+   "label": "within",
+   "clauses": [
+    1,
+    2,
+    3
+   ],
+   "confidence": 0.85,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "within"
+  },
+  {
+   "concept": "for_loop",
+   "way": "diagnose an error",
+   "edge": "lvl:for_loop@L4#6",
+   "label": "within",
+   "clauses": [
+    4,
+    5
+   ],
+   "confidence": 0.9,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "within"
+  },
+  {
+   "concept": "for_loop",
+   "way": "diagnose an error",
+   "edge": "lvl:for_loop@L4#7",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "increment_operators",
+   "way": "predict a change",
+   "edge": "lvl:increment_operators@L4#0",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.9,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "increment_operators",
+   "way": "transfer to a new program",
+   "edge": "lvl:increment_operators@L4#1",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "increment_operators",
+   "way": "diagnose an error",
+   "edge": "lvl:increment_operators@L4#2",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "increment_operators",
+   "way": "diagnose an error",
+   "edge": "lvl:increment_operators@L4#3",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "loop_body",
+   "way": "predict a change",
+   "edge": "lvl:loop_body@L4#0",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.8,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "loop_body",
+   "way": "diagnose an error",
+   "edge": "lvl:loop_body@L4#1",
+   "label": "within",
+   "clauses": [
+    4,
+    5
+   ],
+   "confidence": 0.9,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "within"
+  },
+  {
+   "concept": "loop_body",
+   "way": "transfer to a new program",
+   "edge": "lvl:loop_body@L4#2",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.9,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "loop_control",
+   "way": "predict a change",
+   "edge": "lvl:loop_control@L4#0",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.85,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "loop_control",
+   "way": "diagnose an error",
+   "edge": "lvl:loop_control@L4#1",
+   "label": "within",
+   "clauses": [
+    1,
+    2,
+    3
+   ],
+   "confidence": 0.85,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "within"
+  },
+  {
+   "concept": "loop_control",
+   "way": "transfer to a new program",
+   "edge": "lvl:loop_control@L4#2",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "loop_control",
+   "way": "diagnose an error",
+   "edge": "lvl:loop_control@L4#3",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.9,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "loop_control",
+   "way": "diagnose an error",
+   "edge": "lvl:loop_control@L4#4",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "loop_variable",
+   "way": "predict a change",
+   "edge": "lvl:loop_variable@L4#0",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.7,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "loop_variable",
+   "way": "transfer to a new program",
+   "edge": "lvl:loop_variable@L4#1",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.9,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "loop_variable",
+   "way": "diagnose an error",
+   "edge": "lvl:loop_variable@L4#2",
+   "label": "within",
+   "clauses": [
+    2,
+    3
+   ],
+   "confidence": 0.85,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "within"
+  }
+ ],
  "final": "L3",
  "by": "largest share",
  "components": {
@@ -62,7 +355,7 @@
  "coherent": true,
  "settings": {
   "l4_after_l3": true,
-  "l4_check": "clause",
+  "l4_check": "way",
   "model": "claude-opus-5-5",
   "backend": "claude-cli"
  }

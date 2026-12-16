@@ -15,7 +15,7 @@ The method has eight stages. This README and the README of every scenario use th
 | 5 | root cause | no | `src/traverse.py` |
 | 6 | level of each concept (L0 to L3) | no | `src/traverse.py` |
 | 7 | overall level of the answer: a held mistake gives L0, otherwise the level most components have | no | `src/overall_level.py` |
-| 8 | the L4 check, only when the overall level is L3: does a sentence go beyond the question and the code? | one narrow question per candidate clause | `src/l4_check.py`, `src/prompts.py` |
+| 8 | the L4 check, only when the overall level is L3: the L4 ways of the graph are put to the model; does the answer go beyond the question and the code? | one question per answer; rules confirm | `src/l4_check.py`, `src/prompts.py` |
 
 The design of the knowledge graph is described under "How the knowledge graph was constructed" and "How a
 learning-progression level attaches to a concept". Stage 1 is described under "Stage 1: what is being done" and Stages 2 to 8 under "Stages 2 to 7: the walk and the
@@ -35,7 +35,7 @@ Every scenario has its own folder, `scenario_explanations/runs/MYnn/`:
 | `README.md` | how the algorithm reached the result, stage by stage: each stage explained, with one output of that stage from the run |
 | `MYnn.ipynb`, `report.html` | every output of every stage (all edges offered, every score and label, the figures) |
 | `MYnn_G.html` | the interactive graph of the run |
-| `input.json`, `subgraph.json`, `diagnosis.json`, `l4check.json`, `traverse_log.txt` | the input, the Stage 1 subgraph, the result of Stages 2 to 7, the record of Stage 8 (base level, candidate clauses, final level) and the trace |
+| `input.json`, `subgraph.json`, `diagnosis.json`, `l4check.json`, `traverse_log.txt` | the input, the Stage 1 subgraph, the result of Stages 2 to 7, the record of Stage 8 (base level, the L4 ways checked, final level) and the trace |
 | `figureNN.png` | the pictures of the walk, depth by depth |
 
 **One overall level per answer.** The rule that turns the per-concept levels into one overall level, how it was arrived at, and its test on 20 loop scenarios (LP01 to LP20, each with its own run folder and notebook) are in [`LP_level_classified/`](LP_level_classified/). That work also marked the graph record MissingBraces as a style note (`style_only`), which Stage 1 no longer offers to the walk.
@@ -92,8 +92,9 @@ cached model replies:
 
 - **The L4 change.** In MY17 and MY37 the concepts that stood at L4 now stand at L3 (nine concepts in all). In both, the
   overall level goes from L4 to L3. MY17's question itself gives the change ("what would change if a fourth element,
-  8, were added"), and MY37's question itself asks what is wrong; neither answer holds a clause that is new to the
-  code and the question, so the L4 check finds nothing beyond the question. No other run had a concept at L4, and in
+  8, were added"), and MY37's question itself asks what is wrong; the model labels their
+  L4 ways as within (in MY37 one as beyond, at a confidence of 0.60, which is not above the floor), so the L4 check
+  finds nothing beyond the question. No other run had a concept at L4, and in
   the other 38 runs this change alters nothing.
 - **The overall-level rule (Stage 7).** The earlier runs reported the walk's own rule (the level of the root concept,
   otherwise the middle one of the sorted levels). The table now reports the rule of `LP_level_classified`. This
@@ -409,7 +410,7 @@ data/
   raw/scenarios_40.json                      the main set: the 40 scenarios MY01-MY40 (code, question, answer; no gold labels yet)
   raw/scenarios_not_from_code.json           the other 10 scenarios (prose code, or a gold concept only the answer brings in)
   processed/<sid>_subgraph.json              one extracted subgraph per scenario (output of src/evaluate.py)
-  processed/<sid>_l4check.json               output of Stage 8: base level, scope of the question, candidate clauses, the model's replies, final level
+  processed/<sid>_l4check.json               output of Stage 8: base level, scope of the question, the L4 ways with the model's replies, final level
   processed/<sid>_diagnosis.json             output of Stages 2 to 7: held misconceptions, root cause, levels, paths, evidence, clause coverage, stop reason, prompts per step
 src/
   preprocessing.py                           mask_java, split_statements, command_segments, Prepared
@@ -421,7 +422,7 @@ src/
   prompts.py                                 the Stage 3 prompts: one edge prune, the edge labels (misconception edge, concept edge, level way, and the way question for ways above L2); the only places the model is asked
   compare.py                                 the diagnoses vs gold (checking only): results/tables/stage2_vs_gold.csv, results/stage2_results.md
   overall_level.py                           Stage 7: one overall level per answer (components, held mistake, largest share, coherence); the results table of a scenario file
-  l4_check.py                                Stage 8: the scope of the question, what is new in a clause, the L4 check
+  l4_check.py                                Stage 8: the L4 ways of the components, the scope of the question, what is new in a clause, the L4 check
   demo.py                                    all eight stages on one scenario, with the step report and the page of the run
   run_all.py                                 demo.py on every scenario of a file, and each run's folder (no commit)
   level_page.py, level_page_text.py          the page of an LP run: how its overall level was arrived at, step by step
@@ -711,32 +712,40 @@ on each other, so an answer must first relate the parts before it can go beyond 
 Jimoyiannis 2017). Doing what the question asks is L3, even when the question itself gives a change, an error or a
 new problem. This stage is this project's own step.
 
-- **8.1 The scope of the question** (no model). The concepts that the recognition patterns tag in the code and in
-  the question, and the code tokens and constructs of both (`{ }`, `+=`, method names, identifiers).
-- **8.2 What is new in a clause** (no model). A clause is a candidate when it holds something outside that scope:
-  a code token or construct; a concept named by its exact name or by a code token; an input condition the code and
-  the question do not state ("for negative n", "if n <= 1"); or a generalization over code ("whenever", "any loop
-  that", "in general"). A number or an output that comes from tracing the code is never new. A construct named as
-  absent ("without braces") describes the given code and is not new. A clause that a held misconception rests on is
-  not a candidate.
-- **8.3 Task or beyond** (the model). Each candidate clause is put to the model once: is this clause the task, or
-  does it go beyond the question and the program? The reply names the new thing.
-- **8.4 The final level.** At least one clause confirmed as beyond: the overall level is L4. Otherwise it stays L3.
-  An answer whose Stage 7 level is not L3 is not checked and keeps its level.
+- **8.1 The L4 ways of the components** (from the graph). For every component of Stage 7, the ways that the graph
+  files at L4 on that concept: each "predict a change", "diagnose an error" and "transfer to a new program" way of
+  its `has_level` edge to L4, with the way's exact rule. All of them are taken; there is no pruning here.
+- **8.2 Beyond, within or not shown** (the model, one question per answer). The model gets the code, the question,
+  the numbered clauses and these ways. For each way it answers *beyond* (the answer does what the way describes and
+  adds something that the question and the code do not contain; it names the clauses and the new thing), *within*
+  (the answer does it, but only with what the question or the code gives, for example the change or the error the
+  question itself names) or *not shown*, with a confidence.
+- **8.3 Rules decide.** A *beyond* counts only if all of these hold: its confidence is above `level_min_conf`
+  (0.60); its clauses are not all clauses that a held misconception rests on; and the rules find something new in
+  its clauses. "New" is something outside the scope of the question (the concepts the recognition patterns tag in
+  the code and the question, and the code tokens and constructs of both): a code token or construct; a concept
+  named by its exact name or by a code token; an input condition the code and the question do not state ("for
+  negative n", "if n <= 1"); or a generalization over code ("whenever", "any loop that", "in general"). A number or
+  an output that comes from tracing the code is never new. A construct named as absent ("without braces")
+  describes the given code and is not new. A *beyond* in which the rules find nothing new is treated as *within*.
+- **8.4 The final level.** At least one counting *beyond*: the overall level is L4. Otherwise it stays L3. An
+  answer whose Stage 7 level is not L3 is not checked and keeps its level.
 
-The setting `l4_check` chooses the form of 8.2 and 8.3: `clause` as above (the configured one), or `way`, where one
-question puts every L4 way of every component to the model (beyond / within / not shown) and the rules of 8.2 confirm
-each "beyond". On the 20 LP scenarios both forms give the same levels.
+The setting `l4_check` chooses the form of the check: `way` as above (the configured one), or `clause`, where the
+rules first pick the clauses that hold something new and the model is asked about each one (is this clause the task,
+or does it go beyond the question and the program?). On the 20 LP scenarios and the 40 MY scenarios both forms give
+the same final levels.
 
 Example (LP19). The question asks for a new loop and how it relates to the given one. The answer writes the loop and
-relates it (L3), and then adds: "If I wanted more than one statement repeated I would add braces." Braces are in
-neither the code nor the question, the model confirms the clause as beyond, and the answer is L4. In LP16 the
+relates it (L3), and then adds: "If I wanted more than one statement repeated I would add braces." The model answers beyond for the way
+"transfer to a new program" on `loop_body`; braces are in neither the code nor the question, so the rules confirm it,
+and the answer is L4. In LP16 the
 question itself asks what happens if braces are added, so the same remark would be inside the scope: L3.
 
 The output (`<sid>_diagnosis.json`) also lists the evidence, which edge covers each clause, the uncovered clauses,
 the stop reason (sufficient / half_stop / max depth) and the number of prompts per step (prune, label). The
-record of Stage 8 is written beside it as `<sid>_l4check.json`: the base level, the scope, each candidate clause
-with what is new in it and the model's reply, and the final level. The model
+record of Stage 8 is written beside it as `<sid>_l4check.json`: the base level, the scope, each L4 way with the
+model's reply, its clauses and confidence, what the rules found new and whether it counts, and the final level. The model
 never answers from its own knowledge: every label is an edge of the graph plus the clauses of the answer it rests
 on.
 
@@ -981,8 +990,8 @@ reader)` is called by `demo.run` and by the notebook after the walk. It computes
 `overall_level(levels, mistake_held)` (Stage 7), then `l4_check.check(...)` (Stage 8), and writes into the
 diagnosis `overall_level` (the final level), `overall_level_stage7` (the walk's own value) and `overall`
 (components, shares, coherence, base level, what decided, the result of the check). In `l4_check.py`:
-`question_scope` (8.1), `new_kinds` (8.2), `check` (8.3 and 8.4; the model is asked with `prompts.TASK_OR_BEYOND`,
-or `prompts.LABEL_L4` in the form `way`), and `summary` (one line for the tables). `python src/overall_level.py
+`l4_ways` (8.1), `check` (8.2 to 8.4; the model is asked with `prompts.LABEL_L4`, or `prompts.TASK_OR_BEYOND` in
+the form `clause`), `question_scope` and `new_kinds` (what is new, 8.3), and `summary` (one line for the tables). `python src/overall_level.py
 --scenarios <file>` makes the same two steps for stored diagnoses and writes the results table.
 
 Output JSON per scenario (`data/processed/<sid>_diagnosis.json`):

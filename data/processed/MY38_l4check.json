@@ -72,8 +72,341 @@
    "}"
   ]
  },
- "mode": "clause",
- "clauses": [],
+ "ways": [
+  {
+   "concept": "arithmetic_operators",
+   "way": "predict a change",
+   "edge": "lvl:arithmetic_operators@L4#0",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.9,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "arithmetic_operators",
+   "way": "transfer to a new program",
+   "edge": "lvl:arithmetic_operators@L4#1",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.85,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "arithmetic_operators",
+   "way": "diagnose an error",
+   "edge": "lvl:arithmetic_operators@L4#2",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "arithmetic_operators",
+   "way": "diagnose an error",
+   "edge": "lvl:arithmetic_operators@L4#3",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "arithmetic_operators",
+   "way": "diagnose an error",
+   "edge": "lvl:arithmetic_operators@L4#4",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "arithmetic_operators",
+   "way": "diagnose an error",
+   "edge": "lvl:arithmetic_operators@L4#5",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "array_bounds",
+   "way": "predict a change",
+   "edge": "lvl:array_bounds@L4#0",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.9,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "array_bounds",
+   "way": "transfer to a new program",
+   "edge": "lvl:array_bounds@L4#1",
+   "label": "within",
+   "clauses": [
+    2,
+    3
+   ],
+   "confidence": 0.6,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "within"
+  },
+  {
+   "concept": "array_bounds",
+   "way": "diagnose an error",
+   "edge": "lvl:array_bounds@L4#2",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.85,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "array_bounds",
+   "way": "diagnose an error",
+   "edge": "lvl:array_bounds@L4#3",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "array_creation",
+   "way": "predict a change",
+   "edge": "lvl:array_creation@L4#0",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.9,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "array_creation",
+   "way": "diagnose an error",
+   "edge": "lvl:array_creation@L4#1",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "array_creation",
+   "way": "transfer to a new program",
+   "edge": "lvl:array_creation@L4#2",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.85,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "array_creation",
+   "way": "diagnose an error",
+   "edge": "lvl:array_creation@L4#3",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "array_creation",
+   "way": "diagnose an error",
+   "edge": "lvl:array_creation@L4#4",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "array_creation",
+   "way": "diagnose an error",
+   "edge": "lvl:array_creation@L4#5",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "indexing",
+   "way": "predict a change",
+   "edge": "lvl:indexing@L4#0",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.85,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "indexing",
+   "way": "transfer to a new program",
+   "edge": "lvl:indexing@L4#1",
+   "label": "within",
+   "clauses": [
+    1,
+    2
+   ],
+   "confidence": 0.65,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "within"
+  },
+  {
+   "concept": "indexing",
+   "way": "diagnose an error",
+   "edge": "lvl:indexing@L4#2",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.85,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "indexing",
+   "way": "diagnose an error",
+   "edge": "lvl:indexing@L4#3",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "indexing",
+   "way": "diagnose an error",
+   "edge": "lvl:indexing@L4#4",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "indexing",
+   "way": "diagnose an error",
+   "edge": "lvl:indexing@L4#5",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.85,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "remainder_operator",
+   "way": "predict a change",
+   "edge": "lvl:remainder_operator@L4#0",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.85,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "remainder_operator",
+   "way": "transfer to a new program",
+   "edge": "lvl:remainder_operator@L4#1",
+   "label": "within",
+   "clauses": [
+    2,
+    3
+   ],
+   "confidence": 0.6,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "within"
+  },
+  {
+   "concept": "remainder_operator",
+   "way": "diagnose an error",
+   "edge": "lvl:remainder_operator@L4#2",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "remainder_operator",
+   "way": "diagnose an error",
+   "edge": "lvl:remainder_operator@L4#3",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.9,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "remainder_operator",
+   "way": "diagnose an error",
+   "edge": "lvl:remainder_operator@L4#4",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  }
+ ],
  "final": "L3",
  "by": "largest share",
  "components": {
@@ -89,7 +422,7 @@
  "coherent": true,
  "settings": {
   "l4_after_l3": true,
-  "l4_check": "clause",
+  "l4_check": "way",
   "model": "claude-opus-5-5",
   "backend": "claude-cli"
  }

@@ -29,8 +29,196 @@
    "println"
   ]
  },
- "mode": "clause",
- "clauses": [],
+ "ways": [
+  {
+   "concept": "arithmetic_operators",
+   "way": "predict a change",
+   "edge": "lvl:arithmetic_operators@L4#0",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "arithmetic_operators",
+   "way": "transfer to a new program",
+   "edge": "lvl:arithmetic_operators@L4#1",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "arithmetic_operators",
+   "way": "diagnose an error",
+   "edge": "lvl:arithmetic_operators@L4#2",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "arithmetic_operators",
+   "way": "diagnose an error",
+   "edge": "lvl:arithmetic_operators@L4#3",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "arithmetic_operators",
+   "way": "diagnose an error",
+   "edge": "lvl:arithmetic_operators@L4#4",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "arithmetic_operators",
+   "way": "diagnose an error",
+   "edge": "lvl:arithmetic_operators@L4#5",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "string_concatenation",
+   "way": "predict a change",
+   "edge": "lvl:string_concatenation@L4#0",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.85,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "string_concatenation",
+   "way": "transfer to a new program",
+   "edge": "lvl:string_concatenation@L4#1",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.9,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "string_concatenation",
+   "way": "diagnose an error",
+   "edge": "lvl:string_concatenation@L4#2",
+   "label": "within",
+   "clauses": [
+    1,
+    2,
+    3
+   ],
+   "confidence": 0.6,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "within"
+  },
+  {
+   "concept": "string_concatenation",
+   "way": "diagnose an error",
+   "edge": "lvl:string_concatenation@L4#3",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "string_concatenation",
+   "way": "diagnose an error",
+   "edge": "lvl:string_concatenation@L4#4",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "string_conversion",
+   "way": "predict a change",
+   "edge": "lvl:string_conversion@L4#0",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.85,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "string_conversion",
+   "way": "transfer to a new program",
+   "edge": "lvl:string_conversion@L4#1",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.85,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  },
+  {
+   "concept": "string_conversion",
+   "way": "diagnose an error",
+   "edge": "lvl:string_conversion@L4#2",
+   "label": "within",
+   "clauses": [
+    1,
+    2,
+    3
+   ],
+   "confidence": 0.65,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "within"
+  },
+  {
+   "concept": "string_conversion",
+   "way": "diagnose an error",
+   "edge": "lvl:string_conversion@L4#3",
+   "label": "not shown",
+   "clauses": [],
+   "confidence": 0.95,
+   "new_thing": "",
+   "new_kinds": [],
+   "counts": false,
+   "why": "not shown"
+  }
+ ],
  "final": "L3",
  "by": "largest share",
  "components": {
@@ -44,7 +232,7 @@
  "coherent": true,
  "settings": {
   "l4_after_l3": true,
-  "l4_check": "clause",
+  "l4_check": "way",
   "model": "claude-opus-5-5",
   "backend": "claude-cli"
  }

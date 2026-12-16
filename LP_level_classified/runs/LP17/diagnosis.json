@@ -811,6 +811,6 @@
   "largest_share": "L3",
   "base_level": "L3",
   "decided_by": "L4 check",
-  "l4_check": "L4 by clause c8: a general rule that any braceless loop followed by indented lines is a silent logic error"
+  "l4_check": "L4 by for_loop diagnose an error c8: general rule for every braceless loop followed by indented lines; loop_body diagnose an error c8: general rule for every braceless loop followed by indented lines"
  }
 }

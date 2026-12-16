@@ -21,7 +21,7 @@
     "level_min_conf": 0.60,
     "l4_after_l3": true,
     "l4_as_l3": true,
-    "l4_check": "clause",
+    "l4_check": "way",
     "cache_dir": "experiments/llm_cache"
   },
   "outputs": {

@@ -1435,7 +1435,7 @@ Root-cause walk: held on [], broken at [], prerequisites {'array_initializer': [
 - loop_control: L3 via relation_to_neighbour "The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end"
 - loop_variable: L3 via purpose_of_the_whole "The loop then looks at every later element and, whenever one is bigger than max, max takes its value; The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end"
 
-**Stop:** max depth at depth 3; prompts {'prune': 23, 'label': 48}, fresh model calls 0, cache hits 71
+**Stop:** max depth at depth 3; prompts {'prune': 23, 'label': 48}, fresh model calls 1, cache hits 71
 
 ### Held misconceptions
 (none)
@@ -1472,11 +1472,50 @@ Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the la
 
 The base level is L3, so the answer is checked once against the question. Scope of the question (what the code and the question contain): concepts array_bounds, array_declaration, array_initializer, array_traversal, assignment, block, boolean_expression, comparison_operators, control_flow, data_structure, data_type, declaration, expression, for_loop, identifier, if_statement, increment_operators, indexing, int, length_field, literal, loop_body, loop_control, loop_scope, loop_variable, primitive_type, print, println, running_extreme, standard_output, statement, variable; code elements `( ) ++ , . ; < = > System [ ] a for i if int length max out println { }`
 
-Rules pick the clauses that hold something new to the code and the question (a code token or construct, a concept named by its exact name or a code token, an input condition, a generalization). Each such clause is put to the model once: is it the task, or does it go beyond the question and the program? One clause confirmed as beyond gives L4.
-
-| clause | text | new in it (rules) | model's reply | counts for L4 |
-|---|---|---|---|---|
-| c3 | The loop then looks at every later element and, whenever one is bigger than max, max takes its value | input condition whenever one is bigger than; generalization whenever | the task | no |
+Every L4 way of every component was put to the model in one question (beyond / within / not shown). A beyond label counts only with a confidence above the floor, on clauses that are not all clauses of a held misconception, and when the rules find something new in its clauses:
+| concept | way | label | clauses | confidence | new thing (model) | new kinds (rules) | counts | why |
+|---|---|---|---|---|---|---|---|---|
+| array_bounds | predict a change | beyond | c6, c7 | 0.45 | the guard stays in bounds for an array of any size (but a[0] still throws on an empty array) |  | no | beyond, but confidence 0.45 is not above 0.60 |
+| array_bounds | transfer to a new program | not shown |  | 0.85 |  |  | no | not shown |
+| array_bounds | diagnose an error | not shown |  | 0.9 |  |  | no | not shown |
+| array_bounds | diagnose an error | not shown |  | 0.75 |  |  | no | not shown |
+| array_initializer | predict a change | beyond | c7 | 0.5 | other array contents and lengths give their largest element |  | no | beyond, but confidence 0.50 is not above 0.60 |
+| array_initializer | transfer to a new program | not shown |  | 0.9 |  |  | no | not shown |
+| array_initializer | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| array_initializer | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| array_initializer | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| array_traversal | predict a change | within | c2, c3, c6 | 0.55 |  |  | no | within |
+| array_traversal | diagnose an error | not shown |  | 0.9 |  |  | no | not shown |
+| array_traversal | transfer to a new program | not shown |  | 0.8 |  |  | no | not shown |
+| array_traversal | diagnose an error | not shown |  | 0.85 |  |  | no | not shown |
+| array_traversal | diagnose an error | not shown |  | 0.75 |  |  | no | not shown |
+| array_traversal | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| control_flow | predict a change | not shown |  | 0.85 |  |  | no | not shown |
+| control_flow | transfer to a new program | within | c1, c2, c3, c4 | 0.7 |  |  | no | within |
+| control_flow | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| control_flow | diagnose an error | not shown |  | 0.9 |  |  | no | not shown |
+| for_loop | predict a change | not shown |  | 0.9 |  |  | no | not shown |
+| for_loop | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| for_loop | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| for_loop | transfer to a new program | not shown |  | 0.9 |  |  | no | not shown |
+| for_loop | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| for_loop | diagnose an error | not shown |  | 0.8 |  |  | no | not shown |
+| for_loop | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| for_loop | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| indexing | predict a change | not shown |  | 0.85 |  |  | no | not shown |
+| indexing | transfer to a new program | not shown |  | 0.85 |  |  | no | not shown |
+| indexing | diagnose an error | not shown |  | 0.85 |  |  | no | not shown |
+| indexing | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| indexing | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| indexing | diagnose an error | not shown |  | 0.85 |  |  | no | not shown |
+| loop_control | predict a change | not shown |  | 0.85 |  |  | no | not shown |
+| loop_control | diagnose an error | not shown |  | 0.8 |  |  | no | not shown |
+| loop_control | transfer to a new program | not shown |  | 0.9 |  |  | no | not shown |
+| loop_control | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| loop_control | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| loop_variable | predict a change | not shown |  | 0.85 |  |  | no | not shown |
+| loop_variable | transfer to a new program | not shown |  | 0.9 |  |  | no | not shown |
+| loop_variable | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
 
 **Final overall level: L3** (decided by: largest share)
 
@@ -2974,7 +3013,7 @@ start concepts (3): array_traversal, loop_control, indexing
  "unexplained_clauses": [],
  "stop_reason": "max depth",
  "depth_reached": 3,
- "llm_calls": 0,
+ "llm_calls": 1,
  "llm_cache_hits": 71,
  "llm_calls_by_step": {
   "prune": 23,

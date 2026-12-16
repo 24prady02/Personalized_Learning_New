@@ -244,13 +244,26 @@ def page(sid: str, sc: dict[str, Any], sg: dict[str, Any], diag: dict[str, Any],
         else:
             w(f"**Not made.** The level so far is {_lv(base)}, not L3, so the check is not made. The overall level stays **{_lv(base)}**." + NL)
     else:
-        w("The level so far is L3, so the check is made. Two parts:" + NL)
-        w("1. **Rules pick the sentences that hold something new.** A clause is a candidate when it contains a code token or construct, a "
+        rows = rec.get("clauses")
+        if rows is None:
+            w("The level so far is L3, so the check is made. Two parts:" + NL)
+            w("1. **The model is asked once about the L4 ways of the graph.** Every way that the graph files at L4 on a component of this answer "
+              "(predict a change, diagnose an error, transfer to a new program, each with its exact rule) is put to the model together with the code, "
+              "the question and the numbered clauses. For each way it answers *beyond* (the answer does it and adds something the question and the "
+              "code do not contain), *within* (the answer does it with what the question or the code gives) or *not shown*.")
+            w("2. **Rules decide.** A *beyond* counts only when its confidence is above 0.60, its clauses are not all clauses of a held mistake, and "
+              "the rules find something new in those clauses: a code token or construct, a concept named by its exact name or a code token, an input "
+              "condition, or a general rule (\"whenever\", \"any loop that\") that is in neither the code nor the question. A number or an output "
+              "that comes from tracing the code is never new. One counting way is enough." + NL)
+            w(f"The graph has {len(rec.get('ways', []))} L4 ways on the {len(comp)} components of this answer. The table lists those the model did not answer \"not shown\"." + NL)
+        else:
+            w("The level so far is L3, so the check is made. Two parts:" + NL)
+        if rows is not None:
+            w("1. **Rules pick the sentences that hold something new.** A clause is a candidate when it contains a code token or construct, a "
           "concept named by its exact name or a code token, an input condition, or a general rule (\"whenever\", \"any loop that\") that is "
           "in neither the code nor the question. A number or an output that comes from tracing the code is never new.")
-        w("2. **The model is asked about each candidate, one at a time:** is this clause the task (what the question asks for), or does it "
-          "go beyond the question and the program? One clause confirmed as beyond is enough." + NL)
-        rows = rec.get("clauses")
+            w("2. **The model is asked about each candidate, one at a time:** is this clause the task (what the question asks for), or does it "
+              "go beyond the question and the program? One clause confirmed as beyond is enough." + NL)
         if rows is None:                                   # the check in its other form: one question over the L4 ways
             hit = [r for r in rec.get("ways", []) if r.get("label") != "not shown"]
             if hit:
@@ -259,6 +272,8 @@ def page(sid: str, sc: dict[str, Any], sg: dict[str, Any], diag: dict[str, Any],
                     w(f"| `{r['concept']}` | {r['way']} | {r['label']} | {', '.join(f'c{k}' for k in r['clauses'])} | {r['confidence']:.2f} | "
                       f"{r.get('new_thing') or ''} | {'; '.join(r.get('new_kinds', []))} | {'**yes**' if r['counts'] else 'no'} |")
                 w("")
+            else:
+                w("The model answered \"not shown\" for every way." + NL)
         elif rows:
             w("| Clause | Student's words | What is new in it (rules) | Model's reply | Counts for L4 |" + NL + "|---|---|---|---|---|")
             for r in rows:

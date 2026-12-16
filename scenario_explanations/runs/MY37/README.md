@@ -1285,7 +1285,7 @@ Root-cause walk: held on [], broken at [], prerequisites {'expression': ['arithm
 - loop_control: L3 via diagnose_an_error "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
 - loop_variable: L2 via output_prediction "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back"
 
-**Stop:** max depth at depth 4; prompts {'prune': 20, 'label': 43}, fresh model calls 0, cache hits 63
+**Stop:** max depth at depth 4; prompts {'prune': 20, 'label': 43}, fresh model calls 1, cache hits 63
 
 ### Held misconceptions
 (none)
@@ -1313,9 +1313,41 @@ Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the la
 
 The base level is L3, so the answer is checked once against the question. Scope of the question (what the code and the question contain): concepts arithmetic_operators, array_bounds, array_declaration, array_exchange, array_initializer, array_reversal, array_traversal, assignment, block, boolean_expression, comparison_operators, control_flow, data_structure, data_type, declaration, expression, for_loop, identifier, increment_operators, indexing, int, length_field, literal, loop_body, loop_control, loop_scope, loop_variable, primitive_type, print, standard_output, statement, string_concatenation, string_literal, variable; code elements `" ( ) + ++ , - . ; < = System [ ] a for i int length out print t { }`
 
-Rules pick the clauses that hold something new to the code and the question (a code token or construct, a concept named by its exact name or a code token, an input condition, a generalization). Each such clause is put to the model once: is it the task, or does it go beyond the question and the program? One clause confirmed as beyond gives L4.
-
-No clause of the answer holds anything new, so nothing was asked.
+Every L4 way of every component was put to the model in one question (beyond / within / not shown). A beyond label counts only with a confidence above the floor, on clauses that are not all clauses of a held misconception, and when the rules find something new in its clauses:
+| concept | way | label | clauses | confidence | new thing (model) | new kinds (rules) | counts | why |
+|---|---|---|---|---|---|---|---|---|
+| array_exchange | predict a change | within | c2 | 0.75 |  |  | no | within |
+| array_exchange | transfer to a new program | not shown |  | 0.85 |  |  | no | not shown |
+| array_exchange | diagnose an error | not shown |  | 0.9 |  |  | no | not shown |
+| array_exchange | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| array_exchange | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| array_reversal | predict a change | within | c1, c2 | 0.75 |  |  | no | within |
+| array_reversal | transfer to a new program | not shown |  | 0.9 |  |  | no | not shown |
+| array_reversal | diagnose an error | beyond | c2, c3 | 0.6 | the corrected bound i < a.length / 2 |  | no | beyond, but confidence 0.60 is not above 0.60 |
+| array_reversal | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| array_reversal | diagnose an error | not shown |  | 0.9 |  |  | no | not shown |
+| array_traversal | predict a change | not shown |  | 0.85 |  |  | no | not shown |
+| array_traversal | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| array_traversal | transfer to a new program | not shown |  | 0.9 |  |  | no | not shown |
+| array_traversal | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| array_traversal | diagnose an error | not shown |  | 0.85 |  |  | no | not shown |
+| array_traversal | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| for_loop | predict a change | not shown |  | 0.9 |  |  | no | not shown |
+| for_loop | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| for_loop | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| for_loop | transfer to a new program | not shown |  | 0.9 |  |  | no | not shown |
+| for_loop | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| for_loop | diagnose an error | within | c2, c3 | 0.5 |  |  | no | within |
+| for_loop | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| for_loop | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| loop_control | predict a change | not shown |  | 0.7 |  |  | no | not shown |
+| loop_control | diagnose an error | within | c2, c3 | 0.5 |  |  | no | within |
+| loop_control | transfer to a new program | not shown |  | 0.9 |  |  | no | not shown |
+| loop_control | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| loop_control | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| loop_variable | predict a change | not shown |  | 0.9 |  |  | no | not shown |
+| loop_variable | transfer to a new program | not shown |  | 0.9 |  |  | no | not shown |
+| loop_variable | diagnose an error | not shown |  | 0.9 |  |  | no | not shown |
 
 **Final overall level: L3** (decided by: largest share)
 
@@ -2572,7 +2604,7 @@ start concepts (3): array_reversal, array_traversal, loop_control
  "unexplained_clauses": [],
  "stop_reason": "max depth",
  "depth_reached": 4,
- "llm_calls": 0,
+ "llm_calls": 1,
  "llm_cache_hits": 63,
  "llm_calls_by_step": {
   "prune": 20,

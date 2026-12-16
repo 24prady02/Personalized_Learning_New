@@ -3270,7 +3270,7 @@ Confidence: 0.85
 - indexing: L3 via relation_to_neighbour "The loop starts at i = 1; because a[0] is already in max, and i &lt; a.length stops at the last index without going past the end"
 - loop_control: L3 via relation_to_neighbour "The loop starts at i = 1; because a[0] is already in max, and i &lt; a.length stops at the last index without going past the end"
 - loop_variable: L3 via purpose_of_the_whole "The loop then looks at every later element and, whenever one is bigger than max, max takes its value; The loop starts at i = 1; because a[0] is already in max, and i &lt; a.length stops at the last index without going past the end"</p>
-<p><strong>Stop:</strong> max depth at depth 3; prompts {'prune': 23, 'label': 48}, fresh model calls 0, cache hits 71</p>
+<p><strong>Stop:</strong> max depth at depth 3; prompts {'prune': 23, 'label': 48}, fresh model calls 1, cache hits 71</p>
 <h3>Held misconceptions</h3>
 <p>(none)</p>
 <h3>Broken concept edges</h3>
@@ -3429,24 +3429,472 @@ Confidence: 0.85
 <h3>The L4 check (after the overall level; this project's own step)</h3>
 <p>Base level (the rule of overall_level.py: a held mistake -&gt; L0, otherwise the largest share): <strong>L3</strong></p>
 <p>The base level is L3, so the answer is checked once against the question. Scope of the question (what the code and the question contain): concepts array_bounds, array_declaration, array_initializer, array_traversal, assignment, block, boolean_expression, comparison_operators, control_flow, data_structure, data_type, declaration, expression, for_loop, identifier, if_statement, increment_operators, indexing, int, length_field, literal, loop_body, loop_control, loop_scope, loop_variable, primitive_type, print, println, running_extreme, standard_output, statement, variable; code elements <code>( ) ++ , . ; &lt; = &gt; System [ ] a for i if int length max out println { }</code></p>
-<p>Rules pick the clauses that hold something new to the code and the question (a code token or construct, a concept named by its exact name or a code token, an input condition, a generalization). Each such clause is put to the model once: is it the task, or does it go beyond the question and the program? One clause confirmed as beyond gives L4.</p>
+<p>Every L4 way of every component was put to the model in one question (beyond / within / not shown). A beyond label counts only with a confidence above the floor, on clauses that are not all clauses of a held misconception, and when the rules find something new in its clauses:</p>
 <table>
 <thead>
 <tr>
-<th>clause</th>
-<th>text</th>
-<th>new in it (rules)</th>
-<th>model's reply</th>
-<th>counts for L4</th>
+<th>concept</th>
+<th>way</th>
+<th>label</th>
+<th>clauses</th>
+<th>confidence</th>
+<th>new thing (model)</th>
+<th>new kinds (rules)</th>
+<th>counts</th>
+<th>why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>c3</td>
-<td>The loop then looks at every later element and, whenever one is bigger than max, max takes its value</td>
-<td>input condition whenever one is bigger than; generalization whenever</td>
-<td>the task</td>
+<td>array_bounds</td>
+<td>predict a change</td>
+<td>beyond</td>
+<td>c6, c7</td>
+<td>0.45</td>
+<td>the guard stays in bounds for an array of any size (but a[0] still throws on an empty array)</td>
+<td></td>
 <td>no</td>
+<td>beyond, but confidence 0.45 is not above 0.60</td>
+</tr>
+<tr>
+<td>array_bounds</td>
+<td>transfer to a new program</td>
+<td>not shown</td>
+<td></td>
+<td>0.85</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>array_bounds</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.9</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>array_bounds</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.75</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>array_initializer</td>
+<td>predict a change</td>
+<td>beyond</td>
+<td>c7</td>
+<td>0.5</td>
+<td>other array contents and lengths give their largest element</td>
+<td></td>
+<td>no</td>
+<td>beyond, but confidence 0.50 is not above 0.60</td>
+</tr>
+<tr>
+<td>array_initializer</td>
+<td>transfer to a new program</td>
+<td>not shown</td>
+<td></td>
+<td>0.9</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>array_initializer</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.95</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>array_initializer</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.95</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>array_initializer</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.95</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>array_traversal</td>
+<td>predict a change</td>
+<td>within</td>
+<td>c2, c3, c6</td>
+<td>0.55</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>within</td>
+</tr>
+<tr>
+<td>array_traversal</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.9</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>array_traversal</td>
+<td>transfer to a new program</td>
+<td>not shown</td>
+<td></td>
+<td>0.8</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>array_traversal</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.85</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>array_traversal</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.75</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>array_traversal</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.95</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>control_flow</td>
+<td>predict a change</td>
+<td>not shown</td>
+<td></td>
+<td>0.85</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>control_flow</td>
+<td>transfer to a new program</td>
+<td>within</td>
+<td>c1, c2, c3, c4</td>
+<td>0.7</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>within</td>
+</tr>
+<tr>
+<td>control_flow</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.95</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>control_flow</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.9</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>for_loop</td>
+<td>predict a change</td>
+<td>not shown</td>
+<td></td>
+<td>0.9</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>for_loop</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.95</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>for_loop</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.95</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>for_loop</td>
+<td>transfer to a new program</td>
+<td>not shown</td>
+<td></td>
+<td>0.9</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>for_loop</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.95</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>for_loop</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.8</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>for_loop</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.95</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>for_loop</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.95</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>indexing</td>
+<td>predict a change</td>
+<td>not shown</td>
+<td></td>
+<td>0.85</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>indexing</td>
+<td>transfer to a new program</td>
+<td>not shown</td>
+<td></td>
+<td>0.85</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>indexing</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.85</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>indexing</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.95</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>indexing</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.95</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>indexing</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.85</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>loop_control</td>
+<td>predict a change</td>
+<td>not shown</td>
+<td></td>
+<td>0.85</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>loop_control</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.8</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>loop_control</td>
+<td>transfer to a new program</td>
+<td>not shown</td>
+<td></td>
+<td>0.9</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>loop_control</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.95</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>loop_control</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.95</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>loop_variable</td>
+<td>predict a change</td>
+<td>not shown</td>
+<td></td>
+<td>0.85</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>loop_variable</td>
+<td>transfer to a new program</td>
+<td>not shown</td>
+<td></td>
+<td>0.9</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td>loop_variable</td>
+<td>diagnose an error</td>
+<td>not shown</td>
+<td></td>
+<td>0.95</td>
+<td></td>
+<td></td>
+<td>no</td>
+<td>not shown</td>
 </tr>
 </tbody>
 </table>
@@ -5629,7 +6077,7 @@ start concepts (3): array_traversal, loop_control, indexing
  &quot;unexplained_clauses&quot;: [],
  &quot;stop_reason&quot;: &quot;max depth&quot;,
  &quot;depth_reached&quot;: 3,
- &quot;llm_calls&quot;: 0,
+ &quot;llm_calls&quot;: 1,
  &quot;llm_cache_hits&quot;: 71,
  &quot;llm_calls_by_step&quot;: {
   &quot;prune&quot;: 23,

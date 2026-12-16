@@ -163,14 +163,19 @@ L4 is not a level of one concept. It is decided once for the whole answer, and o
 
 The level so far is L3, so the check is made. Two parts:
 
-1. **Rules pick the sentences that hold something new.** A clause is a candidate when it contains a code token or construct, a concept named by its exact name or a code token, an input condition, or a general rule ("whenever", "any loop that") that is in neither the code nor the question. A number or an output that comes from tracing the code is never new.
-2. **The model is asked about each candidate, one at a time:** is this clause the task (what the question asks for), or does it go beyond the question and the program? One clause confirmed as beyond is enough.
+1. **The model is asked once about the L4 ways of the graph.** Every way that the graph files at L4 on a component of this answer (predict a change, diagnose an error, transfer to a new program, each with its exact rule) is put to the model together with the code, the question and the numbered clauses. For each way it answers *beyond* (the answer does it and adds something the question and the code do not contain), *within* (the answer does it with what the question or the code gives) or *not shown*.
+2. **Rules decide.** A *beyond* counts only when its confidence is above 0.60, its clauses are not all clauses of a held mistake, and the rules find something new in those clauses: a code token or construct, a concept named by its exact name or a code token, an input condition, or a general rule ("whenever", "any loop that") that is in neither the code nor the question. A number or an output that comes from tracing the code is never new. One counting way is enough.
 
-| Clause | Student's words | What is new in it (rules) | Model's reply | Counts for L4 |
-|---|---|---|---|---|
-| c1 | for (int i = 1 | concept loop_scope | the task | no |
-| c3 | i += 2) System.out.println(i) | code token +=; concept compound_assignment | the task | no |
-| c6 | If I wanted more than one statement repeated I would add braces | code construct { } | beyond: a hypothetical change of repeating more statements, using braces | **yes** |
+The graph has 15 L4 ways on the 4 components of this answer. The table lists those the model did not answer "not shown".
+
+| Concept | Way | Model's reply | Clauses | Confidence | New thing (model) | New (rules) | Counts |
+|---|---|---|---|---|---|---|---|
+| `increment_operators` | transfer to a new program | within | c3 | 0.75 |  |  | no |
+| `loop_body` | transfer to a new program | beyond | c1, c3, c6 | 0.70 | general rule to brace any multi-statement body | concept loop_scope; code token +=; concept compound_assignment; code construct { } | **yes** |
+| `loop_control` | diagnose an error | within | c4, c5 | 0.75 |  |  | no |
+| `loop_control` | transfer to a new program | within | c1, c2, c3 | 0.65 |  |  | no |
+| `loop_variable` | transfer to a new program | within | c1 | 0.50 |  |  | no |
+| `loop_variable` | diagnose an error | within | c4, c5 | 0.80 |  |  | no |
 
 **At least one sentence goes beyond the question and the code, so the overall level is L4.**
 

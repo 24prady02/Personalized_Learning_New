@@ -1040,6 +1040,6 @@
   "largest_share": "L3",
   "base_level": "L3",
   "decided_by": "L4 check",
-  "l4_check": "L4 by clause c6: a hypothetical change of repeating more statements, using braces"
+  "l4_check": "L4 by loop_body transfer to a new program c1, c3, c6: general rule to brace any multi-statement body"
  }
 }

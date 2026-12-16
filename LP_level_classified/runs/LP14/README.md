@@ -168,10 +168,18 @@ L4 is not a level of one concept. It is decided once for the whole answer, and o
 
 The level so far is L3, so the check is made. Two parts:
 
-1. **Rules pick the sentences that hold something new.** A clause is a candidate when it contains a code token or construct, a concept named by its exact name or a code token, an input condition, or a general rule ("whenever", "any loop that") that is in neither the code nor the question. A number or an output that comes from tracing the code is never new.
-2. **The model is asked about each candidate, one at a time:** is this clause the task (what the question asks for), or does it go beyond the question and the program? One clause confirmed as beyond is enough.
+1. **The model is asked once about the L4 ways of the graph.** Every way that the graph files at L4 on a component of this answer (predict a change, diagnose an error, transfer to a new program, each with its exact rule) is put to the model together with the code, the question and the numbered clauses. For each way it answers *beyond* (the answer does it and adds something the question and the code do not contain), *within* (the answer does it with what the question or the code gives) or *not shown*.
+2. **Rules decide.** A *beyond* counts only when its confidence is above 0.60, its clauses are not all clauses of a held mistake, and the rules find something new in those clauses: a code token or construct, a concept named by its exact name or a code token, an input condition, or a general rule ("whenever", "any loop that") that is in neither the code nor the question. A number or an output that comes from tracing the code is never new. One counting way is enough.
 
-No clause of this answer holds anything that is new to the code and the question, so there was nothing to ask the model.
+The graph has 23 L4 ways on the 5 components of this answer. The table lists those the model did not answer "not shown".
+
+| Concept | Way | Model's reply | Clauses | Confidence | New thing (model) | New (rules) | Counts |
+|---|---|---|---|---|---|---|---|
+| `for_loop` | diagnose an error | within | c1, c2, c3 | 0.85 |  |  | no |
+| `for_loop` | diagnose an error | within | c4, c5 | 0.90 |  |  | no |
+| `loop_body` | diagnose an error | within | c4, c5 | 0.90 |  |  | no |
+| `loop_control` | diagnose an error | within | c1, c2, c3 | 0.85 |  |  | no |
+| `loop_variable` | diagnose an error | within | c2, c3 | 0.85 |  |  | no |
 
 **Nothing in the answer goes beyond the question and the code, so the overall level stays L3.**
 

@@ -448,9 +448,9 @@ From `results_LP.md` (written by `src/overall_level.py`). “base level” is th
 | LP14 | relation to neighbour | for_loop L3, increment_operators L3, loop_body L3, loop_control L3, loop_variable L2 | none | none | L3 | no L4 | L3 | largest share | L2 0.20, L3 0.80; coherent | L3 | yes | none | yes | none | yes | L3 |
 | LP15 | purpose of the whole | for_loop L3, increment_operators L3, loop_body L2, loop_control L3, loop_variable L3 | none | none | L3 | no L4 | L3 | largest share | L2 0.20, L3 0.80; coherent | L3 | yes | none | yes | none | yes | L3 |
 | LP16 | predict a change | for_loop L3, increment_operators L2, loop_body L3, loop_control L3, loop_variable L3 | none | none | L3 | no L4 | L3 | largest share | L2 0.20, L3 0.80; coherent | L3 | yes | none | yes | none | yes | L3 |
-| LP17 | diagnose an error | compile_time_error L3, control_flow L3, for_loop L3, loop_body L3, println L3 | none | none | L3 | L4 by clause c8: a general rule that any braceless loop followed by indented lines is a silent logic error | L4 | L4 check | L3 1.00; coherent | L4 | yes | none | yes | none | yes | L3 |
+| LP17 | diagnose an error | compile_time_error L3, control_flow L3, for_loop L3, loop_body L3, println L3 | none | none | L3 | L4 by for_loop diagnose an error c8: general rule for every braceless loop followed by indented lines; loop_body diagnose an error c8: general rule for every braceless loop followed by indented lines | L4 | L4 check | L3 1.00; coherent | L4 | yes | none | yes | none | yes | L3 |
 | LP18 | misconception | compile_time_error L0, control_flow L2, println L0, statement L0 | IdentifierCaseInsensitive at println, StatementNeedsNoTerminator at statement | statement / StatementNeedsNoTerminator | L0 | not run | L0 | held mistake | L0 0.75, L2 0.25; LOW coherence | L0 | yes | IdentifierCaseInsensitive, StatementNeedsNoTerminator | yes | statement | yes | L0 |
-| LP19 | transfer to a new program | increment_operators L3, loop_body L2, loop_control L3, loop_variable L3 | none | none | L3 | L4 by clause c6: a hypothetical change of repeating more statements, using braces | L4 | L4 check | L2 0.25, L3 0.75; coherent | L4 | yes | none | yes | none | yes | L3 |
+| LP19 | transfer to a new program | increment_operators L3, loop_body L2, loop_control L3, loop_variable L3 | none | none | L3 | L4 by loop_body transfer to a new program c1, c3, c6: general rule to brace any multi-statement body | L4 | L4 check | L2 0.25, L3 0.75; coherent | L4 | yes | none | yes | none | yes | L3 |
 | LP20 | none (bare correct output) | none | none | none | no level | not run | no level | no component | no component | no level | yes | none | yes | none | yes | no level |
 
 ### What still does not match
@@ -494,30 +494,38 @@ them out of the walk, a good diagnosis or prediction has no way at L3 that descr
 “names the element” and “states the rule” (L1) and LP16's as traces (L2), so both stayed below L3 and were never
 checked. Counting a shown L4 way as L3 keeps that evidence: the answer has done what the question asks, and that is L3.
 
-**Two forms of the check** were run on the kept version, and they agree on all 20 scenarios.
+**Two forms of the check** were run on the kept version. They give the same final level on all 20 LP scenarios and on
+the five MY answers that reach L3.
 
-- *Per way*: one question per answer puts every L4 way of every component to the model (beyond / within / not shown);
-  a “beyond” counts only with a confidence above 0.60 and when the rules find something new in its clauses.
-- *Per clause* (the one in use, `l4_check: clause`): the rules pick the clauses that hold something new, and the model
-  is asked about each (task or beyond?). It names the single clause that decides. In LP19 the per-way form rested on
-  c1, c3 and c6 together, of which c1 and c3 are the asked code; the per-clause form names c6 alone.
+- *Per way* (the one in use, `l4_check: way`): the L4 ways that the graph gives for every component (the edges
+  “predict a change”, “diagnose an error”, “transfer to a new program”, each with its exact rule) are put to the model
+  in one question per answer (beyond / within / not shown). A “beyond” counts only with a confidence above 0.60 and
+  when the rules find something new in its clauses.
+- *Per clause* (`l4_check: clause`): the rules pick the clauses that hold something new, and the model is asked about
+  each (task or beyond?). It names the single clause that decides. In LP19 the per-way form rests on c1, c3 and c6
+  together, of which c1 and c3 are the asked code; the per-clause form names c6 alone.
 
-**What the check found** (the six answers with a base level of L3):
+**What the check found** (the six LP answers with a base level of L3; per way):
 
-| Run | Candidate clauses (rules) | Model's reply | Final |
+| Run | L4 ways asked | Model's replies other than “not shown” | Final |
 |---|---|---|---|
-| LP09 | none | | L3 |
-| LP14 | none | | L3 |
-| LP15 | c5 “for n = 6 it would be 7” (input condition n = 6) | the task | L3 |
-| LP16 | none | | L3 |
-| LP17 | c8 “… a silent logic error whenever a braceless loop is followed by indented lines” (generalization “whenever”) | beyond: a general rule for any braceless loop followed by indented lines | L4 |
-| LP19 | c1 and c3, the code of the new loop (`+=`, the variable declared in the header); c6 “If I wanted more than one statement repeated I would add braces” (the construct `{ }`) | c1, c3: the task; c6: beyond | L4 |
+| LP09 | 15 | 3 within (confidence 0.5 to 0.6) | L3 |
+| LP14 | 23 | 5 within, all “diagnose an error” (0.85 to 0.9) | L3 |
+| LP15 | 23 | 6 within (0.55 to 0.65) | L3 |
+| LP16 | 23 | 1 within: `loop_body`, “predict a change” (0.85): the change is the one the question gives | L3 |
+| LP17 | 30 | 3 within (the given errors); 2 beyond: `for_loop` and `loop_body`, “diagnose an error”, on c8 “… a silent logic error whenever a braceless loop is followed by indented lines” (0.8; rules: generalization “whenever”) | L4 |
+| LP19 | 15 | 5 within; 1 beyond: `loop_body`, “transfer to a new program”, on c1, c3, c6 (0.7; rules: among others the construct `{ }` of c6 “I would add braces”) | L4 |
+
+On the MY set the model answered “beyond” three times with a confidence that is not above 0.60, so none counts:
+MY08 (`array_bounds` and `array_initializer`, “predict a change”, 0.45 and 0.5) and MY37 (`array_reversal`, “diagnose an
+error”, 0.6).
 
 **Limits of the check.**
 
-- Each L4 rests on one cue of the rules: “whenever” in LP17, the word “braces” in LP19. The list of generalization cues
-  is short; the same idea in other words (“this happens with all loops that have no braces”) would not be picked as a
-  candidate, and a clause that is not a candidate is never asked about.
+- Each L4 rests on one model label and one cue of the rules: “whenever” in LP17, the word “braces” in LP19. The list of
+  generalization cues is short; the same idea in other words (“this happens with all loops that have no braces”) would be
+  labelled beyond by the model but not confirmed by the rules.
+- The confidence floor of 0.60 decides MY37: its “beyond” has a confidence of exactly 0.60 and does not count.
 - The rules that are not in the task description: a construct named as absent (“without braces”, “no braces”) is not
   new, because it describes the given code; a one-word concept name (“print”, “run”) in a sentence does not count as
   naming a concept.
@@ -546,7 +554,7 @@ python src/overall_level.py --scenarios data/raw/scenarios_loop_LP.json --out LP
 The first line runs each scenario through the pipeline of the notebook (Stage 1, the walk, the overall level, the L4
 check, the figures, the step report) and builds its folder under `runs/`. The second writes the results table. The
 settings come from `experiments/config.json` (`rule_fixes`, `level_v2`, `l4_after_l3`, `l4_as_l3`, `l4_check`:
-`clause`). The model's replies are stored in `experiments/llm_cache`, so a rerun asks nothing new.
+`way`). The model's replies are stored in `experiments/llm_cache`, so a rerun asks nothing new.
 
 ## Limits
 

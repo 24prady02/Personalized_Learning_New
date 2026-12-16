@@ -1401,7 +1401,7 @@ Root-cause walk: held on [], broken at [], prerequisites {'expression': ['arithm
 - indexing: L3 via relation_to_neighbour "The % 3 turns each number into an index 0, 1 or 2; so it fits the array"
 - remainder_operator: L3 via purpose_of_the_whole "counts[r] is how many numbers leave remainder r when divided by 3; The % 3 turns each number into an index 0, 1 or 2; so it fits the array"
 
-**Stop:** max depth at depth 4; prompts {'prune': 22, 'label': 49}, fresh model calls 0, cache hits 71
+**Stop:** max depth at depth 4; prompts {'prune': 22, 'label': 49}, fresh model calls 1, cache hits 71
 
 ### Held misconceptions
 (none)
@@ -1436,9 +1436,36 @@ Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the la
 
 The base level is L3, so the answer is checked once against the question. Scope of the question (what the code and the question contain): concepts arithmetic_operators, array_bounds, array_creation, array_declaration, array_default_values, array_initializer, array_traversal, assignment, block, boolean_expression, comparison_operators, control_flow, counter_pattern, data_structure, data_type, declaration, expression, for_loop, identifier, increment_operators, indexing, int, length_field, literal, loop_body, loop_control, loop_scope, loop_variable, primitive_type, println, remainder_operator, standard_output, statement, string_concatenation, string_conversion, string_literal, variable; code elements `" % ( ) + ++ , . : ; < = System [ ] counts data for i int length new out println r { }`
 
-Rules pick the clauses that hold something new to the code and the question (a code token or construct, a concept named by its exact name or a code token, an input condition, a generalization). Each such clause is put to the model once: is it the task, or does it go beyond the question and the program? One clause confirmed as beyond gives L4.
-
-No clause of the answer holds anything new, so nothing was asked.
+Every L4 way of every component was put to the model in one question (beyond / within / not shown). A beyond label counts only with a confidence above the floor, on clauses that are not all clauses of a held misconception, and when the rules find something new in its clauses:
+| concept | way | label | clauses | confidence | new thing (model) | new kinds (rules) | counts | why |
+|---|---|---|---|---|---|---|---|---|
+| arithmetic_operators | predict a change | not shown |  | 0.9 |  |  | no | not shown |
+| arithmetic_operators | transfer to a new program | not shown |  | 0.85 |  |  | no | not shown |
+| arithmetic_operators | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| arithmetic_operators | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| arithmetic_operators | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| arithmetic_operators | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| array_bounds | predict a change | not shown |  | 0.9 |  |  | no | not shown |
+| array_bounds | transfer to a new program | within | c2, c3 | 0.6 |  |  | no | within |
+| array_bounds | diagnose an error | not shown |  | 0.85 |  |  | no | not shown |
+| array_bounds | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| array_creation | predict a change | not shown |  | 0.9 |  |  | no | not shown |
+| array_creation | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| array_creation | transfer to a new program | not shown |  | 0.85 |  |  | no | not shown |
+| array_creation | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| array_creation | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| array_creation | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| indexing | predict a change | not shown |  | 0.85 |  |  | no | not shown |
+| indexing | transfer to a new program | within | c1, c2 | 0.65 |  |  | no | within |
+| indexing | diagnose an error | not shown |  | 0.85 |  |  | no | not shown |
+| indexing | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| indexing | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| indexing | diagnose an error | not shown |  | 0.85 |  |  | no | not shown |
+| remainder_operator | predict a change | not shown |  | 0.85 |  |  | no | not shown |
+| remainder_operator | transfer to a new program | within | c2, c3 | 0.6 |  |  | no | within |
+| remainder_operator | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| remainder_operator | diagnose an error | not shown |  | 0.9 |  |  | no | not shown |
+| remainder_operator | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
 
 **Final overall level: L3** (decided by: largest share)
 
@@ -2581,7 +2608,7 @@ start concepts (3): arithmetic_operators, remainder_operator, array_initializer
  "unexplained_clauses": [],
  "stop_reason": "max depth",
  "depth_reached": 4,
- "llm_calls": 0,
+ "llm_calls": 1,
  "llm_cache_hits": 71,
  "llm_calls_by_step": {
   "prune": 22,

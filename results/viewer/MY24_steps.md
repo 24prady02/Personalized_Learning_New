@@ -755,7 +755,7 @@ Root-cause walk: held on [], broken at [], prerequisites {'expression': ['arithm
 - string_concatenation: L3 via relation_to_neighbour "+ is worked out left to right; Once there is text, it is like gluing words together; so 5 and then 3 are stuck on as characters, giving Total: 53"
 - string_conversion: L3 via relation_to_neighbour "Once there is text, it is like gluing words together; so 5 and then 3 are stuck on as characters, giving Total: 53"
 
-**Stop:** sufficient at depth 3; prompts {'prune': 13, 'label': 25}, fresh model calls 0, cache hits 38
+**Stop:** sufficient at depth 3; prompts {'prune': 13, 'label': 25}, fresh model calls 1, cache hits 38
 
 ### Held misconceptions
 (none)
@@ -781,9 +781,24 @@ Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the la
 
 The base level is L3, so the answer is checked once against the question. Scope of the question (what the code and the question contain): concepts arithmetic_operators, expression, identifier, literal, println, standard_output, statement, string_concatenation, string_conversion, string_literal; code elements `" ( ) + . : ; System Total out println`
 
-Rules pick the clauses that hold something new to the code and the question (a code token or construct, a concept named by its exact name or a code token, an input condition, a generalization). Each such clause is put to the model once: is it the task, or does it go beyond the question and the program? One clause confirmed as beyond gives L4.
-
-No clause of the answer holds anything new, so nothing was asked.
+Every L4 way of every component was put to the model in one question (beyond / within / not shown). A beyond label counts only with a confidence above the floor, on clauses that are not all clauses of a held misconception, and when the rules find something new in its clauses:
+| concept | way | label | clauses | confidence | new thing (model) | new kinds (rules) | counts | why |
+|---|---|---|---|---|---|---|---|---|
+| arithmetic_operators | predict a change | not shown |  | 0.95 |  |  | no | not shown |
+| arithmetic_operators | transfer to a new program | not shown |  | 0.95 |  |  | no | not shown |
+| arithmetic_operators | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| arithmetic_operators | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| arithmetic_operators | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| arithmetic_operators | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| string_concatenation | predict a change | not shown |  | 0.85 |  |  | no | not shown |
+| string_concatenation | transfer to a new program | not shown |  | 0.9 |  |  | no | not shown |
+| string_concatenation | diagnose an error | within | c1, c2, c3 | 0.6 |  |  | no | within |
+| string_concatenation | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| string_concatenation | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
+| string_conversion | predict a change | not shown |  | 0.85 |  |  | no | not shown |
+| string_conversion | transfer to a new program | not shown |  | 0.85 |  |  | no | not shown |
+| string_conversion | diagnose an error | within | c1, c2, c3 | 0.65 |  |  | no | within |
+| string_conversion | diagnose an error | not shown |  | 0.95 |  |  | no | not shown |
 
 **Final overall level: L3** (decided by: largest share)
 
@@ -1488,7 +1503,7 @@ start concepts (3): println, string_concatenation, arithmetic_operators
  "unexplained_clauses": [],
  "stop_reason": "sufficient",
  "depth_reached": 3,
- "llm_calls": 0,
+ "llm_calls": 1,
  "llm_cache_hits": 38,
  "llm_calls_by_step": {
   "prune": 13,

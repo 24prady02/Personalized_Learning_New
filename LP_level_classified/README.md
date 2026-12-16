@@ -68,12 +68,17 @@ papers here.)
    an error, transfer to a new program) are still offered and labelled, but a shown one counts as a way at L3: an
    answer that predicts the change, finds the error or writes the program that the question asks for has met the task.
 2. **The overall level** is calculated as in Part 2. This is the base level.
-3. **The L4 check**, only when the base level is L3. Rules pick the clauses of the answer that hold something new: a
-   code token or construct, a concept named by its exact name or a code token, an input condition, or a general rule
-   (“whenever”, “any loop that”) that is in neither the code nor the question. A number or an output from tracing the
-   code is never new, and a construct named as absent (“without braces”) is not new. Each such clause is put to the
-   model once: is this clause the task, or does it go beyond the question and the program?
-4. **The final level.** At least one clause confirmed as beyond: L4. Otherwise the base level stands.
+3. **The L4 check**, only when the base level is L3. The L4 ways that the graph gives for every component of the
+   answer (each “predict a change”, “diagnose an error” and “transfer to a new program” edge, with its exact rule) are
+   put to the model in one question, with the code, the question and the numbered clauses. For each way the model
+   answers *beyond* (the answer does it and adds something the question and the code do not contain), *within* (the
+   answer does it with what the question or the code gives) or *not shown*.
+4. **Rules decide.** A *beyond* counts only when its confidence is above 0.60, its clauses are not all clauses of a
+   held mistake, and the rules find something new in those clauses: a code token or construct, a concept named by its
+   exact name or a code token, an input condition, or a general rule (“whenever”, “any loop that”) that is in neither
+   the code nor the question. A number or an output from tracing the code is never new, and a construct named as
+   absent (“without braces”) is not new.
+5. **The final level.** At least one counting *beyond*: L4. Otherwise the base level stands.
 
 **On the 20 scenarios.** Six answers reach a base level of L3 and are checked.
 
@@ -354,7 +359,7 @@ Overall level: **L0**.
 2. No wrong rule is held.
 3. Count: 1 of 4 at L2, 3 of 4 at L3. The largest share is at L3.
 4. Highest L3, lowest L2: coherent.
-5. The level so far is L3, so the check is made. The clause “If I wanted more than one statement repeated I would add braces” holds something new (code construct { }), and the model confirms that it goes beyond the question.
+5. The level so far is L3, so the check is made on the 15 L4 ways of these components. For `loop_body`, “transfer to a new program”, the model answers beyond (confidence 0.70; new thing: general rule to brace any multi-statement body), resting on clauses c1, c3, c6. Clause c6 is “If I wanted more than one statement repeated I would add braces”: the rules find something new there (code construct { }), so the label counts.
 
 Overall level: **L4**.
 
@@ -370,17 +375,17 @@ Overall level: **L4**.
 | [LP06](runs/LP06/) | for_loop L0, increment_operators L2, loop_body L0, loop_control L0, loop_variable L0 | 4 of 5 at L0, 1 of 5 at L2 | yes: for_loop / ForInitRepeats | L0 | not made | **L0** | held mistake | LOW coherence | L0 | yes |
 | [LP07](runs/LP07/) | for_loop L2, increment_operators L2, loop_body L2, loop_control L0, loop_variable L2, println L2, statement L0 | 2 of 7 at L0, 5 of 7 at L2 | yes: statement / WhitespaceIsSignificant | L0 | not made | **L0** | held mistake | LOW coherence | L0 | yes |
 | [LP08](runs/LP08/) | control_flow L1, for_loop L1, loop_body L1, loop_control L1, println L1 | 5 of 5 at L1 | no | L1 | not made | **L1** | largest share | coherent | L1 | yes |
-| [LP09](runs/LP09/) | control_flow L3, for_loop L3, loop_body L3 | 3 of 3 at L3 | no | L3 | nothing beyond (no candidate clause) | **L3** | largest share | coherent | L1 | NO |
+| [LP09](runs/LP09/) | control_flow L3, for_loop L3, loop_body L3 | 3 of 3 at L3 | no | L3 | nothing beyond (15 L4 ways asked: 3 within, the rest not shown) | **L3** | largest share | coherent | L1 | NO |
 | [LP10](runs/LP10/) | for_loop L3, increment_operators L2, loop_body L2, loop_control L2, loop_variable L2, println L3 | 4 of 6 at L2, 2 of 6 at L3 | no | L2 | not made | **L2** | largest share | coherent | L2 | yes |
 | [LP11](runs/LP11/) | loop_body L1, loop_control L2, loop_variable L3, println L2 | 1 of 4 at L1, 2 of 4 at L2, 1 of 4 at L3 | no | L2 | not made | **L2** | largest share | LOW coherence | L2 | yes |
 | [LP12](runs/LP12/) | for_loop L2, increment_operators L2, loop_body L2, loop_control L2, loop_variable L2 | 5 of 5 at L2 | no | L2 | not made | **L2** | largest share | coherent | L2 | yes |
 | [LP13](runs/LP13/) | for_loop L2, increment_operators L2, loop_body L2, loop_control L3, loop_variable L2, println L2 | 5 of 6 at L2, 1 of 6 at L3 | no | L2 | not made | **L2** | largest share | coherent | L2 | yes |
-| [LP14](runs/LP14/) | for_loop L3, increment_operators L3, loop_body L3, loop_control L3, loop_variable L2 | 1 of 5 at L2, 4 of 5 at L3 | no | L3 | nothing beyond (no candidate clause) | **L3** | largest share | coherent | L3 | yes |
-| [LP15](runs/LP15/) | for_loop L3, increment_operators L3, loop_body L2, loop_control L3, loop_variable L3 | 1 of 5 at L2, 4 of 5 at L3 | no | L3 | nothing beyond (1 candidate clause, read as the task) | **L3** | largest share | coherent | L3 | yes |
-| [LP16](runs/LP16/) | for_loop L3, increment_operators L2, loop_body L3, loop_control L3, loop_variable L3 | 1 of 5 at L2, 4 of 5 at L3 | no | L3 | nothing beyond (no candidate clause) | **L3** | largest share | coherent | L3 | yes |
-| [LP17](runs/LP17/) | compile_time_error L3, control_flow L3, for_loop L3, loop_body L3, println L3 | 5 of 5 at L3 | no | L3 | **beyond**: c8, “Even then the indentation is misleading: without braces only i++ is in the loop, a silent logic error whenever a braceless loop is followed by indented lines” | **L4** | L4 check | coherent | L4 | yes |
+| [LP14](runs/LP14/) | for_loop L3, increment_operators L3, loop_body L3, loop_control L3, loop_variable L2 | 1 of 5 at L2, 4 of 5 at L3 | no | L3 | nothing beyond (23 L4 ways asked: 5 within, the rest not shown) | **L3** | largest share | coherent | L3 | yes |
+| [LP15](runs/LP15/) | for_loop L3, increment_operators L3, loop_body L2, loop_control L3, loop_variable L3 | 1 of 5 at L2, 4 of 5 at L3 | no | L3 | nothing beyond (23 L4 ways asked: 6 within, the rest not shown) | **L3** | largest share | coherent | L3 | yes |
+| [LP16](runs/LP16/) | for_loop L3, increment_operators L2, loop_body L3, loop_control L3, loop_variable L3 | 1 of 5 at L2, 4 of 5 at L3 | no | L3 | nothing beyond (23 L4 ways asked: 1 within, the rest not shown) | **L3** | largest share | coherent | L3 | yes |
+| [LP17](runs/LP17/) | compile_time_error L3, control_flow L3, for_loop L3, loop_body L3, println L3 | 5 of 5 at L3 | no | L3 | **beyond**: `for_loop` diagnose an error, c8 (general rule for every braceless loop followed by indented lines); `loop_body` diagnose an error, c8 (general rule for every braceless loop followed by indented lines) | **L4** | L4 check | coherent | L4 | yes |
 | [LP18](runs/LP18/) | compile_time_error L0, control_flow L2, println L0, statement L0 | 3 of 4 at L0, 1 of 4 at L2 | yes: statement / StatementNeedsNoTerminator | L0 | not made | **L0** | held mistake | LOW coherence | L0 | yes |
-| [LP19](runs/LP19/) | increment_operators L3, loop_body L2, loop_control L3, loop_variable L3 | 1 of 4 at L2, 3 of 4 at L3 | no | L3 | **beyond**: c6, “If I wanted more than one statement repeated I would add braces” | **L4** | L4 check | coherent | L4 | yes |
+| [LP19](runs/LP19/) | increment_operators L3, loop_body L2, loop_control L3, loop_variable L3 | 1 of 4 at L2, 3 of 4 at L3 | no | L3 | **beyond**: `loop_body` transfer to a new program, c1, c3, c6 (general rule to brace any multi-statement body) | **L4** | L4 check | coherent | L4 | yes |
 | [LP20](runs/LP20/) | none | nothing to count | no | no level | not made | **no level** | no component | not applicable | no level | yes |
 
 The overall level matches the expected one in 19 of 20 runs. The expected levels were set by design, not by
