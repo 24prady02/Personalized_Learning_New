@@ -1,0 +1,6 @@
+{
+ "model": "claude-opus-5-5",
+ "backend": "claude-cli",
+ "prompt": "You check whether a student's answer shows one way of understanding a Java concept.\n\nProgram:\nint[] a = {4, 9, 2, 7};\nint sum = 0;\nfor (int i = 0; i < a.length; i++) {\n    sum += a[i];\n}\ndouble avg = sum / a.length;\nSystem.out.println(avg);\n\nQuestion: What is printed? Explain step by step how the program gets there.\n\nStudent's answer, split into clauses:\nc1: It prints 5.5\nc2: The program works out the average, and the average of 4, 9, 2 and 7 is the total divided by how many numbers there are\nc3: so 22 divided by 4 is 5.5\n\nConcept: arithmetic_operators\nWay: output prediction\nWhat an answer that shows this way does: With ints, 17 / 3 is 5 and 17 % 3 is 2. With doubles, 5.0 / 3.0 is 1.6666666666666667. With mixed operands, the int is promoted first (10 / 3.0 is 3.333...).\n\nDecide:\n- shown: the answer does what this way describes, in its own words or in code (states that rule, traces it, predicts it, relates it, applies it);\n- not shown: the answer does not do this.\n\nReply in exactly three lines and nothing else:\nLabel: shown | not shown\nClauses: the numbers of the clauses that show it, e.g. 2, 4 (write none if not shown)\nConfidence: a number from 0 to 1\n",
+ "reply": "Label: not shown\nClauses: none\nConfidence: 0.9"
+}

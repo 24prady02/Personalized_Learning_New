@@ -1081,12 +1081,6 @@
    "correct_rule": "ok = (x > y); stores the result of the comparison directly."
   },
   {
-   "id": "MissingBraces",
-   "kind": "misconception",
-   "wrong_belief": "Omits braces around a single-statement body of if, for or while.",
-   "correct_rule": "Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later."
-  },
-  {
    "id": "MultidimensionalArray",
    "kind": "misconception",
    "wrong_belief": "a 2-D array is one thing, not an array of arrays",
@@ -2164,15 +2158,6 @@
    "role": "primary",
    "logic": "A loop variable always goes up or down by 1, whatever the update says (so i = i - 4 is read as i--).",
    "twin_logic": "The loop variable changes exactly as the update expression says (i += 2, i = i - 4, i *= 2, ...)."
-  },
-  {
-   "id": "mis:for_loop->MissingBraces",
-   "type": "misconception",
-   "source": "for_loop",
-   "target": "MissingBraces",
-   "role": "context",
-   "logic": "Omits braces around a single-statement body of if, for or while.",
-   "twin_logic": "Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later."
   },
   {
    "id": "mis:for_loop->ProgramEndsAfterLoop",
@@ -37901,8 +37886,8 @@
   "generic": 4,
   "from_hop": 0,
   "concept_edges": 27,
-  "misconceptions": 123,
-  "mis_edges": 167,
+  "misconceptions": 122,
+  "mis_edges": 166,
   "levels": 130,
   "level_edges": 130,
   "level_mis_links": 189,

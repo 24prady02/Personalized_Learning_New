@@ -6,7 +6,10 @@
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "Nothing",
@@ -24,42 +27,44 @@
  ],
  "held_misconceptions": [
   {
-   "concept": "dangling_else",
+   "concept": "nested_conditionals",
    "misconception": "ElseMatchesIndentation",
    "kind": "misconception",
-   "quote": "Nothing; The else lines up with if; x > 0; and thats true; so the else is skipped",
-   "score": 0.93
+   "quote": "The else lines up with if; x > 0; and thats true; so the else is skipped",
+   "score": 0.651
+  },
+  {
+   "concept": "if_statement",
+   "misconception": "BracelessMultiStatementBody",
+   "kind": "error",
+   "quote": "The else lines up with if; so the else is skipped",
+   "score": 0.21
   }
  ],
  "error_evidence": [],
  "shadowed": [
   {
-   "concept": "nested_conditionals",
-   "misconception": "ElseMatchesIndentation",
-   "shadow_of": "mis:dangling_else->ElseMatchesIndentation",
+   "concept": "statement",
+   "misconception": "WhitespaceIsSignificant",
+   "shadow_of": "mis:nested_conditionals->ElseMatchesIndentation",
    "quote": "The else lines up with if; x > 0; and thats true; so the else is skipped",
-   "score": 0.651
+   "score": 0.595
   }
  ],
- "broken_edges": [
-  {
-   "edge": "pre:nested_conditionals->dangling_else",
-   "quote": "The else lines up with if; so the else is skipped; so big isnt printed either",
-   "score": 0.8,
-   "consequence_of": "mis:dangling_else->ElseMatchesIndentation"
-  },
-  {
-   "edge": "pre:if_else_statement->nested_conditionals",
-   "quote": "Nothing; The else lines up with if; so the else is skipped",
-   "score": 0.51,
-   "consequence_of": "mis:dangling_else->ElseMatchesIndentation"
-  }
- ],
+ "broken_edges": [],
  "root_cause": {
-  "concept": "dangling_else",
-  "misconception": "ElseMatchesIndentation"
+  "concept": "if_statement",
+  "misconception": "BracelessMultiStatementBody"
  },
  "levels": {
+  "boolean_expression": {
+   "level": "L2",
+   "way": "output_prediction",
+   "quote": "x > 0; and thats true; x > 10 is false; so big isnt printed either",
+   "edge": "lvl:boolean_expression@L2#1",
+   "source": "level_way",
+   "also_shown": []
+  },
   "comparison_operators": {
    "level": "L2",
    "way": "output_prediction",
@@ -70,56 +75,58 @@
     "L2 line_by_line_trace"
    ]
   },
-  "control_flow": {
-   "level": "L2",
-   "way": "line_by_line_trace",
-   "quote": "x > 0; and thats true; so the else is skipped; x > 10 is false; so big isnt printed either",
-   "edge": "lvl:control_flow@L2#0",
-   "source": "level_way",
-   "also_shown": [
-    "L2 output_prediction"
-   ]
-  },
-  "dangling_else": {
-   "level": "L0",
-   "way": "misconception",
-   "misconception": "ElseMatchesIndentation",
-   "quote": "Nothing; The else lines up with if; x > 0; and thats true; so the else is skipped",
-   "edge": "mis:dangling_else->ElseMatchesIndentation",
-   "rule": "wrong rule: The else belongs to the if it is lined up with. Right rule: The else belongs to the most recent unmatched if, whatever the indentation.",
-   "source": "level_mis_links"
-  },
-  "if_else_statement": {
-   "level": "L2",
-   "way": "line_by_line_trace",
-   "quote": "x > 0; and thats true; so the else is skipped; x > 10 is false; so big isnt printed either",
-   "edge": "lvl:if_else_statement@L2#0",
-   "source": "level_way",
-   "also_shown": [
-    "L2 output_prediction"
-   ]
-  },
   "if_statement": {
-   "level": "L2",
-   "way": "line_by_line_trace",
-   "quote": "x > 0; and thats true; so the else is skipped; x > 10 is false; so big isnt printed either",
-   "edge": "lvl:if_statement@L2#0",
-   "source": "level_way",
-   "also_shown": []
+   "level": "L0",
+   "way": "error",
+   "error": "BracelessMultiStatementBody",
+   "quote": "The else lines up with if; so the else is skipped",
+   "edge": "err:if_statement->BracelessMultiStatementBody",
+   "rule": "Indenting several statements under an if or for makes them all part of its body, even without braces.",
+   "source": "held_error",
+   "level_from_ways": "L2"
   },
   "nested_conditionals": {
    "level": "L0",
-   "way": "inconsistent_trace",
-   "quote": "The else lines up with if; so the else is skipped",
-   "edge": "lvl:nested_conditionals@L0#3",
+   "way": "misconception",
+   "misconception": "ElseMatchesIndentation",
+   "quote": "The else lines up with if; x > 0; and thats true; so the else is skipped",
+   "edge": "mis:nested_conditionals->ElseMatchesIndentation",
+   "rule": "wrong rule: The else belongs to the if it is lined up with. Right rule: The else belongs to the most recent unmatched if, whatever the indentation.",
+   "source": "level_mis_links"
+  },
+  "statement": {
+   "level": "L2",
+   "way": "line_by_line_trace",
+   "quote": "x > 0; and thats true; so the else is skipped; x > 10 is false; so big isnt printed either",
+   "edge": "lvl:statement@L2#0",
    "source": "level_way",
    "also_shown": [
+    "L2 output_prediction",
     "L0 everyday_reading"
    ]
   }
  },
  "overall_level": "L0",
  "paths": [
+  {
+   "depth": 1,
+   "source": "if_statement",
+   "edge": "err:if_statement->BracelessMultiStatementBody",
+   "target": "BracelessMultiStatementBody",
+   "kind": "error",
+   "label": "held",
+   "clauses": [
+    2,
+    5
+   ],
+   "quote": "The else lines up with if; so the else is skipped",
+   "confidence": 0.6,
+   "prune_score": 0.35,
+   "score": 0.21,
+   "logic": "Indenting several statements under an if or for makes them all part of its body, even without braces.",
+   "twin_logic": "Without braces only the first statement belongs to the if/for; the rest run once, after it.",
+   "role": "context"
+  },
   {
    "depth": 1,
    "source": "comparison_operators",
@@ -162,50 +169,64 @@
    "way": "output_prediction"
   },
   {
-   "depth": 1,
+   "depth": 2,
    "source": "comparison_operators",
-   "edge": "lvl:comparison_operators@L2#0",
-   "target": "comparison_operators@L2",
-   "kind": "level",
-   "label": "shown",
+   "edge": "pre:comparison_operators->boolean_expression",
+   "target": "boolean_expression",
+   "kind": "prerequisite",
+   "label": "confirmed",
    "clauses": [
     3,
     4,
-    6
+    6,
+    7
    ],
-   "quote": "x > 0; and thats true; x > 10 is false",
-   "confidence": 0.7,
-   "prune_score": 0.25,
-   "score": 0.175,
-   "logic": "Evaluate the left operand (including its arithmetic), then the right operand; if their types differ, promote the narrower one (int to double); then compare and produce true or false.",
-   "twin_logic": null,
-   "level": "L2",
-   "way": "line_by_line_trace"
+   "quote": "x > 0; and thats true; x > 10 is false; so big isnt printed either",
+   "confidence": 0.8,
+   "prune_score": 0.6000000000000001,
+   "score": 0.48,
+   "logic": "A comparison such as x < y produces a boolean result; comparisons together with boolean logic provide the basis for decision-making.",
+   "twin_logic": null
   },
   {
    "depth": 2,
-   "source": "dangling_else",
-   "edge": "mis:dangling_else->ElseMatchesIndentation",
-   "target": "ElseMatchesIndentation",
-   "kind": "misconception",
-   "label": "held",
+   "source": "println",
+   "edge": "pre:statement->println",
+   "target": "statement",
+   "kind": "prerequisite",
+   "label": "confirmed",
    "clauses": [
-    1,
-    2,
+    7
+   ],
+   "quote": "so big isnt printed either",
+   "confidence": 0.55,
+   "prune_score": 0.7,
+   "score": 0.385,
+   "logic": "System.out.println(s); is itself a statement, so its line of output appears at its own place in the sequence.",
+   "twin_logic": null
+  },
+  {
+   "depth": 2,
+   "source": "if_statement",
+   "edge": "pre:if_statement->nested_conditionals",
+   "target": "nested_conditionals",
+   "kind": "prerequisite",
+   "label": "confirmed",
+   "clauses": [
     3,
     4,
-    5
+    6,
+    7
    ],
-   "quote": "Nothing; The else lines up with if; x > 0; and thats true; so the else is skipped",
-   "confidence": 0.93,
-   "prune_score": 1.0,
-   "score": 0.93,
-   "logic": "The else belongs to the if it is lined up with.",
-   "twin_logic": "The else belongs to the most recent unmatched if, whatever the indentation.",
-   "role": "primary"
+   "quote": "x > 0; and thats true; x > 10 is false; so big isnt printed either",
+   "confidence": 0.8,
+   "prune_score": 0.4,
+   "score": 0.32,
+   "logic": "An if statement can sit inside the body of another if; the inner one is tested only when the outer condition is true.",
+   "twin_logic": null
   },
   {
-   "depth": 2,
+   "depth": 3,
    "source": "nested_conditionals",
    "edge": "mis:nested_conditionals->ElseMatchesIndentation",
    "target": "ElseMatchesIndentation",
@@ -226,12 +247,12 @@
    "role": "context"
   },
   {
-   "depth": 2,
-   "source": "dangling_else",
-   "edge": "lvl:dangling_else@L0#0",
-   "target": "dangling_else@L0",
-   "kind": "level",
-   "label": "shown",
+   "depth": 3,
+   "source": "statement",
+   "edge": "mis:statement->WhitespaceIsSignificant",
+   "target": "WhitespaceIsSignificant",
+   "kind": "misconception",
+   "label": "held",
    "clauses": [
     2,
     3,
@@ -240,57 +261,16 @@
    ],
    "quote": "The else lines up with if; x > 0; and thats true; so the else is skipped",
    "confidence": 0.85,
-   "prune_score": 0.7,
+   "prune_score": 0.7000000000000001,
    "score": 0.595,
-   "logic": "Folk meaning: on paper the layout shows which 'if' an 'otherwise' answers, so an else lined up with the outer if is read as belonging to it. Java ignores indentation and attaches each else to the innermost if to which it might possibly belong.",
-   "twin_logic": null,
-   "level": "L0",
-   "way": "everyday_reading"
+   "logic": "Line breaks and indentation change what the program does, so each statement must be on its own line.",
+   "twin_logic": "Java compilers consider all whitespace in program text (outside quotation marks) to be equivalent; layout is for human readers.",
+   "role": "context"
   },
   {
    "depth": 3,
-   "source": "dangling_else",
-   "edge": "pre:nested_conditionals->dangling_else",
-   "target": "nested_conditionals",
-   "kind": "prerequisite",
-   "label": "broken",
-   "clauses": [
-    2,
-    5,
-    7
-   ],
-   "quote": "The else lines up with if; so the else is skipped; so big isnt printed either",
-   "confidence": 0.8,
-   "prune_score": 1.0,
-   "score": 0.8,
-   "logic": "The dangling else arises when ifs are nested without braces.",
-   "twin_logic": null,
-   "consequence_of": "mis:dangling_else->ElseMatchesIndentation"
-  },
-  {
-   "depth": 3,
-   "source": "nested_conditionals",
-   "edge": "pre:if_else_statement->nested_conditionals",
-   "target": "if_else_statement",
-   "kind": "prerequisite",
-   "label": "broken",
-   "clauses": [
-    1,
-    2,
-    5
-   ],
-   "quote": "Nothing; The else lines up with if; so the else is skipped",
-   "confidence": 0.85,
-   "prune_score": 0.6,
-   "score": 0.51,
-   "logic": "Nesting puts an if or if-else inside a branch of another if-else; an else-if chain is the common case where the else branch is itself an if.",
-   "twin_logic": null,
-   "consequence_of": "mis:dangling_else->ElseMatchesIndentation"
-  },
-  {
-   "depth": 3,
-   "source": "control_flow",
-   "edge": "pre:control_flow->if_statement",
+   "source": "boolean_expression",
+   "edge": "pre:boolean_expression->if_statement",
    "target": "if_statement",
    "kind": "prerequisite",
    "label": "confirmed",
@@ -302,73 +282,10 @@
    ],
    "quote": "x > 0; and thats true; x > 10 is false; so big isnt printed either",
    "confidence": 0.8,
-   "prune_score": 0.8,
-   "score": 0.64,
-   "logic": "An if changes the default top-to-bottom flow by running a block only when its condition is true.",
+   "prune_score": 1.0,
+   "score": 0.8,
+   "logic": "An if runs its block only when its boolean expression evaluates to true.",
    "twin_logic": null
-  },
-  {
-   "depth": 4,
-   "source": "if_else_statement",
-   "edge": "mis:if_else_statement->ElseAlwaysExecutes",
-   "target": "ElseAlwaysExecutes",
-   "kind": "misconception",
-   "label": "correct",
-   "clauses": [
-    3,
-    4,
-    5
-   ],
-   "quote": "x > 0; and thats true; so the else is skipped",
-   "confidence": 0.85,
-   "prune_score": 0.4,
-   "score": 0.34,
-   "logic": "The else branch of an if-else statement always executes.",
-   "twin_logic": "The else branch runs only when the if condition is false.",
-   "role": "primary"
-  },
-  {
-   "depth": 4,
-   "source": "if_else_statement",
-   "edge": "mis:if_else_statement->BranchChosenByIntent",
-   "target": "BranchChosenByIntent",
-   "kind": "misconception",
-   "label": "correct",
-   "clauses": [
-    3,
-    4,
-    5
-   ],
-   "quote": "x > 0; and thats true; so the else is skipped",
-   "confidence": 0.7,
-   "prune_score": 0.4,
-   "score": 0.28,
-   "logic": "Which branch runs is decided by what the programmer meant or by code outside the if, not by whether the condition is true.",
-   "twin_logic": "The then branch runs exactly when the condition evaluates to true at the moment it is tested; otherwise the else branch (if any) runs.",
-   "role": "context"
-  },
-  {
-   "depth": 4,
-   "source": "if_else_statement",
-   "edge": "lvl:if_else_statement@L2#0",
-   "target": "if_else_statement@L2",
-   "kind": "level",
-   "label": "shown",
-   "clauses": [
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "quote": "x > 0; and thats true; so the else is skipped; x > 10 is false; so big isnt printed either",
-   "confidence": 0.8,
-   "prune_score": 0.25,
-   "score": 0.2,
-   "logic": "Evaluate the condition once; if true execute the then branch, otherwise execute the else branch; then continue with the statement after the whole if-else (the condition is not re-tested).",
-   "twin_logic": null,
-   "level": "L2",
-   "way": "line_by_line_trace"
   }
  ],
  "evidence": [
@@ -449,8 +366,8 @@
    ],
    "quote": "x > 0; and thats true; x > 10 is false; so big isnt printed either",
    "confidence": 0.55,
-   "prune_score": 0.3,
-   "score": 0.165,
+   "prune_score": 0.5,
+   "score": 0.275,
    "logic": "Which branch runs is decided by what the programmer meant or by code outside the if, not by whether the condition is true.",
    "twin_logic": "The then branch runs exactly when the condition evaluates to true at the moment it is tested; otherwise the else branch (if any) runs.",
    "role": "primary"
@@ -458,21 +375,21 @@
   {
    "depth": 1,
    "source": "if_statement",
-   "edge": "mis:if_statement->ThenAlwaysExecutes",
-   "target": "ThenAlwaysExecutes",
-   "kind": "misconception",
-   "label": "correct",
+   "edge": "err:if_statement->BracelessMultiStatementBody",
+   "target": "BracelessMultiStatementBody",
+   "kind": "error",
+   "label": "held",
    "clauses": [
-    6,
-    7
+    2,
+    5
    ],
-   "quote": "x > 10 is false; so big isnt printed either",
-   "confidence": 0.85,
-   "prune_score": 0.2,
-   "score": 0.17,
-   "logic": "The then branch always runs.",
-   "twin_logic": "The then branch runs only when the condition is true.",
-   "role": "primary"
+   "quote": "The else lines up with if; so the else is skipped",
+   "confidence": 0.6,
+   "prune_score": 0.35,
+   "score": 0.21,
+   "logic": "Indenting several statements under an if or for makes them all part of its body, even without braces.",
+   "twin_logic": "Without braces only the first statement belongs to the if/for; the rest run once, after it.",
+   "role": "context"
   },
   {
    "depth": 1,
@@ -496,62 +413,6 @@
    "twin_logic": null,
    "level": "L2",
    "way": "line_by_line_trace"
-  },
-  {
-   "depth": 2,
-   "source": "comparison_operators",
-   "edge": "pre:comparison_operators->boolean_expression",
-   "target": "boolean_expression",
-   "kind": "prerequisite",
-   "label": "confirmed",
-   "clauses": [
-    3,
-    4,
-    6,
-    7
-   ],
-   "quote": "x > 0; and thats true; x > 10 is false; so big isnt printed either",
-   "confidence": 0.8,
-   "prune_score": 0.6000000000000001,
-   "score": 0.48,
-   "logic": "A comparison such as x < y produces a boolean result; comparisons together with boolean logic provide the basis for decision-making.",
-   "twin_logic": null
-  },
-  {
-   "depth": 2,
-   "source": "comparison_operators",
-   "edge": "pre:expression->comparison_operators",
-   "target": "expression",
-   "kind": "prerequisite",
-   "label": "confirmed",
-   "clauses": [
-    3,
-    4,
-    6
-   ],
-   "quote": "x > 0; and thats true; x > 10 is false",
-   "confidence": 0.8,
-   "prune_score": 0.30000000000000004,
-   "score": 0.24,
-   "logic": "Comparison operators build expressions whose value is a boolean, so one must already know what an expression is to understand a < b.",
-   "twin_logic": null
-  },
-  {
-   "depth": 2,
-   "source": "println",
-   "edge": "pre:statement->println",
-   "target": "statement",
-   "kind": "prerequisite",
-   "label": "confirmed",
-   "clauses": [
-    7
-   ],
-   "quote": "so big isnt printed either",
-   "confidence": 0.55,
-   "prune_score": 0.7,
-   "score": 0.385,
-   "logic": "System.out.println(s); is itself a statement, so its line of output appears at its own place in the sequence.",
-   "twin_logic": null
   },
   {
    "depth": 2,
@@ -614,28 +475,209 @@
   },
   {
    "depth": 2,
-   "source": "control_flow",
-   "edge": "mis:control_flow->FalseConditionRestartsProgram",
-   "target": "FalseConditionRestartsProgram",
-   "kind": "misconception",
-   "label": "correct",
+   "source": "comparison_operators",
+   "edge": "pre:comparison_operators->boolean_expression",
+   "target": "boolean_expression",
+   "kind": "prerequisite",
+   "label": "confirmed",
    "clauses": [
+    3,
+    4,
     6,
     7
    ],
-   "quote": "x > 10 is false; so big isnt printed either",
-   "confidence": 0.6,
-   "prune_score": 0.4,
+   "quote": "x > 0; and thats true; x > 10 is false; so big isnt printed either",
+   "confidence": 0.8,
+   "prune_score": 0.6000000000000001,
+   "score": 0.48,
+   "logic": "A comparison such as x < y produces a boolean result; comparisons together with boolean logic provide the basis for decision-making.",
+   "twin_logic": null
+  },
+  {
+   "depth": 2,
+   "source": "comparison_operators",
+   "edge": "pre:expression->comparison_operators",
+   "target": "expression",
+   "kind": "prerequisite",
+   "label": "confirmed",
+   "clauses": [
+    3,
+    4,
+    6
+   ],
+   "quote": "x > 0; and thats true; x > 10 is false",
+   "confidence": 0.8,
+   "prune_score": 0.30000000000000004,
    "score": 0.24,
-   "logic": "When an if condition is false (and there is no else), control jumps back to the start of the program.",
-   "twin_logic": "A false condition skips the then branch and execution continues with the statement after the if statement.",
+   "logic": "Comparison operators build expressions whose value is a boolean, so one must already know what an expression is to understand a < b.",
+   "twin_logic": null
+  },
+  {
+   "depth": 2,
+   "source": "println",
+   "edge": "pre:statement->println",
+   "target": "statement",
+   "kind": "prerequisite",
+   "label": "confirmed",
+   "clauses": [
+    7
+   ],
+   "quote": "so big isnt printed either",
+   "confidence": 0.55,
+   "prune_score": 0.7,
+   "score": 0.385,
+   "logic": "System.out.println(s); is itself a statement, so its line of output appears at its own place in the sequence.",
+   "twin_logic": null
+  },
+  {
+   "depth": 2,
+   "source": "boolean_expression",
+   "edge": "mis:boolean_expression->ArithmeticInsteadOfBoolean",
+   "target": "ArithmeticInsteadOfBoolean",
+   "kind": "misconception",
+   "label": "correct",
+   "clauses": [
+    3,
+    4,
+    6
+   ],
+   "quote": "x > 0; and thats true; x > 10 is false",
+   "confidence": 0.6,
+   "prune_score": 0.2,
+   "score": 0.12,
+   "logic": "A true/false question is answered with arithmetic (e.g. 1 for true).",
+   "twin_logic": "A logic question is written as a boolean expression whose value is true or false.",
    "role": "context"
   },
   {
    "depth": 2,
-   "source": "control_flow",
-   "edge": "lvl:control_flow@L2#0",
-   "target": "control_flow@L2",
+   "source": "boolean_expression",
+   "edge": "lvl:boolean_expression@L2#1",
+   "target": "boolean_expression@L2",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    3,
+    4,
+    6,
+    7
+   ],
+   "quote": "x > 0; and thats true; x > 10 is false; so big isnt printed either",
+   "confidence": 0.75,
+   "prune_score": 0.3,
+   "score": 0.225,
+   "logic": "The value is true or false: with year = 1900, (year % 4 == 0) && (year % 100 != 0) || (year % 400 == 0) is false, so LeapYear prints false.",
+   "twin_logic": null,
+   "level": "L2",
+   "way": "output_prediction"
+  },
+  {
+   "depth": 3,
+   "source": "boolean_expression",
+   "edge": "pre:boolean_expression->if_statement",
+   "target": "if_statement",
+   "kind": "prerequisite",
+   "label": "confirmed",
+   "clauses": [
+    3,
+    4,
+    6,
+    7
+   ],
+   "quote": "x > 0; and thats true; x > 10 is false; so big isnt printed either",
+   "confidence": 0.8,
+   "prune_score": 1.0,
+   "score": 0.8,
+   "logic": "An if runs its block only when its boolean expression evaluates to true.",
+   "twin_logic": null
+  },
+  {
+   "depth": 3,
+   "source": "comparison_operators",
+   "edge": "pre:expression->comparison_operators",
+   "target": "expression",
+   "kind": "prerequisite",
+   "label": "confirmed",
+   "clauses": [
+    3,
+    4,
+    6
+   ],
+   "quote": "x > 0; and thats true; x > 10 is false",
+   "confidence": 0.8,
+   "prune_score": 0.9,
+   "score": 0.72,
+   "logic": "Comparison operators build expressions whose value is a boolean, so one must already know what an expression is to understand a < b.",
+   "twin_logic": null
+  },
+  {
+   "depth": 3,
+   "source": "statement",
+   "edge": "mis:statement->WhitespaceIsSignificant",
+   "target": "WhitespaceIsSignificant",
+   "kind": "misconception",
+   "label": "held",
+   "clauses": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "quote": "The else lines up with if; x > 0; and thats true; so the else is skipped",
+   "confidence": 0.85,
+   "prune_score": 0.7000000000000001,
+   "score": 0.595,
+   "logic": "Line breaks and indentation change what the program does, so each statement must be on its own line.",
+   "twin_logic": "Java compilers consider all whitespace in program text (outside quotation marks) to be equivalent; layout is for human readers.",
+   "role": "context"
+  },
+  {
+   "depth": 3,
+   "source": "statement",
+   "edge": "lvl:statement@L0#0",
+   "target": "statement@L0",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    1,
+    2,
+    5
+   ],
+   "quote": "Nothing; The else lines up with if; so the else is skipped",
+   "confidence": 0.75,
+   "prune_score": 0.6,
+   "score": 0.45,
+   "logic": "Everyday reading: a program is read like a text or a list of wishes that the computer takes in all at once, so line order, goals of later lines or what the writer meant can matter. Java rule: each statement is one step, ended by ;, executed once, in written order, using only the current state.",
+   "twin_logic": null,
+   "level": "L0",
+   "way": "everyday_reading"
+  },
+  {
+   "depth": 3,
+   "source": "statement",
+   "edge": "lvl:statement@L2#1",
+   "target": "statement@L2",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    1,
+    5,
+    7
+   ],
+   "quote": "Nothing; so the else is skipped; so big isnt printed either",
+   "confidence": 0.7,
+   "prune_score": 0.2,
+   "score": 0.14,
+   "logic": "A statement has no value; its result is its effect: a changed variable, printed output, or a change of control flow.",
+   "twin_logic": null,
+   "level": "L2",
+   "way": "output_prediction"
+  },
+  {
+   "depth": 3,
+   "source": "statement",
+   "edge": "lvl:statement@L2#0",
+   "target": "statement@L2",
    "kind": "level",
    "label": "shown",
    "clauses": [
@@ -646,84 +688,16 @@
     7
    ],
    "quote": "x > 0; and thats true; so the else is skipped; x > 10 is false; so big isnt printed either",
-   "confidence": 0.8,
-   "prune_score": 0.45,
-   "score": 0.36,
-   "logic": "Execute the statement at the current point; when it completes normally, control passes to the next statement in the block. An if evaluates its condition once and then runs at most one branch; a loop evaluates its condition before each pass; after an if or a loop finishes, control continues with the statement after it.",
+   "confidence": 0.75,
+   "prune_score": 0.2,
+   "score": 0.15,
+   "logic": "Statements run one at a time, from first to last; each completes (normally or abruptly) before the next starts.",
    "twin_logic": null,
    "level": "L2",
    "way": "line_by_line_trace"
   },
   {
-   "depth": 2,
-   "source": "control_flow",
-   "edge": "lvl:control_flow@L2#1",
-   "target": "control_flow@L2",
-   "kind": "level",
-   "label": "shown",
-   "clauses": [
-    1,
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "quote": "Nothing; x > 0; and thats true; so the else is skipped; x > 10 is false; so big isnt printed either",
-   "confidence": 0.75,
-   "prune_score": 0.25,
-   "score": 0.1875,
-   "logic": "The output is the sequence of print statements that control actually reaches, in the order reached: e.g. TenHellos prints 1st, 2nd, 3rd Hello once each, then 4th to 10th Hello from the loop.",
-   "twin_logic": null,
-   "level": "L2",
-   "way": "output_prediction"
-  },
-  {
-   "depth": 2,
-   "source": "dangling_else",
-   "edge": "mis:dangling_else->ElseMatchesIndentation",
-   "target": "ElseMatchesIndentation",
-   "kind": "misconception",
-   "label": "held",
-   "clauses": [
-    1,
-    2,
-    3,
-    4,
-    5
-   ],
-   "quote": "Nothing; The else lines up with if; x > 0; and thats true; so the else is skipped",
-   "confidence": 0.93,
-   "prune_score": 1.0,
-   "score": 0.93,
-   "logic": "The else belongs to the if it is lined up with.",
-   "twin_logic": "The else belongs to the most recent unmatched if, whatever the indentation.",
-   "role": "primary"
-  },
-  {
-   "depth": 2,
-   "source": "dangling_else",
-   "edge": "lvl:dangling_else@L0#0",
-   "target": "dangling_else@L0",
-   "kind": "level",
-   "label": "shown",
-   "clauses": [
-    2,
-    3,
-    4,
-    5
-   ],
-   "quote": "The else lines up with if; x > 0; and thats true; so the else is skipped",
-   "confidence": 0.85,
-   "prune_score": 0.7,
-   "score": 0.595,
-   "logic": "Folk meaning: on paper the layout shows which 'if' an 'otherwise' answers, so an else lined up with the outer if is read as belonging to it. Java ignores indentation and attaches each else to the innermost if to which it might possibly belong.",
-   "twin_logic": null,
-   "level": "L0",
-   "way": "everyday_reading"
-  },
-  {
-   "depth": 2,
+   "depth": 3,
    "source": "nested_conditionals",
    "edge": "mis:nested_conditionals->ElseMatchesIndentation",
    "target": "ElseMatchesIndentation",
@@ -744,7 +718,7 @@
    "role": "context"
   },
   {
-   "depth": 2,
+   "depth": 3,
    "source": "nested_conditionals",
    "edge": "lvl:nested_conditionals@L0#3",
    "target": "nested_conditionals@L0",
@@ -764,7 +738,7 @@
    "way": "inconsistent_trace"
   },
   {
-   "depth": 2,
+   "depth": 3,
    "source": "nested_conditionals",
    "edge": "lvl:nested_conditionals@L0#0",
    "target": "nested_conditionals@L0",
@@ -786,49 +760,28 @@
   },
   {
    "depth": 3,
-   "source": "dangling_else",
-   "edge": "pre:nested_conditionals->dangling_else",
-   "target": "nested_conditionals",
-   "kind": "prerequisite",
-   "label": "broken",
-   "clauses": [
-    2,
-    5,
-    7
-   ],
-   "quote": "The else lines up with if; so the else is skipped; so big isnt printed either",
-   "confidence": 0.8,
-   "prune_score": 1.0,
-   "score": 0.8,
-   "logic": "The dangling else arises when ifs are nested without braces.",
-   "twin_logic": null,
-   "consequence_of": "mis:dangling_else->ElseMatchesIndentation"
-  },
-  {
-   "depth": 3,
-   "source": "nested_conditionals",
-   "edge": "pre:if_else_statement->nested_conditionals",
+   "source": "if_statement",
+   "edge": "pre:if_statement->if_else_statement",
    "target": "if_else_statement",
    "kind": "prerequisite",
-   "label": "broken",
+   "label": "confirmed",
    "clauses": [
-    1,
-    2,
+    3,
+    4,
     5
    ],
-   "quote": "Nothing; The else lines up with if; so the else is skipped",
-   "confidence": 0.85,
+   "quote": "x > 0; and thats true; so the else is skipped",
+   "confidence": 0.6,
    "prune_score": 0.6,
-   "score": 0.51,
-   "logic": "Nesting puts an if or if-else inside a branch of another if-else; an else-if chain is the common case where the else branch is itself an if.",
-   "twin_logic": null,
-   "consequence_of": "mis:dangling_else->ElseMatchesIndentation"
+   "score": 0.36,
+   "logic": "if-else extends if with a second block that runs exactly when the condition is false.",
+   "twin_logic": null
   },
   {
    "depth": 3,
-   "source": "nested_conditionals",
-   "edge": "pre:if_statement->nested_conditionals",
-   "target": "if_statement",
+   "source": "if_statement",
+   "edge": "pre:control_flow->if_statement",
+   "target": "control_flow",
    "kind": "prerequisite",
    "label": "confirmed",
    "clauses": [
@@ -841,170 +794,27 @@
    "confidence": 0.8,
    "prune_score": 0.4,
    "score": 0.32,
-   "logic": "An if statement can sit inside the body of another if; the inner one is tested only when the outer condition is true.",
-   "twin_logic": null
-  },
-  {
-   "depth": 3,
-   "source": "control_flow",
-   "edge": "pre:control_flow->if_statement",
-   "target": "if_statement",
-   "kind": "prerequisite",
-   "label": "confirmed",
-   "clauses": [
-    3,
-    4,
-    6,
-    7
-   ],
-   "quote": "x > 0; and thats true; x > 10 is false; so big isnt printed either",
-   "confidence": 0.8,
-   "prune_score": 0.8,
-   "score": 0.64,
    "logic": "An if changes the default top-to-bottom flow by running a block only when its condition is true.",
    "twin_logic": null
-  },
-  {
-   "depth": 3,
-   "source": "control_flow",
-   "edge": "pre:statement->control_flow",
-   "target": "statement",
-   "kind": "prerequisite",
-   "label": "confirmed",
-   "clauses": [
-    3,
-    4,
-    6,
-    7
-   ],
-   "quote": "x > 0; and thats true; x > 10 is false; so big isnt printed either",
-   "confidence": 0.6,
-   "prune_score": 0.2,
-   "score": 0.12,
-   "logic": "Control flow is the order in which statements run.",
-   "twin_logic": null
-  },
-  {
-   "depth": 4,
-   "source": "if_else_statement",
-   "edge": "mis:if_else_statement->BranchChosenByIntent",
-   "target": "BranchChosenByIntent",
-   "kind": "misconception",
-   "label": "correct",
-   "clauses": [
-    3,
-    4,
-    5
-   ],
-   "quote": "x > 0; and thats true; so the else is skipped",
-   "confidence": 0.7,
-   "prune_score": 0.4,
-   "score": 0.28,
-   "logic": "Which branch runs is decided by what the programmer meant or by code outside the if, not by whether the condition is true.",
-   "twin_logic": "The then branch runs exactly when the condition evaluates to true at the moment it is tested; otherwise the else branch (if any) runs.",
-   "role": "context"
-  },
-  {
-   "depth": 4,
-   "source": "if_else_statement",
-   "edge": "mis:if_else_statement->ElseAlwaysExecutes",
-   "target": "ElseAlwaysExecutes",
-   "kind": "misconception",
-   "label": "correct",
-   "clauses": [
-    3,
-    4,
-    5
-   ],
-   "quote": "x > 0; and thats true; so the else is skipped",
-   "confidence": 0.85,
-   "prune_score": 0.4,
-   "score": 0.34,
-   "logic": "The else branch of an if-else statement always executes.",
-   "twin_logic": "The else branch runs only when the if condition is false.",
-   "role": "primary"
-  },
-  {
-   "depth": 4,
-   "source": "if_else_statement",
-   "edge": "mis:if_else_statement->BothBranchesExecute",
-   "target": "BothBranchesExecute",
-   "kind": "misconception",
-   "label": "correct",
-   "clauses": [
-    4,
-    5
-   ],
-   "quote": "and thats true; so the else is skipped",
-   "confidence": 0.75,
-   "prune_score": 0.2,
-   "score": 0.15,
-   "logic": "Both the then branch and the else branch run.",
-   "twin_logic": "Exactly one of the two branches runs.",
-   "role": "primary"
-  },
-  {
-   "depth": 4,
-   "source": "if_else_statement",
-   "edge": "lvl:if_else_statement@L2#0",
-   "target": "if_else_statement@L2",
-   "kind": "level",
-   "label": "shown",
-   "clauses": [
-    3,
-    4,
-    5,
-    6,
-    7
-   ],
-   "quote": "x > 0; and thats true; so the else is skipped; x > 10 is false; so big isnt printed either",
-   "confidence": 0.8,
-   "prune_score": 0.25,
-   "score": 0.2,
-   "logic": "Evaluate the condition once; if true execute the then branch, otherwise execute the else branch; then continue with the statement after the whole if-else (the condition is not re-tested).",
-   "twin_logic": null,
-   "level": "L2",
-   "way": "line_by_line_trace"
-  },
-  {
-   "depth": 4,
-   "source": "if_else_statement",
-   "edge": "lvl:if_else_statement@L2#1",
-   "target": "if_else_statement@L2",
-   "kind": "level",
-   "label": "shown",
-   "clauses": [
-    3,
-    4,
-    5
-   ],
-   "quote": "x > 0; and thats true; so the else is skipped",
-   "confidence": 0.6,
-   "prune_score": 0.15,
-   "score": 0.09,
-   "logic": "Exactly one branch's effects occur; e.g. if (x > y) max = x; else max = y; leaves max equal to the larger value, and the coin flip prints either Heads or Tails, never both.",
-   "twin_logic": null,
-   "level": "L2",
-   "way": "output_prediction"
   }
  ],
  "clause_coverage": {
-  "Nothing": "lvl:control_flow@L2#1",
-  "The else lines up with if": "mis:dangling_else->ElseMatchesIndentation",
+  "Nothing": "lvl:statement@L0#0",
+  "The else lines up with if": "err:if_statement->BracelessMultiStatementBody",
   "x > 0": "mis:comparison_operators->LessGreaterSwapped",
   "and thats true": "mis:comparison_operators->LessGreaterSwapped",
-  "so the else is skipped": "lvl:if_statement@L2#0",
+  "so the else is skipped": "err:if_statement->BracelessMultiStatementBody",
   "x > 10 is false": "mis:comparison_operators->LessGreaterSwapped",
   "so big isnt printed either": "mis:if_statement->BranchChosenByIntent"
  },
  "unexplained_clauses": [],
- "stop_reason": "sufficient",
- "depth_reached": 4,
- "llm_calls": 0,
- "llm_cache_hits": 61,
+ "stop_reason": "max depth",
+ "depth_reached": 3,
+ "llm_calls": 13,
+ "llm_cache_hits": 44,
  "llm_calls_by_step": {
-  "prune": 20,
-  "label": 41
+  "prune": 19,
+  "label": 38
  },
  "level_v2": {
   "wrong_ways": [
@@ -1050,6 +860,20 @@
     "confidence": 0.85
    },
    {
+    "concept": "boolean_expression",
+    "edge": "lvl:boolean_expression@L3#2",
+    "level": "L3",
+    "way": "relation_to_neighbour",
+    "clauses": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "quote": "The else lines up with if; x > 0; and thats true; so the else is skipped",
+    "confidence": 0.7
+   },
+   {
     "concept": "nested_conditionals",
     "edge": "lvl:nested_conditionals@L4#2",
     "level": "L4",
@@ -1061,22 +885,27 @@
     ],
     "quote": "Nothing; The else lines up with if; so the else is skipped",
     "confidence": 0.8
-   },
-   {
-    "concept": "if_else_statement",
-    "edge": "lvl:if_else_statement@L3#1",
-    "level": "L3",
-    "way": "relation_to_neighbour",
-    "clauses": [
-     2,
-     3,
-     4,
-     5
-    ],
-    "quote": "The else lines up with if; x > 0; and thats true; so the else is skipped",
-    "confidence": 0.85
    }
   ],
   "not_counted": []
+ },
+ "overall_level_stage7": "L0",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "boolean_expression": "L2",
+   "comparison_operators": "L2",
+   "if_statement": "L0",
+   "nested_conditionals": "L0"
+  },
+  "shares": {
+   "L0": 0.5,
+   "L2": 0.5
+  },
+  "coherent": false,
+  "largest_share": "L0",
+  "base_level": "L0",
+  "decided_by": "held mistake",
+  "l4_check": "not run"
  }
 }

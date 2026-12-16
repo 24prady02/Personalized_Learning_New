@@ -21,7 +21,7 @@ System.out.println(i);
 ## Result
 
 - **Overall level: L3** (relational)
-- **Decided by:** no mistake is held, so the level that most components have (step 4 below)
+- **Decided by:** no mistake is held, so the level that most components have (step 4 below); the L4 check found nothing beyond the question (step 6 below)
 - **Expected by design:** L3. **Match: yes**
 
 ## The five levels
@@ -31,8 +31,8 @@ System.out.println(i);
 | L0 | prestructural | holds a rule that contradicts Java, or reads the code in an everyday sense |
 | L1 | unistructural | names a part or states one rule without applying it |
 | L2 | multistructural | applies the rules to the code step by step (a trace, a predicted output, one step) |
-| L3 | relational | relates the parts to each other or gives the purpose of the whole |
-| L4 | extended abstract | reasons beyond the given code (a change, an error, a new program) |
+| L3 | relational | relates the parts to each other or gives the purpose of the whole; also predicts the change, diagnoses the error or writes the program that the question asks for |
+| L4 | extended abstract | goes beyond the question and the code: a general rule, a case or a change that nobody asked about |
 
 A level is never asked from the model directly. For each concept the model only says which *ways* of showing a level the student's words show (for example "output prediction", which sits at L2) and which wrong rules the student holds. The level is then read off by fixed rules.
 
@@ -50,9 +50,9 @@ Stage 1 read the program and found 12 concepts in it. Not all of them count for 
 | `comparison_operators` |  | none | no: the answer shows nothing about it, so it has no level |
 | `control_flow` |  | none | no: the answer shows nothing about it, so it has no level |
 | `expression` | yes | none | no: generic, and the answer shows nothing about it |
-| `for_loop` |  | L4 | **yes** |
+| `for_loop` |  | L3 | **yes** |
 | `increment_operators` |  | L3 | **yes** |
-| `loop_body` |  | L4 | **yes** |
+| `loop_body` |  | L3 | **yes** |
 | `loop_control` |  | L3 | **yes** |
 | `loop_variable` |  | L2 | **yes** |
 | `println` |  | none | no: the answer shows nothing about it, so it has no level |
@@ -62,7 +62,7 @@ Stage 1 read the program and found 12 concepts in it. Not all of them count for 
 
 ![The concepts of this run, coloured by level](figure07.png)
 
-*The concepts of this program and the links between them, after the run. A coloured concept has a level (red L0, orange L1, yellow L2, light green L3, green L4); a grey concept was found in the code but the answer shows nothing about it. A thick black outline marks the root cause, and a diamond is a wrong rule the student holds. The picture also colours generic concepts that have a level; the table above says which of them are counted.*
+*The concepts of this program and the links between them, after the run. A coloured concept has a level (red L0, orange L1, yellow L2, light green L3, green L4; with the L4 check no single concept is above L3); a grey concept was found in the code but the answer shows nothing about it. A thick black outline marks the root cause, and a diamond is a wrong rule the student holds. The picture also colours generic concepts that have a level; the table above says which of them are counted.*
 
 **Where this step comes from**
 
@@ -80,11 +80,13 @@ Each component gets its level by the first of these rules that fits:
 
 A way above L2 is counted only when the model's confidence is above 0.60 and it does not rest only on the words of a held mistake.
 
-### `for_loop`: L4
+Three ways are filed at L4 in the graph: "predict a change", "diagnose an error" and "transfer to a new program". When one of them is shown it counts here as a way at **L3**: an answer that predicts the change, finds the error or writes the program that the question asks for has met the task, and that is relational. So no component is above L3. Whether the answer as a whole is L4 is decided in step 6.
 
-- **Rule (c).** The highest way shown is **L4 "diagnose an error"**.
+### `for_loop`: L3
+
+- **Rule (c).** The highest way shown is **L3 "diagnose an error"** (filed at L4 in the graph; it counts as L3, see above).
 - Student's words: "Because there are no braces the body is only i++; the indented println is after the loop"
-- All ways shown on this concept: L2 "line by line trace" (confidence 0.90); L4 "diagnose an error" (confidence 0.65).
+- All ways shown on this concept: L2 "line by line trace" (confidence 0.90); L3 "diagnose an error" (confidence 0.65, filed at L4 in the graph).
 
 ### `increment_operators`: L3
 
@@ -92,11 +94,11 @@ A way above L2 is counted only when the model's confidence is above 0.60 and it 
 - Student's words: "The bodys i++ and the headers i++ change the same variable; so the condition sees i as 1, then 3, then 5 and fails on the third test"
 - All ways shown on this concept: L2 "one step execution" (confidence 0.70); L3 "relation to neighbour" (confidence 0.75); L3 "relation to neighbour" (confidence 0.75).
 
-### `loop_body`: L4
+### `loop_body`: L3
 
-- **Rule (c).** The highest way shown is **L4 "diagnose an error"**.
+- **Rule (c).** The highest way shown is **L3 "diagnose an error"** (filed at L4 in the graph; it counts as L3, see above).
 - Student's words: "Because there are no braces the body is only i++; the indented println is after the loop"
-- All ways shown on this concept: L1 "states the rule" (confidence 0.92); L2 "one step execution" (confidence 0.85); L4 "diagnose an error" (confidence 0.68).
+- All ways shown on this concept: L1 "states the rule" (confidence 0.92); L2 "one step execution" (confidence 0.85); L3 "diagnose an error" (confidence 0.68, filed at L4 in the graph).
 
 ### `loop_control`: L3
 
@@ -124,7 +126,7 @@ A way above L2 is counted only when the model's confidence is above 0.60 and it 
 
 A real mistake is a wrong rule (misconception) or a broken rule (error) that the student's own words show, after the same mistake found at two concepts has been counted once. If there is one, the walk also names the concept where the mistake starts, the **root cause**: among the concepts with a mistake, the one furthest back along the prerequisite links.
 
-**No.** No wrong rule or broken rule is held in this answer, so the overall level is decided by the count in step 4.
+**No.** No wrong rule or broken rule is held in this answer, so the overall level is decided by the count in step 4 and the check in step 6.
 
 **Where this step comes from**
 
@@ -136,12 +138,11 @@ A real mistake is a wrong rule (misconception) or a broken rule (error) that the
 | Level | Components at this level | Number | Share |
 |---|---|---|---|
 | L2 | `loop_variable` | 1 | 1 ÷ 5 = 0.20 |
-| L3 | `increment_operators`, `loop_control` | 2 | 2 ÷ 5 = 0.40 |
-| L4 | `for_loop`, `loop_body` | 2 | 2 ÷ 5 = 0.40 |
+| L3 | `for_loop`, `increment_operators`, `loop_body`, `loop_control` | 4 | 4 ÷ 5 = 0.80 |
 
-L3 and L4 have the same number of components (2 each). On a tie the lower level is taken, the one the answer reliably reaches: **L3**.
+The largest share is at **L3** (4 of 5 components).
 
-No mistake is held, so this decides: the overall level is **L3**.
+No mistake is held, so this decides: the level by count is **L3**. Because it is L3, the answer goes on to the L4 check (step 6).
 
 **Where this step comes from**
 
@@ -151,9 +152,9 @@ No mistake is held, so this decides: the overall level is **L3**.
 
 ## Step 5. How far apart are the components?
 
-The lowest component level is L2 and the highest is L4: 4 − 2 = 2.
+The lowest component level is L2 and the highest is L3: 3 − 2 = 1.
 
-The components are two or more levels apart, so the answer is marked **LOW coherence**: the one overall level hides real differences between the parts, and the table of step 2 should be read with it.
+The components are at most one level apart, so the answer is **coherent**: the one overall level describes it well.
 
 **Where this step comes from**
 
@@ -161,13 +162,33 @@ The components are two or more levels apart, so the answer is marked **LOW coher
 - Adjacent levels are coherent. Jin et al. 2019, p. 1338: “each student produced responses at adjacent levels, suggesting that those students’ ideas are coherent to a certain degree”.
 - Far apart, no inference. Jin et al. 2019, p. 1337: “If the result shows evidence of ‘knowledge-in-pieces’ (e.g. probabilities of responses at different levels are about the same) … we cannot make any inferences about the students’ levels”.
 
+## Step 6. The L4 check: does the answer go beyond the question?
+
+L4 is not a level of one concept. It is decided once for the whole answer, and only when the level so far is L3: the levels build on each other, so an answer must first relate the parts before it can go beyond them. The answer is L4 when at least one correct sentence adds something that is in neither the question nor the code. Doing what the question asks is L3, even when the question itself gives a change, an error or a new problem.
+
+The level so far is L3, so the check is made. Two parts:
+
+1. **Rules pick the sentences that hold something new.** A clause is a candidate when it contains a code token or construct, a concept named by its exact name or a code token, an input condition, or a general rule ("whenever", "any loop that") that is in neither the code nor the question. A number or an output that comes from tracing the code is never new.
+2. **The model is asked about each candidate, one at a time:** is this clause the task (what the question asks for), or does it go beyond the question and the program? One clause confirmed as beyond is enough.
+
+No clause of this answer holds anything that is new to the code and the question, so there was nothing to ask the model.
+
+**Nothing in the answer goes beyond the question and the code, so the overall level stays L3.**
+
+**Where this step comes from**
+
+- **This step is this project's own.** It applies the definition of the highest SOLO level to the whole answer.
+- Lister et al. 2006: an extended abstract response "goes beyond the immediate problem to be solved, and links the problem to a broader context".
+- Vrachnos & Jimoyiannis 2017: L4 is "going beyond key programming principles or the problem assigned"; modifying given code is coded as relational (L3).
+- These two quotations are those given in the task description for this step; they were not checked again against the papers here.
+
 ## Conclusion
 
-5 components; no mistake is held; the largest share is at L3; so the overall level is **L3**. Shares: L2 0.20, L3 0.40, L4 0.40; LOW coherence.
+5 components; no mistake is held; the largest share is at L3; the L4 check finds nothing beyond the question; so the overall level is **L3**. Shares: L2 0.20, L3 0.80; coherent.
 
 | | Overall level | Components | Held mistake | Root cause |
 |---|---|---|---|---|
-| This run | L3 | `for_loop` L4, `increment_operators` L3, `loop_body` L4, `loop_control` L3, `loop_variable` L2 | none | none |
+| This run | L3 | `for_loop` L3, `increment_operators` L3, `loop_body` L3, `loop_control` L3, `loop_variable` L2 | none | none |
 | Expected by design | L3 | `for_loop` L3, `increment_operators` L3 | none | none |
 
 The expected result lists only the main concept the scenario was written for; the run levels every concept the answer touches, so it usually has more components.
@@ -184,3 +205,4 @@ The quotations and page numbers on this page are those given in the LP test inst
 - Where the sources disagree: Jimoyiannis (2011) codes some misconception-driven answers at L1 to L2, not L0, and modifying given code as L3, not L4 (also Vrachnos & Jimoyiannis 2017).
 
 The rule and how it was made are in the [folder README](../../README.md).
+- Lister et al. 2006 and Vrachnos & Jimoyiannis 2017: what makes an answer extended abstract (step 6).

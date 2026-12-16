@@ -669,12 +669,6 @@
    "correct_rule": "ok = (x > y); stores the result of the comparison directly."
   },
   {
-   "id": "MissingBraces",
-   "kind": "misconception",
-   "wrong_belief": "Omits braces around a single-statement body of if, for or while.",
-   "correct_rule": "Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later."
-  },
-  {
    "id": "NestedIfsInsteadOfLogicalOperators",
    "kind": "misconception",
    "wrong_belief": "A condition on several values has to be written as nested if statements, one value per if.",
@@ -1596,15 +1590,6 @@
    "role": "primary",
    "logic": "A loop variable always goes up or down by 1, whatever the update says (so i = i - 4 is read as i--).",
    "twin_logic": "The loop variable changes exactly as the update expression says (i += 2, i = i - 4, i *= 2, ...)."
-  },
-  {
-   "id": "mis:for_loop->MissingBraces",
-   "type": "misconception",
-   "source": "for_loop",
-   "target": "MissingBraces",
-   "role": "context",
-   "logic": "Omits braces around a single-statement body of if, for or while.",
-   "twin_logic": "Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later."
   },
   {
    "id": "mis:for_loop->ProgramEndsAfterLoop",
@@ -24723,8 +24708,8 @@
   "generic": 3,
   "from_hop": 0,
   "concept_edges": 13,
-  "misconceptions": 93,
-  "mis_edges": 129,
+  "misconceptions": 92,
+  "mis_edges": 128,
   "levels": 75,
   "level_edges": 75,
   "level_mis_links": 135,

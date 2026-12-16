@@ -945,6 +945,14 @@ Root-cause walk: held on [], broken at [], prerequisites {'expression': ['arithm
 
 ### Overall level: L2
 
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L2**
+
+The L4 check was not run: the overall level is not L3. No model question was asked.
+
+**Final overall level: L2** (decided by: largest share)
+
 Clause coverage (final):
 | clause | covered by |
 |---|---|
@@ -1084,7 +1092,10 @@ start concepts (3): arithmetic_operators, explicit_cast, math_random
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "n is a whole number from 1 to 6, for example 4"
@@ -1613,6 +1624,24 @@ start concepts (3): arithmetic_operators, explicit_cast, math_random
  "level_v2": {
   "wrong_ways": [],
   "not_counted": []
+ },
+ "overall_level_stage7": "L2",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "arithmetic_operators": "L2",
+   "explicit_cast": "L2",
+   "math_random": "L2",
+   "type_conversion": "L2"
+  },
+  "shares": {
+   "L2": 1.0
+  },
+  "coherent": true,
+  "largest_share": "L2",
+  "base_level": "L2",
+  "decided_by": "largest share",
+  "l4_check": "not run"
  }
 }
 ```

@@ -1,6 +1,6 @@
 clauses: It prints 8 | max starts as the first element, 3 | The loop then looks at every later element and, whenever one is bigger than max, max takes its value | so after 8 it never changes | The loop starts at i = 1 | because a[0] is already in max, and i < a.length stops at the last index without going past the end | For any array, this code prints its largest element
 start: generic concepts whose tagging text occurs in the answer: assignment, expression
-start: BM25 of the answer against each tagged concept: array_traversal 46.70 (hits 2), loop_control 38.22 (hits 1), indexing 37.85 (hits 1), for_loop 36.44 (hits 1), array_declaration 33.48 (hits 1), loop_body 32.73 (hits 1), control_flow 31.56 (hits 1), if_statement 27.80 (hits 1), loop_variable 26.16 (hits 1), length_field 25.73 (hits 1), increment_operators 24.24 (hits 1), array_initializer 22.61 (hits 1), array_bounds 22.58 (hits 1), assignment 22.41 (hits 1), loop_scope 20.42 (hits 1), println 17.47 (hits 1), boolean_expression 16.88 (hits 2), expression 15.02 (hits 2), comparison_operators 13.70 (hits 1), running_extreme 12.95 (hits 2), data_structure 5.63 (hits 1)
+start: BM25 of the answer against each tagged concept: array_traversal 46.61 (hits 2), loop_control 38.11 (hits 1), indexing 37.79 (hits 1), for_loop 36.11 (hits 1), array_declaration 33.42 (hits 1), loop_body 32.77 (hits 1), control_flow 31.77 (hits 1), if_statement 28.17 (hits 1), loop_variable 26.10 (hits 1), length_field 25.69 (hits 1), increment_operators 24.19 (hits 1), array_initializer 22.58 (hits 1), assignment 22.57 (hits 1), array_bounds 22.56 (hits 1), loop_scope 20.39 (hits 1), println 17.42 (hits 1), boolean_expression 16.83 (hits 2), expression 15.15 (hits 2), comparison_operators 13.67 (hits 1), running_extreme 12.94 (hits 2), data_structure 5.62 (hits 1)
 start: chosen array_traversal, loop_control, indexing
 start concepts (3): array_traversal, loop_control, indexing
 --- depth 1: current concepts ['array_traversal', 'loop_control', 'indexing']
@@ -30,7 +30,7 @@ start concepts (3): array_traversal, loop_control, indexing
     lvl:indexing@L2#1 -> shown (0.17) "max starts as the first element, 3"
   kept: mis:loop_control->OffByOneBound [correct, tier 2, 0.41], mis:indexing->ArrayIndexStartsAtOne [correct, tier 2, 0.37], mis:array_traversal->IdiomOverridesCode [correct, tier 2, 0.36]
   clause coverage: c1 uncovered; c2 <- mis:indexing->ArrayIndexStartsAtOne; c3 <- err:array_traversal->EarlyReturnInLoop; c4 uncovered; c5 <- mis:array_traversal->IdiomOverridesCode; c6 <- mis:array_traversal->IdiomOverridesCode; c7 <- err:array_traversal->EarlyReturnInLoop
-  uncovered clauses bring in: control_flow (6.15), loop_variable (5.32), for_loop (5.22)
+  uncovered clauses bring in: control_flow (6.13), loop_variable (5.30), for_loop (5.28)
   not yet read: own edges of control_flow, own edges of for_loop, own edges of loop_variable, pre:array_initializer->indexing, pre:array_traversal->running_extreme, pre:for_loop->array_traversal, pre:indexing->array_bounds, pre:indexing->array_traversal, pre:length_field->array_traversal, pre:loop_control->for_loop, pre:loop_control->increment_operators, pre:loop_variable->loop_control
 --- depth 2: current concepts ['array_traversal', 'loop_control', 'indexing', 'control_flow', 'loop_variable', 'for_loop']
   array_traversal (concept edges): 4 candidates -> kept pre:array_traversal->running_extreme (0.45), pre:length_field->array_traversal (0.30), pre:for_loop->array_traversal (0.25)
@@ -60,10 +60,10 @@ start concepts (3): array_traversal, loop_control, indexing
     lvl:loop_variable@L3#0 -> shown (0.24) "The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end"
     lvl:loop_variable@L3#2 -> shown (0.24) "The loop then looks at every later element and, whenever one is bigger than max, max takes its value; The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end"
     lvl:loop_variable@L2#1 -> shown (0.17) "The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end"
-  for_loop (misconceptions): 21 candidates -> kept err:for_loop->WrongIterationCount (0.40), mis:for_loop->IdiomOverridesCode (0.35), mis:for_loop->ForIsConditional (0.25)
-    err:for_loop->WrongIterationCount -> correct (0.34) "The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end"
-    mis:for_loop->IdiomOverridesCode -> correct (0.30) "The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end"
-    mis:for_loop->ForIsConditional -> correct (0.21) "The loop then looks at every later element and, whenever one is bigger than max, max takes its value; so after 8 it never changes"
+  for_loop (misconceptions): 20 candidates -> kept mis:for_loop->IdiomOverridesCode (0.45), err:for_loop->WrongIterationCount (0.35), mis:for_loop->ForIsConditional (0.20)
+    mis:for_loop->IdiomOverridesCode -> correct (0.38) "The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end"
+    err:for_loop->WrongIterationCount -> correct (0.28) "The loop then looks at every later element and, whenever one is bigger than max, max takes its value; because a[0] is already in max, and i < a.length stops at the last index without going past the end"
+    mis:for_loop->ForIsConditional -> correct (0.17) "The loop then looks at every later element and, whenever one is bigger than max, max takes its value"
   for_loop (level ways): 24 candidates -> kept lvl:for_loop@L3#2 (0.50), lvl:for_loop@L4#5 (0.25), lvl:for_loop@L3#8 (0.25)
     lvl:for_loop@L3#2 -> shown (0.40) "The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end"
     lvl:for_loop@L4#5 -> not applied (0.00) ""

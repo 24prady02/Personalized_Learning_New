@@ -1,5 +1,5 @@
 clauses: 0 | Nothing was added | so sum and count are both 0, and 0 divided by 0 is just 0
-start: BM25 of the answer against each tagged concept: sentinel_loop 18.56 (hits 1), division_by_zero 17.29 (hits 1), compound_assignment 10.91 (hits 1), loop_control 10.71 (hits 1), increment_operators 10.12 (hits 1), while_loop 10.09 (hits 1), integer_division 9.85 (hits 1), arithmetic_operators 9.73 (hits 1), run_time_error 8.85 (hits 1), boolean_expression 8.85 (hits 1), accumulator_pattern 7.23 (hits 1), named_constants 6.20 (hits 1), counter_pattern 5.94 (hits 1), loop_body 5.10 (hits 1), filter 5.02 (hits 1), println 3.63 (hits 1), control_flow 3.55 (hits 1), comparison_operators 3.23 (hits 1), method_call 3.12 (hits 1), standard_input 1.80 (hits 1), stream_model 1.22 (hits 1), api 0.57 (hits 1), input_format 0.53 (hits 1)
+start: BM25 of the answer against each tagged concept: sentinel_loop 19.16 (hits 1), division_by_zero 17.28 (hits 1), compound_assignment 10.90 (hits 1), loop_control 10.69 (hits 1), increment_operators 10.10 (hits 1), integer_division 9.84 (hits 1), arithmetic_operators 9.72 (hits 1), run_time_error 8.84 (hits 1), boolean_expression 8.84 (hits 1), while_loop 8.77 (hits 1), accumulator_pattern 7.22 (hits 1), named_constants 6.20 (hits 1), counter_pattern 5.94 (hits 1), loop_body 5.09 (hits 1), filter 5.02 (hits 1), println 3.62 (hits 1), control_flow 3.55 (hits 1), comparison_operators 3.23 (hits 1), method_call 3.12 (hits 1), standard_input 1.80 (hits 1), stream_model 1.22 (hits 1), api 0.57 (hits 1), input_format 0.53 (hits 1)
 start: chosen sentinel_loop, division_by_zero, compound_assignment
 start concepts (3): sentinel_loop, division_by_zero, compound_assignment
 --- depth 1: current concepts ['sentinel_loop', 'division_by_zero', 'compound_assignment']
@@ -83,15 +83,15 @@ start concepts (3): sentinel_loop, division_by_zero, compound_assignment
   clause coverage: c1 <- err:sentinel_loop->AverageWithoutZeroGuard; c2 <- mis:sentinel_loop->SentinelProcessed; c3 <- err:sentinel_loop->AverageWithoutZeroGuard
   not yet read: own edges of while_loop, par:accumulator_pattern~counter_pattern, pre:arithmetic_operators->expression, pre:arithmetic_operators->integer_division, pre:loop_body->accumulator_pattern
 --- depth 4: current concepts ['while_loop'] (closing round: own edges only)
-  while_loop (misconceptions): 19 candidates -> kept mis:while_loop->LoopBodyAlwaysOnce (0.45), err:while_loop->LoopIgnoresCodeBefore (0.30), mis:while_loop->ProgramEndsAfterLoop (0.25)
+  while_loop (misconceptions): 18 candidates -> kept mis:while_loop->LoopBodyAlwaysOnce (0.45), err:while_loop->LoopIgnoresCodeBefore (0.35), mis:while_loop->ProgramEndsAfterLoop (0.20)
     mis:while_loop->LoopBodyAlwaysOnce -> correct (0.41) "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
-    err:while_loop->LoopIgnoresCodeBefore -> correct (0.21) "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
-    mis:while_loop->ProgramEndsAfterLoop -> correct (0.20) "0; so sum and count are both 0, and 0 divided by 0 is just 0"
+    err:while_loop->LoopIgnoresCodeBefore -> correct (0.24) "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
+    mis:while_loop->ProgramEndsAfterLoop -> correct (0.16) "0; so sum and count are both 0, and 0 divided by 0 is just 0"
   while_loop (level ways): 24 candidates -> kept lvl:while_loop@L2#2 (0.40), lvl:while_loop@L4#0 (0.35), lvl:while_loop@L2#0 (0.25)
     lvl:while_loop@L2#2 -> shown (0.30) "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
     lvl:while_loop@L4#0 -> not applied (0.00) ""
     lvl:while_loop@L2#0 -> shown (0.17) "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
-  kept: mis:while_loop->LoopBodyAlwaysOnce [correct, tier 2, 0.41], lvl:while_loop@L2#2 [shown, tier 2, 0.30], err:while_loop->LoopIgnoresCodeBefore [correct, tier 2, 0.21]
+  kept: mis:while_loop->LoopBodyAlwaysOnce [correct, tier 2, 0.41], lvl:while_loop@L2#2 [shown, tier 2, 0.30], err:while_loop->LoopIgnoresCodeBefore [correct, tier 2, 0.24]
   clause coverage: c1 <- err:sentinel_loop->AverageWithoutZeroGuard; c2 <- mis:sentinel_loop->SentinelProcessed; c3 <- err:sentinel_loop->AverageWithoutZeroGuard
   not yet read: par:accumulator_pattern~counter_pattern, pre:arithmetic_operators->expression, pre:arithmetic_operators->integer_division, pre:boolean_expression->while_loop, pre:loop_body->accumulator_pattern, pre:while_loop->loop_body, pre:while_loop->loop_control
   root-cause walk: held on ['division_by_zero', 'sentinel_loop'], broken at ['division_by_zero', 'run_time_error'], prerequisites {'sentinel_loop': ['accumulator_pattern', 'while_loop'], 'division_by_zero': ['arithmetic_operators'], 'expression': ['arithmetic_operators'], 'integer_division': ['arithmetic_operators'], 'compound_assignment': ['assignment'], 'increment_operators': ['assignment', 'loop_control'], 'while_loop': ['boolean_expression'], 'boolean_expression': ['comparison_operators'], 'accumulator_pattern': ['compound_assignment', 'loop_body'], 'assignment': ['declaration'], 'named_constants': ['declaration'], 'run_time_error': ['division_by_zero'], 'comparison_operators': ['expression'], 'method_call': ['expression'], 'counter_pattern': ['increment_operators', 'loop_body'], 'api': ['method_call'], 'filter': ['standard_input'], 'input_format': ['standard_input'], 'control_flow': ['statement'], 'println': ['statement'], 'standard_input': ['stream_model'], 'standard_output': ['stream_model'], 'loop_body': ['while_loop'], 'loop_control': ['while_loop']}
@@ -99,3 +99,4 @@ start concepts (3): sentinel_loop, division_by_zero, compound_assignment
   level accumulator_pattern: L2 via line_by_line_trace "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
   level sentinel_loop: L2 via one_step_execution "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
   level while_loop: L2 via one_step_execution "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
+  level division_by_zero: L0 via error "0; so sum and count are both 0, and 0 divided by 0 is just 0" (root cause carries a held error)

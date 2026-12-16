@@ -54,7 +54,7 @@ def main(sid: str) -> Path:
         if nbrun.exists():
             sc.update(json.loads(nbrun.read_text(encoding="utf-8")))
     code, question, answer = sc["code"], sc.get("question", ""), sc.get("answer", "")
-    g = traverse.Graph(sg)
+    g = traverse.Graph(sg, skip_l4=bool(d["settings"].get("l4_after_l3")) and not d["settings"].get("l4_as_l3"))   # setting l4_after_l3: no L4 way in the walk
     clauses = d["clauses"]
     clause_text = "\n".join(f"c{i + 1}: {c}" for i, c in enumerate(clauses))
     ex = prompts.few_shot_fields()
@@ -265,6 +265,37 @@ def main(sid: str) -> Path:
         w("\nWays above L2 the model answered \"wrong\" (the kind of thing is done, but what is said contradicts Java; not shown):\n"
           + table(lv2["wrong_ways"], ["concept", "edge", "level", "way", "confidence", "clauses", "quote"]))
     w(f"\n### Overall level: {d['overall_level']}\n")
+    l4f = PROCESSED_DIR / f"{sid}_l4check.json"
+    if d["settings"].get("l4_after_l3") and l4f.exists():
+        # setting l4_after_l3: the check made after the overall level of overall_level.py (written by overall_level.py --l4-after-l3)
+        r4 = json.loads(l4f.read_text(encoding="utf-8"))
+        w("\n### The L4 check (after the overall level; this project's own step)\n")
+        w(f"\nBase level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **{r4['base'] or 'no level'}**\n")
+        if not r4.get("run"):
+            w(f"\nThe L4 check was not run: {r4.get('why', '')}. No model question was asked.\n")
+        else:
+            sc4 = r4.get("scope") or {}
+            w("\nThe base level is L3, so the answer is checked once against the question. Scope of the question (what the code and the "
+              "question contain): concepts " + ", ".join(sc4.get("concepts", [])) + "; code elements `" + " ".join(sc4.get("elements", [])) + "`\n")
+            if r4.get("clauses") is not None:
+                w("\nRules pick the clauses that hold something new to the code and the question (a code token or construct, a concept named by "
+                  "its exact name or a code token, an input condition, a generalization). Each such clause is put to the model once: is it the "
+                  "task, or does it go beyond the question and the program? One clause confirmed as beyond gives L4.\n\n")
+                if r4["clauses"]:
+                    w(table([{"clause": f"c{x['clause']}", "text": x["text"], "new in it (rules)": "; ".join(x.get("new_kinds", [])),
+                              "model's reply": "not asked" if x.get("label") is None else ("beyond: " + x.get("new_thing", "") if x["label"] == "beyond" else "the task"),
+                              "counts for L4": "yes" if x.get("counts") else "no"} for x in r4["clauses"]],
+                            ["clause", "text", "new in it (rules)", "model's reply", "counts for L4"]))
+                else:
+                    w("No clause of the answer holds anything new, so nothing was asked.\n")
+            else:
+                w("\nEvery L4 way of every component was put to the model in one question (beyond / within / not shown). A beyond label counts "
+                  "only with a confidence above the floor, on clauses that are not all clauses of a held misconception, and when the rules find "
+                  "something new in its clauses:\n")
+                w(table([{**x, "clauses": ", ".join(f"c{k}" for k in x.get("clauses", [])), "new kinds (rules)": "; ".join(x.get("new_kinds", [])),
+                          "new thing (model)": x.get("new_thing", ""), "counts": "yes" if x.get("counts") else "no"} for x in r4.get("ways", [])],
+                        ["concept", "way", "label", "clauses", "confidence", "new thing (model)", "new kinds (rules)", "counts", "why"]))
+        w(f"\n**Final overall level: {r4['final'] or 'no level'}** (decided by: {r4['by']})\n")
     w("\nClause coverage (final):\n" + table([{"clause": k, "covered by": v} for k, v in d["clause_coverage"].items()], ["clause", "covered by"]))
     if d.get("unexplained_clauses"):
         w("\nClauses no evidence explains: " + " | ".join(d["unexplained_clauses"]) + "\n")

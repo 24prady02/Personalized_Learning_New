@@ -35,7 +35,7 @@ Which code text tagged which concept (a generic concept fires on almost any Java
 | statement | True | pattern | ';' | 1 |
 | string_literal | True | pattern | '"big"' | 3 |
 
-G: 9 concept nodes (4 generic), 8 concept edges, 87 misconception / error edges, 67 misconception / error nodes, 45 level nodes, 84 level-misconception links, 1 connected piece(s).
+G: 9 concept nodes (4 generic), 8 concept edges, 86 misconception / error edges, 66 misconception / error nodes, 45 level nodes, 84 level-misconception links, 1 connected piece(s).
 
 Concept edges of G (the links the walk can read; `pre:` = prerequisite A -> B, `par:` = parallel):
 | edge | type | rule (logic) |
@@ -57,7 +57,7 @@ Misconception / error edges per concept (count), and level ways per concept (cou
 | comparison_operators | 8 | 20 |
 | control_flow | 11 | 15 |
 | expression | 8 | 19 |
-| if_statement | 22 | 19 |
+| if_statement | 21 | 19 |
 | println | 6 | 17 |
 | statement | 5 | 19 |
 | string_literal | 4 | 16 |
@@ -73,7 +73,7 @@ The answer split into clauses (at sentence ends, ';', and before 'because' / 'so
 | c1 | The program runs every line from top to bottom |
 | c2 | so the println inside the if runs too, and then done is printed |
 
-start: BM25 of the answer against each tagged concept: if_statement 13.31 (hits 1), control_flow 10.67 (hits 1), println 9.33 (hits 1), boolean_expression 4.36 (hits 1), comparison_operators 1.89 (hits 1)
+start: BM25 of the answer against each tagged concept: if_statement 13.42 (hits 1), control_flow 10.63 (hits 1), println 9.31 (hits 1), boolean_expression 4.34 (hits 1), comparison_operators 1.88 (hits 1)
 
 start: chosen if_statement, control_flow, println
 
@@ -88,7 +88,7 @@ At each depth, for each current concept: the edges offered (a concept entering a
 
 ### Depth 1: current concepts 'if_statement', 'control_flow', 'println'
 
-#### if_statement, misconceptions: 22 edges offered
+#### if_statement, misconceptions: 21 edges offered
 Edges offered:
 | edge |
 |---|
@@ -108,7 +108,6 @@ Edges offered:
 | mis:if_statement->IfWaitsForCondition \| wrong rule: An IF statement earlier in the program stays active and fires later, e.g. inside a later loop, when its condition becomes true. \| right rule: An if is evaluated once when control reaches it; afterwards it is inactive unless control returns to it. |
 | mis:if_statement->LoopForOneTimeTest \| wrong rule: Uses a loop where a condition needs to be tested only once. \| right rule: A test made once is an if; a loop repeats. |
 | mis:if_statement->MapToBooleanWithIf \| wrong rule: you need an if to turn a boolean expression into a boolean \| right rule: ok = (x > y); stores the result of the comparison directly. |
-| mis:if_statement->MissingBraces \| wrong rule: Omits braces around a single-statement body of if, for or while. \| right rule: Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later. |
 | mis:if_statement->NextStatementIsElse \| wrong rule: In if (c) A; B; the statement B runs only when c is false. \| right rule: B is not part of the if; it runs every time. |
 | mis:if_statement->ProgramLooksAhead \| wrong rule: The program knows or sees what later lines will do and acts on those goals at the current line, e.g. it stops 'at ten' because it wants to draw a box. \| right rule: Each statement executes using only the current state; later lines have no effect until control reaches them. |
 | mis:if_statement->SequentialIfsAreNested \| wrong rule: Of two if statements one after the other, the second runs its body only if both conditions are true. \| right rule: Two ifs in sequence are independent: each tests only its own condition. |
@@ -117,29 +116,29 @@ Edges offered:
 
 Prune: the model's reply (edge id and score; the kept edges sum to 1):
 ```
-mis:if_statement->ThenAlwaysExecutes (0.70), mis:if_statement->CodeAfterIfSkipped (0.20), mis:if_statement->StatementAfterIfInBranch (0.10)
+mis:if_statement->ThenAlwaysExecutes (0.70), mis:if_statement->BranchChosenByIntent (0.15), mis:if_statement->CodeAfterIfSkipped (0.15)
 ```
-Kept by pruning: mis:if_statement->ThenAlwaysExecutes (0.70), mis:if_statement->CodeAfterIfSkipped (0.20), mis:if_statement->StatementAfterIfInBranch (0.10)
+Kept by pruning: mis:if_statement->ThenAlwaysExecutes (0.70), mis:if_statement->BranchChosenByIntent (0.15), mis:if_statement->CodeAfterIfSkipped (0.15)
 
 Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
 | edge |
 |---|
 | mis:if_statement->ThenAlwaysExecutes \| wrong rule: The then branch always runs. \| right rule: The then branch runs only when the condition is true. |
+| mis:if_statement->BranchChosenByIntent \| wrong rule: Which branch runs is decided by what the programmer meant or by code outside the if, not by whether the condition is true. \| right rule: The then branch runs exactly when the condition evaluates to true at the moment it is tested; otherwise the else branch (if any) runs. |
 | mis:if_statement->CodeAfterIfSkipped \| wrong rule: When the then branch runs, the code after the if is skipped. \| right rule: After the if finishes, execution continues with the next statement either way. |
-| mis:if_statement->StatementAfterIfInBranch \| wrong rule: A statement placed after the if statement belongs to its branch, so it runs only when the condition is true. \| right rule: The branch ends at its closing brace (or after its single statement); the next statement runs whatever the condition was. |
 Model's reply:
 ```
-mis:if_statement->ThenAlwaysExecutes | held | clauses: 1, 2 | confidence: 0.85
+mis:if_statement->ThenAlwaysExecutes | held | clauses: 1, 2 | confidence: 0.92
+mis:if_statement->BranchChosenByIntent | not applied | clauses: none | confidence: 0.8
 mis:if_statement->CodeAfterIfSkipped | correct | clauses: 2 | confidence: 0.8
-mis:if_statement->StatementAfterIfInBranch | not applied | clauses: none | confidence: 0.7
 ```
 
 Parsed labels:
 | edge | label | prune score | confidence | score | clauses | words |
 |---|---|---|---|---|---|---|
-| mis:if_statement->ThenAlwaysExecutes | held | 0.7000000000000001 | 0.85 | 0.6 | c1, c2 | The program runs every line from top to bottom; so the println inside the if runs too, and then done is printed |
-| mis:if_statement->CodeAfterIfSkipped | correct | 0.20000000000000004 | 0.8 | 0.16 | c2 | so the println inside the if runs too, and then done is printed |
-| mis:if_statement->StatementAfterIfInBranch | not applied |  |  | 0.0 |  |  |
+| mis:if_statement->ThenAlwaysExecutes | held | 0.7 | 0.92 | 0.64 | c1, c2 | The program runs every line from top to bottom; so the println inside the if runs too, and then done is printed |
+| mis:if_statement->BranchChosenByIntent | not applied |  |  | 0.0 |  |  |
+| mis:if_statement->CodeAfterIfSkipped | correct | 0.15 | 0.8 | 0.12 | c2 | so the println inside the if runs too, and then done is printed |
 
 #### if_statement, level ways: 19 edges offered
 Edges offered:
@@ -420,7 +419,7 @@ Parsed labels:
 
 **Kept on a path at this depth** (best N in tiers: held misconception / broken edge, then held error, then correct / confirmed / shown):
 
-mis:if_statement->ThenAlwaysExecutes [held, tier 0, 0.59], mis:control_flow->StatementsRunInAnyOrder [correct, tier 2, 0.21], lvl:println@L2#1 [shown, tier 2, 0.18]
+mis:if_statement->ThenAlwaysExecutes [held, tier 0, 0.64], mis:control_flow->StatementsRunInAnyOrder [correct, tier 2, 0.21], lvl:println@L2#1 [shown, tier 2, 0.18]
 
 **Clause coverage after this depth:**
 | clause | text | covered by |
@@ -797,12 +796,12 @@ Root-cause walk: held on ['if_statement'], broken at [] (consequences: pre:state
 - println: L2 via output_prediction "so the println inside the if runs too, and then done is printed"
 - statement: L2 via line_by_line_trace "The program runs every line from top to bottom; so the println inside the if runs too, and then done is printed"
 
-**Stop:** max depth at depth 3; prompts {'prune': 13, 'label': 25}, fresh model calls 0, cache hits 38
+**Stop:** max depth at depth 3; prompts {'prune': 13, 'label': 25}, fresh model calls 1, cache hits 37
 
 ### Held misconceptions
 | concept | misconception | kind | quote | score | shares_evidence_with |
 |---|---|---|---|---|---|
-| if_statement | ThenAlwaysExecutes | misconception | The program runs every line from top to bottom; so the println inside the if runs too, and then done is printed | 0.595 |  |
+| if_statement | ThenAlwaysExecutes | misconception | The program runs every line from top to bottom; so the println inside the if runs too, and then done is printed | 0.644 |  |
 
 ### Broken concept edges
 | edge | quote | score | consequence_of |
@@ -831,6 +830,14 @@ Ways above L2 the model answered "wrong" (the kind of thing is done, but what is
 
 ### Overall level: L0
 
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L0**
+
+The L4 check was not run: the overall level is not L3. No model question was asked.
+
+**Final overall level: L0** (decided by: held mistake)
+
 Clause coverage (final):
 | clause | covered by |
 |---|---|
@@ -842,8 +849,8 @@ Figure 7 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 ## 5. Every labelled edge (the evidence list, kept or not)
 | depth | source | edge | kind | label | prune_score | confidence | score | clauses | quote |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | if_statement | mis:if_statement->ThenAlwaysExecutes | misconception | held | 0.7000000000000001 | 0.85 | 0.595 | [1, 2] | The program runs every line from top to bottom; so the println inside the if runs too, and then done is printed |
-| 1 | if_statement | mis:if_statement->CodeAfterIfSkipped | misconception | correct | 0.20000000000000004 | 0.8 | 0.16 | [2] | so the println inside the if runs too, and then done is printed |
+| 1 | if_statement | mis:if_statement->ThenAlwaysExecutes | misconception | held | 0.7 | 0.92 | 0.644 | [1, 2] | The program runs every line from top to bottom; so the println inside the if runs too, and then done is printed |
+| 1 | if_statement | mis:if_statement->CodeAfterIfSkipped | misconception | correct | 0.15 | 0.8 | 0.12 | [2] | so the println inside the if runs too, and then done is printed |
 | 1 | control_flow | mis:control_flow->StatementsRunInAnyOrder | misconception | correct | 0.3 | 0.7 | 0.21 | [1] | The program runs every line from top to bottom |
 | 1 | control_flow | mis:control_flow->CodeAfterIfSkipped | misconception | correct | 0.2 | 0.75 | 0.15 | [2] | so the println inside the if runs too, and then done is printed |
 | 1 | println | lvl:println@L2#1 | level | shown | 0.3 | 0.6 | 0.18 | [2] | so the println inside the if runs too, and then done is printed |
@@ -857,7 +864,7 @@ Figure 7 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 ## 6. The paths (what the keep step kept, depth by depth)
 | depth | source | edge | kind | label | score | clauses |
 |---|---|---|---|---|---|---|
-| 1 | if_statement | mis:if_statement->ThenAlwaysExecutes | misconception | held | 0.595 | [1, 2] |
+| 1 | if_statement | mis:if_statement->ThenAlwaysExecutes | misconception | held | 0.644 | [1, 2] |
 | 1 | control_flow | mis:control_flow->StatementsRunInAnyOrder | misconception | correct | 0.21 | [1] |
 | 1 | println | lvl:println@L2#1 | level | shown | 0.18 | [2] |
 | 2 | control_flow | pre:statement->control_flow | prerequisite | broken | 0.85 | [1, 2] |
@@ -869,14 +876,14 @@ Figure 7 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 ## 7. Raw traversal log
 ```
 clauses: The program runs every line from top to bottom | so the println inside the if runs too, and then done is printed
-start: BM25 of the answer against each tagged concept: if_statement 13.31 (hits 1), control_flow 10.67 (hits 1), println 9.33 (hits 1), boolean_expression 4.36 (hits 1), comparison_operators 1.89 (hits 1)
+start: BM25 of the answer against each tagged concept: if_statement 13.42 (hits 1), control_flow 10.63 (hits 1), println 9.31 (hits 1), boolean_expression 4.34 (hits 1), comparison_operators 1.88 (hits 1)
 start: chosen if_statement, control_flow, println
 start concepts (3): if_statement, control_flow, println
 --- depth 1: current concepts ['if_statement', 'control_flow', 'println']
-  if_statement (misconceptions): 22 candidates -> kept mis:if_statement->ThenAlwaysExecutes (0.70), mis:if_statement->CodeAfterIfSkipped (0.20), mis:if_statement->StatementAfterIfInBranch (0.10)
-    mis:if_statement->ThenAlwaysExecutes -> held (0.60) "The program runs every line from top to bottom; so the println inside the if runs too, and then done is printed"
-    mis:if_statement->CodeAfterIfSkipped -> correct (0.16) "so the println inside the if runs too, and then done is printed"
-    mis:if_statement->StatementAfterIfInBranch -> not applied (0.00) ""
+  if_statement (misconceptions): 21 candidates -> kept mis:if_statement->ThenAlwaysExecutes (0.70), mis:if_statement->BranchChosenByIntent (0.15), mis:if_statement->CodeAfterIfSkipped (0.15)
+    mis:if_statement->ThenAlwaysExecutes -> held (0.64) "The program runs every line from top to bottom; so the println inside the if runs too, and then done is printed"
+    mis:if_statement->BranchChosenByIntent -> not applied (0.00) ""
+    mis:if_statement->CodeAfterIfSkipped -> correct (0.12) "so the println inside the if runs too, and then done is printed"
   if_statement (level ways): 19 candidates -> kept lvl:if_statement@L0#14 (0.60), lvl:if_statement@L2#0 (0.25), lvl:if_statement@L3#2 (0.15)
     lvl:if_statement@L0#14 -> not applied (0.00) ""
     lvl:if_statement@L2#0 -> not applied (0.00) ""
@@ -900,7 +907,7 @@ start concepts (3): if_statement, control_flow, println
     lvl:println@L3#0 -> not applied (0.00) ""
     lvl:println@L2#1 -> shown (0.18) "so the println inside the if runs too, and then done is printed"
     lvl:println@L2#0 -> not applied (0.00) ""
-  kept: mis:if_statement->ThenAlwaysExecutes [held, tier 0, 0.59], mis:control_flow->StatementsRunInAnyOrder [correct, tier 2, 0.21], lvl:println@L2#1 [shown, tier 2, 0.18]
+  kept: mis:if_statement->ThenAlwaysExecutes [held, tier 0, 0.64], mis:control_flow->StatementsRunInAnyOrder [correct, tier 2, 0.21], lvl:println@L2#1 [shown, tier 2, 0.18]
   clause coverage: c1 <- mis:if_statement->ThenAlwaysExecutes; c2 <- mis:if_statement->ThenAlwaysExecutes
   not yet read: pre:boolean_expression->if_statement, pre:control_flow->if_statement, pre:statement->control_flow, pre:statement->println, pre:string_literal->println
 --- depth 2: current concepts ['if_statement', 'control_flow', 'println']
@@ -955,7 +962,10 @@ start concepts (3): if_statement, control_flow, println
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "The program runs every line from top to bottom",
@@ -972,7 +982,7 @@ start concepts (3): if_statement, control_flow, println
    "misconception": "ThenAlwaysExecutes",
    "kind": "misconception",
    "quote": "The program runs every line from top to bottom; so the println inside the if runs too, and then done is printed",
-   "score": 0.595
+   "score": 0.644
   }
  ],
  "error_evidence": [],
@@ -1042,9 +1052,9 @@ start concepts (3): if_statement, control_flow, println
     2
    ],
    "quote": "The program runs every line from top to bottom; so the println inside the if runs too, and then done is printed",
-   "confidence": 0.85,
-   "prune_score": 0.7000000000000001,
-   "score": 0.595,
+   "confidence": 0.92,
+   "prune_score": 0.7,
+   "score": 0.644,
    "logic": "The then branch always runs.",
    "twin_logic": "The then branch runs only when the condition is true.",
    "role": "primary"
@@ -1195,9 +1205,9 @@ start concepts (3): if_statement, control_flow, println
     2
    ],
    "quote": "The program runs every line from top to bottom; so the println inside the if runs too, and then done is printed",
-   "confidence": 0.85,
-   "prune_score": 0.7000000000000001,
-   "score": 0.595,
+   "confidence": 0.92,
+   "prune_score": 0.7,
+   "score": 0.644,
    "logic": "The then branch always runs.",
    "twin_logic": "The then branch runs only when the condition is true.",
    "role": "primary"
@@ -1214,8 +1224,8 @@ start concepts (3): if_statement, control_flow, println
    ],
    "quote": "so the println inside the if runs too, and then done is printed",
    "confidence": 0.8,
-   "prune_score": 0.20000000000000004,
-   "score": 0.16,
+   "prune_score": 0.15,
+   "score": 0.12,
    "logic": "When the then branch runs, the code after the if is skipped.",
    "twin_logic": "After the if finishes, execution continues with the next statement either way.",
    "role": "primary"
@@ -1396,8 +1406,8 @@ start concepts (3): if_statement, control_flow, println
  "unexplained_clauses": [],
  "stop_reason": "max depth",
  "depth_reached": 3,
- "llm_calls": 0,
- "llm_cache_hits": 38,
+ "llm_calls": 1,
+ "llm_cache_hits": 37,
  "llm_calls_by_step": {
   "prune": 13,
   "label": 25
@@ -1465,6 +1475,23 @@ start concepts (3): if_statement, control_flow, println
    }
   ],
   "not_counted": []
+ },
+ "overall_level_stage7": "L0",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "if_statement": "L0",
+   "println": "L2"
+  },
+  "shares": {
+   "L0": 0.5,
+   "L2": 0.5
+  },
+  "coherent": false,
+  "largest_share": "L0",
+  "base_level": "L0",
+  "decided_by": "held mistake",
+  "l4_check": "not run"
  }
 }
 ```

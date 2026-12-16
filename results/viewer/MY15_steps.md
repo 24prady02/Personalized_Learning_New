@@ -36,7 +36,7 @@ Which code text tagged which concept (a generic concept fires on almost any Java
 | print | False | pattern | 'System.out.print(' | 2 |
 | statement | True | pattern | ';' | 1 |
 
-G: 13 concept nodes (3 generic), 11 concept edges, 119 misconception / error edges, 87 misconception / error nodes, 65 level nodes, 124 level-misconception links, 2 connected piece(s).
+G: 13 concept nodes (3 generic), 11 concept edges, 118 misconception / error edges, 86 misconception / error nodes, 65 level nodes, 124 level-misconception links, 2 connected piece(s).
 Note: concept nodes form 2 pieces (the KG has no edge between them): assignment,boolean_expression,comparison_operators,expression,for_loop,increment_operators,loop_body,loop_control,loop_scope,loop_variable | control_flow,print,statement
 
 Concept edges of G (the links the walk can read; `pre:` = prerequisite A -> B, `par:` = parallel):
@@ -62,7 +62,7 @@ Misconception / error edges per concept (count), and level ways per concept (cou
 | comparison_operators | 8 | 20 |
 | control_flow | 11 | 15 |
 | expression | 8 | 19 |
-| for_loop | 21 | 24 |
+| for_loop | 20 | 24 |
 | increment_operators | 5 | 16 |
 | loop_body | 12 | 14 |
 | loop_control | 11 | 19 |
@@ -86,7 +86,7 @@ The answer split into clauses (at sentence ends, ';', and before 'because' / 'so
 
 start: generic concepts whose tagging text occurs in the answer: assignment
 
-start: BM25 of the answer against each tagged concept: loop_control 20.35 (hits 1), increment_operators 19.18 (hits 1), for_loop 18.89 (hits 1), loop_variable 18.72 (hits 1), loop_body 15.11 (hits 1), assignment 12.34 (hits 1), loop_scope 10.75 (hits 1), control_flow 6.08 (hits 1), comparison_operators 4.78 (hits 1), print 4.34 (hits 2), boolean_expression 3.72 (hits 1)
+start: BM25 of the answer against each tagged concept: loop_control 20.33 (hits 1), increment_operators 19.16 (hits 1), for_loop 19.05 (hits 1), loop_variable 18.68 (hits 1), loop_body 15.08 (hits 1), assignment 12.31 (hits 1), loop_scope 10.73 (hits 1), control_flow 6.07 (hits 1), comparison_operators 4.77 (hits 1), print 4.33 (hits 2), boolean_expression 3.71 (hits 1)
 
 start: chosen loop_control, increment_operators, for_loop
 
@@ -314,7 +314,7 @@ Parsed labels:
 | lvl:increment_operators@L0#3 | not applied |  |  | 0.0 |  |  |
 | lvl:increment_operators@L2#2 | not applied |  |  | 0.0 |  |  |
 
-#### for_loop, misconceptions: 21 edges offered
+#### for_loop, misconceptions: 20 edges offered
 Edges offered:
 | edge |
 |---|
@@ -335,16 +335,15 @@ Edges offered:
 | mis:for_loop->LoopHeaderIsEquations \| wrong rule: The initialization, condition and update of a for header are equations that all hold at the same time. \| right rule: The three header parts are statements run at different moments: init once, then condition test, body, update, repeated. |
 | mis:for_loop->LoopImpliedByOneTest \| wrong rule: Testing one case is enough; Java will repeat the test for the other values by itself. \| right rule: A statement runs once each time control reaches it; repeating a test for many values needs a loop. |
 | mis:for_loop->LoopStepAlwaysOne \| wrong rule: A loop variable always goes up or down by 1, whatever the update says (so i = i - 4 is read as i--). \| right rule: The loop variable changes exactly as the update expression says (i += 2, i = i - 4, i *= 2, ...). |
-| mis:for_loop->MissingBraces \| wrong rule: Omits braces around a single-statement body of if, for or while. \| right rule: Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later. |
 | mis:for_loop->ProgramEndsAfterLoop \| wrong rule: When a loop finishes the program ends, so code after the loop never runs. \| right rule: When the loop condition becomes false, control continues with the first statement after the loop. |
 | mis:for_loop->ReturnDoesNotExitLoop \| wrong rule: A return inside a loop does not end the loop; it sets a value each pass (the last one is returned) or returns several values. \| right rule: When return executes, the method ends at once, so the loop stops on that pass. |
 | mis:for_loop->SingleIterationInsteadOfLoop \| wrong rule: A task that must be repeated is written once, without a loop, as if one pass were enough. \| right rule: A step that must happen several times (or an unknown number of times) needs a loop such as while or for; code without a loop runs once. |
 
 Prune: the model's reply (edge id and score; the kept edges sum to 1):
 ```
-mis:for_loop->ForInitRepeats (0.40), mis:for_loop->ForUpdateBeforeBody (0.40), mis:for_loop->LoopStepAlwaysOne (0.20)
+mis:for_loop->ForInitRepeats (0.45), mis:for_loop->ForUpdateBeforeBody (0.40), mis:for_loop->LoopStepAlwaysOne (0.15)
 ```
-Kept by pruning: mis:for_loop->ForInitRepeats (0.40), mis:for_loop->ForUpdateBeforeBody (0.40), mis:for_loop->LoopStepAlwaysOne (0.20)
+Kept by pruning: mis:for_loop->ForInitRepeats (0.45), mis:for_loop->ForUpdateBeforeBody (0.40), mis:for_loop->LoopStepAlwaysOne (0.15)
 
 Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
 | edge |
@@ -362,7 +361,7 @@ mis:for_loop->LoopStepAlwaysOne | not applied | clauses: none | confidence: 0.7
 Parsed labels:
 | edge | label | prune score | confidence | score | clauses | words |
 |---|---|---|---|---|---|---|
-| mis:for_loop->ForInitRepeats | held | 0.4 | 0.95 | 0.38 | c1 | Each pass starts by setting i = 1 again |
+| mis:for_loop->ForInitRepeats | held | 0.45 | 0.95 | 0.43 | c1 | Each pass starts by setting i = 1 again |
 | mis:for_loop->ForUpdateBeforeBody | held | 0.4 | 0.9 | 0.36 | c2, c3 | Then i++ runs before the body and adds 2; so i is 3 |
 | mis:for_loop->LoopStepAlwaysOne | not applied |  |  | 0.0 |  |  |
 
@@ -442,7 +441,7 @@ Parsed labels:
 
 **Kept on a path at this depth** (best N in tiers: held misconception / broken edge, then held error, then correct / confirmed / shown):
 
-mis:increment_operators->IncrementByTwo [held, tier 0, 0.47], mis:for_loop->ForInitRepeats [held, tier 0, 0.38], mis:loop_control->ForUpdateBeforeBody [held, tier 0, 0.36], mis:for_loop->ForUpdateBeforeBody [held, tier 0, 0.36], mis:increment_operators->PreIncrementBeforeLoop [held, tier 0, 0.24]
+mis:increment_operators->IncrementByTwo [held, tier 0, 0.47], mis:for_loop->ForInitRepeats [held, tier 0, 0.43], mis:loop_control->ForUpdateBeforeBody [held, tier 0, 0.36], mis:for_loop->ForUpdateBeforeBody [held, tier 0, 0.36], mis:increment_operators->PreIncrementBeforeLoop [held, tier 0, 0.24]
 
 **Clause coverage after this depth:**
 | clause | text | covered by |
@@ -988,13 +987,13 @@ Root-cause walk: held on ['for_loop', 'increment_operators'], broken at [] (cons
 - loop_control: L0 via inconsistent_trace "Each pass starts by setting i = 1 again; Then i++ runs before the body and adds 2; so i is 3; So every pass prints the same thing, 3"
 - loop_variable: L0 via inconsistent_trace "Each pass starts by setting i = 1 again; Then i++ runs before the body and adds 2; So every pass prints the same thing, 3"
 
-**Stop:** max depth at depth 3; prompts {'prune': 16, 'label': 31}, fresh model calls 0, cache hits 47
+**Stop:** max depth at depth 3; prompts {'prune': 16, 'label': 31}, fresh model calls 1, cache hits 46
 
 ### Held misconceptions
 | concept | misconception | kind | quote | score | shares_evidence_with |
 |---|---|---|---|---|---|
 | increment_operators | IncrementByTwo | misconception | Then i++ runs before the body and adds 2; so i is 3 | 0.475 |  |
-| for_loop | ForInitRepeats | misconception | Each pass starts by setting i = 1 again | 0.38 |  |
+| for_loop | ForInitRepeats | misconception | Each pass starts by setting i = 1 again | 0.4275 |  |
 | for_loop | ForUpdateBeforeBody | misconception | Then i++ runs before the body and adds 2; so i is 3 | 0.36 |  |
 | increment_operators | PreIncrementBeforeLoop | misconception | Then i++ runs before the body and adds 2; so i is 3; So every pass prints the same thing, 3 | 0.245 | mis:increment_operators->IncrementByTwo |
 
@@ -1030,6 +1029,14 @@ Ways above L2 the model answered "wrong" (the kind of thing is done, but what is
 
 ### Overall level: L0
 
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L0**
+
+The L4 check was not run: the overall level is not L3. No model question was asked.
+
+**Final overall level: L0** (decided by: held mistake)
+
 Clause coverage (final):
 | clause | covered by |
 |---|---|
@@ -1048,7 +1055,7 @@ Figure 7 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 | 1 | increment_operators | mis:increment_operators->IncrementByTwo | misconception | held | 0.5 | 0.95 | 0.475 | [2, 3] | Then i++ runs before the body and adds 2; so i is 3 |
 | 1 | increment_operators | mis:increment_operators->PreIncrementBeforeLoop | misconception | held | 0.35 | 0.7 | 0.245 | [2, 3, 4] | Then i++ runs before the body and adds 2; so i is 3; So every pass prints the same thing, 3 |
 | 1 | increment_operators | lvl:increment_operators@L0#0 | level | shown | 0.55 | 0.85 | 0.4675 | [2, 3] | Then i++ runs before the body and adds 2; so i is 3 |
-| 1 | for_loop | mis:for_loop->ForInitRepeats | misconception | held | 0.4 | 0.95 | 0.38 | [1] | Each pass starts by setting i = 1 again |
+| 1 | for_loop | mis:for_loop->ForInitRepeats | misconception | held | 0.45 | 0.95 | 0.4275 | [1] | Each pass starts by setting i = 1 again |
 | 1 | for_loop | mis:for_loop->ForUpdateBeforeBody | misconception | held | 0.4 | 0.9 | 0.36 | [2, 3] | Then i++ runs before the body and adds 2; so i is 3 |
 | 1 | for_loop | lvl:for_loop@L0#11 | level | shown | 0.6 | 0.85 | 0.51 | [1, 2] | Each pass starts by setting i = 1 again; Then i++ runs before the body and adds 2 |
 | 2 | increment_operators | pre:assignment->increment_operators | prerequisite | broken | 0.6 | 0.9 | 0.54 | [2, 3] | Then i++ runs before the body and adds 2; so i is 3 |
@@ -1066,7 +1073,7 @@ Figure 7 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 | depth | source | edge | kind | label | score | clauses |
 |---|---|---|---|---|---|---|
 | 1 | increment_operators | mis:increment_operators->IncrementByTwo | misconception | held | 0.475 | [2, 3] |
-| 1 | for_loop | mis:for_loop->ForInitRepeats | misconception | held | 0.38 | [1] |
+| 1 | for_loop | mis:for_loop->ForInitRepeats | misconception | held | 0.4275 | [1] |
 | 1 | loop_control | mis:loop_control->ForUpdateBeforeBody | misconception | held | 0.36 | [2, 3] |
 | 1 | for_loop | mis:for_loop->ForUpdateBeforeBody | misconception | held | 0.36 | [2, 3] |
 | 1 | increment_operators | mis:increment_operators->PreIncrementBeforeLoop | misconception | held | 0.245 | [2, 3, 4] |
@@ -1083,7 +1090,7 @@ Figure 7 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 ```
 clauses: Each pass starts by setting i = 1 again | Then i++ runs before the body and adds 2 | so i is 3 | So every pass prints the same thing, 3
 start: generic concepts whose tagging text occurs in the answer: assignment
-start: BM25 of the answer against each tagged concept: loop_control 20.35 (hits 1), increment_operators 19.18 (hits 1), for_loop 18.89 (hits 1), loop_variable 18.72 (hits 1), loop_body 15.11 (hits 1), assignment 12.34 (hits 1), loop_scope 10.75 (hits 1), control_flow 6.08 (hits 1), comparison_operators 4.78 (hits 1), print 4.34 (hits 2), boolean_expression 3.72 (hits 1)
+start: BM25 of the answer against each tagged concept: loop_control 20.33 (hits 1), increment_operators 19.16 (hits 1), for_loop 19.05 (hits 1), loop_variable 18.68 (hits 1), loop_body 15.08 (hits 1), assignment 12.31 (hits 1), loop_scope 10.73 (hits 1), control_flow 6.07 (hits 1), comparison_operators 4.77 (hits 1), print 4.33 (hits 2), boolean_expression 3.71 (hits 1)
 start: chosen loop_control, increment_operators, for_loop
 start concepts (3): loop_control, increment_operators, for_loop
 --- depth 1: current concepts ['loop_control', 'increment_operators', 'for_loop']
@@ -1103,15 +1110,15 @@ start concepts (3): loop_control, increment_operators, for_loop
     lvl:increment_operators@L0#0 -> shown (0.47) "Then i++ runs before the body and adds 2; so i is 3"
     lvl:increment_operators@L0#3 -> not applied (0.00) ""
     lvl:increment_operators@L2#2 -> not applied (0.00) ""
-  for_loop (misconceptions): 21 candidates -> kept mis:for_loop->ForInitRepeats (0.40), mis:for_loop->ForUpdateBeforeBody (0.40), mis:for_loop->LoopStepAlwaysOne (0.20)
-    mis:for_loop->ForInitRepeats -> held (0.38) "Each pass starts by setting i = 1 again"
+  for_loop (misconceptions): 20 candidates -> kept mis:for_loop->ForInitRepeats (0.45), mis:for_loop->ForUpdateBeforeBody (0.40), mis:for_loop->LoopStepAlwaysOne (0.15)
+    mis:for_loop->ForInitRepeats -> held (0.43) "Each pass starts by setting i = 1 again"
     mis:for_loop->ForUpdateBeforeBody -> held (0.36) "Then i++ runs before the body and adds 2; so i is 3"
     mis:for_loop->LoopStepAlwaysOne -> not applied (0.00) ""
   for_loop (level ways): 24 candidates -> kept lvl:for_loop@L0#11 (0.60), lvl:for_loop@L2#2 (0.25), lvl:for_loop@L2#0 (0.15)
     lvl:for_loop@L0#11 -> shown (0.51) "Each pass starts by setting i = 1 again; Then i++ runs before the body and adds 2"
     lvl:for_loop@L2#2 -> not applied (0.00) ""
     lvl:for_loop@L2#0 -> not applied (0.00) ""
-  kept: mis:increment_operators->IncrementByTwo [held, tier 0, 0.47], mis:for_loop->ForInitRepeats [held, tier 0, 0.38], mis:loop_control->ForUpdateBeforeBody [held, tier 0, 0.36], mis:for_loop->ForUpdateBeforeBody [held, tier 0, 0.36], mis:increment_operators->PreIncrementBeforeLoop [held, tier 0, 0.24]
+  kept: mis:increment_operators->IncrementByTwo [held, tier 0, 0.47], mis:for_loop->ForInitRepeats [held, tier 0, 0.43], mis:loop_control->ForUpdateBeforeBody [held, tier 0, 0.36], mis:for_loop->ForUpdateBeforeBody [held, tier 0, 0.36], mis:increment_operators->PreIncrementBeforeLoop [held, tier 0, 0.24]
   clause coverage: c1 <- mis:for_loop->ForInitRepeats; c2 <- mis:loop_control->ForUpdateBeforeBody; c3 <- mis:loop_control->ForUpdateBeforeBody; c4 <- mis:increment_operators->PreIncrementBeforeLoop
   not yet read: pre:assignment->increment_operators, pre:for_loop->loop_body, pre:for_loop->loop_scope, pre:loop_control->for_loop, pre:loop_control->increment_operators, pre:loop_variable->loop_control
 --- depth 2: current concepts ['increment_operators', 'for_loop', 'loop_control']
@@ -1180,7 +1187,10 @@ start concepts (3): loop_control, increment_operators, for_loop
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "Each pass starts by setting i = 1 again",
@@ -1206,7 +1216,7 @@ start concepts (3): loop_control, increment_operators, for_loop
    "misconception": "ForInitRepeats",
    "kind": "misconception",
    "quote": "Each pass starts by setting i = 1 again",
-   "score": 0.38
+   "score": 0.4275
   },
   {
    "concept": "for_loop",
@@ -1352,8 +1362,8 @@ start concepts (3): loop_control, increment_operators, for_loop
    ],
    "quote": "Each pass starts by setting i = 1 again",
    "confidence": 0.95,
-   "prune_score": 0.4,
-   "score": 0.38,
+   "prune_score": 0.45,
+   "score": 0.4275,
    "logic": "The initialization of a for loop runs again after a pass of the body.",
    "twin_logic": "The initialization runs exactly once, before the first condition test.",
    "role": "primary"
@@ -1684,8 +1694,8 @@ start concepts (3): loop_control, increment_operators, for_loop
    ],
    "quote": "Each pass starts by setting i = 1 again",
    "confidence": 0.95,
-   "prune_score": 0.4,
-   "score": 0.38,
+   "prune_score": 0.45,
+   "score": 0.4275,
    "logic": "The initialization of a for loop runs again after a pass of the body.",
    "twin_logic": "The initialization runs exactly once, before the first condition test.",
    "role": "primary"
@@ -1928,8 +1938,8 @@ start concepts (3): loop_control, increment_operators, for_loop
  "unexplained_clauses": [],
  "stop_reason": "max depth",
  "depth_reached": 3,
- "llm_calls": 0,
- "llm_cache_hits": 47,
+ "llm_calls": 1,
+ "llm_cache_hits": 46,
  "llm_calls_by_step": {
   "prune": 16,
   "label": 31
@@ -1949,6 +1959,24 @@ start concepts (3): loop_control, increment_operators, for_loop
    }
   ],
   "not_counted": []
+ },
+ "overall_level_stage7": "L0",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "for_loop": "L0",
+   "increment_operators": "L0",
+   "loop_control": "L0",
+   "loop_variable": "L0"
+  },
+  "shares": {
+   "L0": 1.0
+  },
+  "coherent": true,
+  "largest_share": "L0",
+  "base_level": "L0",
+  "decided_by": "held mistake",
+  "l4_check": "not run"
  }
 }
 ```

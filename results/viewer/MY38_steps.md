@@ -63,7 +63,7 @@ Which code text tagged which concept (a generic concept fires on almost any Java
 | string_conversion | False | pattern | 'r + "' | 7 |
 | string_literal | True | pattern | '": "' | 7 |
 
-G: 29 concept nodes (5 generic), 32 concept edges, 175 misconception / error edges, 126 misconception / error nodes, 145 level nodes, 195 level-misconception links, 2 connected piece(s).
+G: 29 concept nodes (5 generic), 32 concept edges, 174 misconception / error edges, 125 misconception / error nodes, 145 level nodes, 195 level-misconception links, 2 connected piece(s).
 Note: concept nodes form 2 pieces (the KG has no edge between them): arithmetic_operators,array_bounds,array_creation,array_declaration,array_default_values,array_initializer,array_traversal,assignment,boolean_expression,comparison_operators,counter_pattern,data_structure,data_type,expression,for_loop,increment_operators,indexing,length_field,loop_body,loop_control,loop_scope,loop_variable,remainder_operator,string_concatenation,string_conversion | control_flow,println,statement,string_literal
 
 Concept edges of G (the links the walk can read; `pre:` = prerequisite A -> B, `par:` = parallel):
@@ -120,7 +120,7 @@ Misconception / error edges per concept (count), and level ways per concept (cou
 | data_structure | 0 | 11 |
 | data_type | 2 | 14 |
 | expression | 8 | 19 |
-| for_loop | 21 | 24 |
+| for_loop | 20 | 24 |
 | increment_operators | 5 | 16 |
 | indexing | 8 | 21 |
 | length_field | 2 | 15 |
@@ -147,7 +147,7 @@ The answer split into clauses (at sentence ends, ';', and before 'because' / 'so
 | c2 | The % 3 turns each number into an index 0, 1 or 2 |
 | c3 | so it fits the array |
 
-start: BM25 of the answer against each tagged concept: arithmetic_operators 25.38 (hits 1), remainder_operator 21.09 (hits 1), array_initializer 17.98 (hits 1), string_concatenation 15.94 (hits 1), array_declaration 15.93 (hits 1), indexing 15.45 (hits 1), for_loop 15.43 (hits 1), loop_control 13.59 (hits 1), loop_body 13.53 (hits 1), array_traversal 12.55 (hits 2), length_field 12.35 (hits 1), array_creation 12.19 (hits 1), loop_variable 11.32 (hits 1), array_bounds 9.99 (hits 1), increment_operators 9.70 (hits 1), string_conversion 9.27 (hits 2), array_default_values 7.80 (hits 1), control_flow 7.48 (hits 1), data_structure 6.97 (hits 1), boolean_expression 4.52 (hits 1), comparison_operators 4.08 (hits 1), counter_pattern 3.56 (hits 1), loop_scope 2.52 (hits 1), println 1.77 (hits 1)
+start: BM25 of the answer against each tagged concept: arithmetic_operators 25.35 (hits 1), remainder_operator 21.07 (hits 1), array_initializer 17.96 (hits 1), string_concatenation 15.93 (hits 1), array_declaration 15.91 (hits 1), for_loop 15.53 (hits 1), indexing 15.43 (hits 1), loop_control 13.56 (hits 1), loop_body 13.50 (hits 1), array_traversal 12.54 (hits 2), length_field 12.34 (hits 1), array_creation 12.18 (hits 1), loop_variable 11.30 (hits 1), array_bounds 9.98 (hits 1), increment_operators 9.69 (hits 1), string_conversion 9.27 (hits 2), array_default_values 7.79 (hits 1), control_flow 7.47 (hits 1), data_structure 6.97 (hits 1), boolean_expression 4.51 (hits 1), comparison_operators 4.07 (hits 1), counter_pattern 3.56 (hits 1), loop_scope 2.51 (hits 1), println 1.76 (hits 1)
 
 start: chosen arithmetic_operators, remainder_operator, array_initializer
 
@@ -477,7 +477,7 @@ mis:arithmetic_operators->RemainderIsSubtraction [correct, tier 2, 0.81], lvl:re
 | c2 | The % 3 turns each number into an index 0, 1 or 2 | mis:arithmetic_operators->RemainderIsSubtraction |
 | c3 | so it fits the array | not covered yet |
 
-**Uncovered clauses bring in (BM25 of the uncovered clauses against unvisited concepts):** length_field (2.50), array_creation (2.48), indexing (2.38)
+**Uncovered clauses bring in (BM25 of the uncovered clauses against unvisited concepts):** length_field (2.50), array_creation (2.48), indexing (2.37)
 
 **Graph check, not yet read (the walk may not stop while these remain):** own edges of array_creation, own edges of indexing, own edges of length_field, par:string_concatenation~arithmetic_operators, pre:arithmetic_operators->expression, pre:arithmetic_operators->remainder_operator, pre:array_creation->array_initializer, pre:array_declaration->array_initializer, pre:array_initializer->indexing, pre:array_initializer->length_field
 
@@ -1430,6 +1430,18 @@ Shown ways above L2 that do not count for the level:
 
 ### Overall level: L3
 
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L3**
+
+The base level is L3, so the answer is checked once against the question. Scope of the question (what the code and the question contain): concepts arithmetic_operators, array_bounds, array_creation, array_declaration, array_default_values, array_initializer, array_traversal, assignment, block, boolean_expression, comparison_operators, control_flow, counter_pattern, data_structure, data_type, declaration, expression, for_loop, identifier, increment_operators, indexing, int, length_field, literal, loop_body, loop_control, loop_scope, loop_variable, primitive_type, println, remainder_operator, standard_output, statement, string_concatenation, string_conversion, string_literal, variable; code elements `" % ( ) + ++ , . : ; < = System [ ] counts data for i int length new out println r { }`
+
+Rules pick the clauses that hold something new to the code and the question (a code token or construct, a concept named by its exact name or a code token, an input condition, a generalization). Each such clause is put to the model once: is it the task, or does it go beyond the question and the program? One clause confirmed as beyond gives L4.
+
+No clause of the answer holds anything new, so nothing was asked.
+
+**Final overall level: L3** (decided by: largest share)
+
 Clause coverage (final):
 | clause | covered by |
 |---|---|
@@ -1494,7 +1506,7 @@ Figure 8 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 ## 7. Raw traversal log
 ```
 clauses: counts[r] is how many numbers leave remainder r when divided by 3 | The % 3 turns each number into an index 0, 1 or 2 | so it fits the array
-start: BM25 of the answer against each tagged concept: arithmetic_operators 25.38 (hits 1), remainder_operator 21.09 (hits 1), array_initializer 17.98 (hits 1), string_concatenation 15.94 (hits 1), array_declaration 15.93 (hits 1), indexing 15.45 (hits 1), for_loop 15.43 (hits 1), loop_control 13.59 (hits 1), loop_body 13.53 (hits 1), array_traversal 12.55 (hits 2), length_field 12.35 (hits 1), array_creation 12.19 (hits 1), loop_variable 11.32 (hits 1), array_bounds 9.99 (hits 1), increment_operators 9.70 (hits 1), string_conversion 9.27 (hits 2), array_default_values 7.80 (hits 1), control_flow 7.48 (hits 1), data_structure 6.97 (hits 1), boolean_expression 4.52 (hits 1), comparison_operators 4.08 (hits 1), counter_pattern 3.56 (hits 1), loop_scope 2.52 (hits 1), println 1.77 (hits 1)
+start: BM25 of the answer against each tagged concept: arithmetic_operators 25.35 (hits 1), remainder_operator 21.07 (hits 1), array_initializer 17.96 (hits 1), string_concatenation 15.93 (hits 1), array_declaration 15.91 (hits 1), for_loop 15.53 (hits 1), indexing 15.43 (hits 1), loop_control 13.56 (hits 1), loop_body 13.50 (hits 1), array_traversal 12.54 (hits 2), length_field 12.34 (hits 1), array_creation 12.18 (hits 1), loop_variable 11.30 (hits 1), array_bounds 9.98 (hits 1), increment_operators 9.69 (hits 1), string_conversion 9.27 (hits 2), array_default_values 7.79 (hits 1), control_flow 7.47 (hits 1), data_structure 6.97 (hits 1), boolean_expression 4.51 (hits 1), comparison_operators 4.07 (hits 1), counter_pattern 3.56 (hits 1), loop_scope 2.51 (hits 1), println 1.76 (hits 1)
 start: chosen arithmetic_operators, remainder_operator, array_initializer
 start concepts (3): arithmetic_operators, remainder_operator, array_initializer
 --- depth 1: current concepts ['arithmetic_operators', 'remainder_operator', 'array_initializer']
@@ -1523,7 +1535,7 @@ start concepts (3): arithmetic_operators, remainder_operator, array_initializer
     lvl:array_initializer@L3#1 -> not applied (0.00) ""
   kept: mis:arithmetic_operators->RemainderIsSubtraction [correct, tier 2, 0.81], lvl:remainder_operator@L3#1 [shown, tier 2, 0.45], lvl:arithmetic_operators@L3#4 [shown, tier 2, 0.44]
   clause coverage: c1 <- mis:arithmetic_operators->RemainderIsSubtraction; c2 <- mis:arithmetic_operators->RemainderIsSubtraction; c3 uncovered
-  uncovered clauses bring in: length_field (2.50), array_creation (2.48), indexing (2.38)
+  uncovered clauses bring in: length_field (2.50), array_creation (2.48), indexing (2.37)
   not yet read: own edges of array_creation, own edges of indexing, own edges of length_field, par:string_concatenation~arithmetic_operators, pre:arithmetic_operators->expression, pre:arithmetic_operators->remainder_operator, pre:array_creation->array_initializer, pre:array_declaration->array_initializer, pre:array_initializer->indexing, pre:array_initializer->length_field
 --- depth 2: current concepts ['arithmetic_operators', 'remainder_operator', 'array_initializer', 'length_field', 'array_creation', 'indexing']
   arithmetic_operators (concept edges): 3 candidates -> kept pre:arithmetic_operators->remainder_operator (0.75), pre:arithmetic_operators->expression (0.20), par:string_concatenation~arithmetic_operators (0.05)
@@ -1622,7 +1634,10 @@ start concepts (3): arithmetic_operators, remainder_operator, array_initializer
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "counts[r] is how many numbers leave remainder r when divided by 3",
@@ -2603,6 +2618,25 @@ start concepts (3): arithmetic_operators, remainder_operator, array_initializer
     "reason": "confidence 0.60 is not above 0.60"
    }
   ]
+ },
+ "overall_level_stage7": "L3",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "arithmetic_operators": "L3",
+   "array_bounds": "L3",
+   "array_creation": "L3",
+   "indexing": "L3",
+   "remainder_operator": "L3"
+  },
+  "shares": {
+   "L3": 1.0
+  },
+  "coherent": true,
+  "largest_share": "L3",
+  "base_level": "L3",
+  "decided_by": "largest share",
+  "l4_check": "no L4"
  }
 }
 ```

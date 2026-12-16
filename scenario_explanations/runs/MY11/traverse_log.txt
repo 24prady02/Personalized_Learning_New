@@ -1,12 +1,12 @@
 clauses: Three lines | The outer loop finishes first | so i ends at 2, then the inner loop runs j from 1 to 3: 2 1, 2 2, 2 3
-start: BM25 of the answer against each tagged concept: for_loop 21.85 (hits 1), loop_control 20.94 (hits 1), string_concatenation 19.33 (hits 1), string_conversion 18.38 (hits 2), increment_operators 18.11 (hits 1), nested_loops 14.66 (hits 1), control_flow 11.57 (hits 1), loop_body 9.71 (hits 1), loop_variable 9.13 (hits 1), println 6.32 (hits 1), loop_scope 5.43 (hits 1), boolean_expression 4.59 (hits 1), comparison_operators 0.89 (hits 1)
+start: BM25 of the answer against each tagged concept: for_loop 22.12 (hits 1), loop_control 20.90 (hits 1), string_concatenation 19.31 (hits 1), string_conversion 18.38 (hits 2), increment_operators 18.08 (hits 1), nested_loops 14.64 (hits 1), control_flow 11.54 (hits 1), loop_body 9.69 (hits 1), loop_variable 9.12 (hits 1), println 6.31 (hits 1), loop_scope 5.43 (hits 1), boolean_expression 4.58 (hits 1), comparison_operators 0.88 (hits 1)
 start: chosen for_loop, loop_control, string_concatenation
 start concepts (3): for_loop, loop_control, string_concatenation
 --- depth 1: current concepts ['for_loop', 'loop_control', 'string_concatenation']
-  for_loop (misconceptions): 21 candidates -> kept mis:for_loop->ForLoopPartSkipped (0.50), err:for_loop->WrongIterationCount (0.30), err:for_loop->BracelessMultiStatementBody (0.20)
-    mis:for_loop->ForLoopPartSkipped -> held (0.28) "The outer loop finishes first; so i ends at 2, then the inner loop runs j from 1 to 3: 2 1, 2 2, 2 3"
+  for_loop (misconceptions): 20 candidates -> kept mis:for_loop->ForLoopPartSkipped (0.50), err:for_loop->WrongIterationCount (0.30), mis:for_loop->FalseLoopRepeatsNextCode (0.20)
+    mis:for_loop->ForLoopPartSkipped -> held (0.42) "The outer loop finishes first; so i ends at 2, then the inner loop runs j from 1 to 3: 2 1, 2 2, 2 3"
     err:for_loop->WrongIterationCount -> not applied (0.00) ""
-    err:for_loop->BracelessMultiStatementBody -> not applied (0.00) ""
+    mis:for_loop->FalseLoopRepeatsNextCode -> not applied (0.00) ""
   for_loop (level ways): 24 candidates -> kept lvl:for_loop@L3#1 (0.60), lvl:for_loop@L0#11 (0.20), lvl:for_loop@L2#1 (0.20)
     lvl:for_loop@L3#1 -> not applied (0.00) ""
     lvl:for_loop@L0#11 -> not applied (0.00) ""
@@ -27,7 +27,7 @@ start concepts (3): for_loop, loop_control, string_concatenation
     lvl:string_concatenation@L2#1 -> not applied (0.00) ""
     lvl:string_concatenation@L3#3 -> not applied (0.00) ""
     lvl:string_concatenation@L3#1 -> not applied (0.00) ""
-  kept: mis:for_loop->ForLoopPartSkipped [held, tier 0, 0.28], mis:loop_control->ForLoopPartSkipped [held, tier 0, 0.18], lvl:loop_control@L2#1 [shown, tier 2, 0.18]
+  kept: mis:for_loop->ForLoopPartSkipped [held, tier 0, 0.42], mis:loop_control->ForLoopPartSkipped [held, tier 0, 0.18], lvl:loop_control@L2#1 [shown, tier 2, 0.18]
   clause coverage: c1 uncovered; c2 <- mis:for_loop->ForLoopPartSkipped; c3 <- mis:for_loop->ForLoopPartSkipped
   uncovered clauses bring in: control_flow (1.84), println (1.53)
   not yet read: own edges of control_flow, own edges of println, pre:for_loop->loop_body, pre:for_loop->loop_scope, pre:for_loop->nested_loops, pre:loop_control->for_loop, pre:loop_control->increment_operators, pre:loop_variable->loop_control, pre:string_concatenation->string_conversion
@@ -112,8 +112,8 @@ start concepts (3): for_loop, loop_control, string_concatenation
     lvl:statement@L3#4 -> not applied (0.00) ""
   kept: mis:statement->StatementsRunInAnyOrder [held, tier 0, 0.35]
   clause coverage: c1 <- mis:loop_body->LoopBodyStatementOutsideLoop; c2 <- mis:for_loop->ForLoopPartSkipped; c3 <- mis:for_loop->ForLoopPartSkipped
-  held: mis:nested_loops->NestedLoopsSequential, mis:loop_body->LoopBodyStatementOutsideLoop, mis:loop_scope->ForVariableScopeBeyondLoop, mis:statement->StatementsRunInAnyOrder, mis:for_loop->ForLoopPartSkipped; filed at the dependent concept: mis:loop_control->ForLoopPartSkipped
-  shadows: mis:statement->StatementsRunInAnyOrder (shadow of mis:for_loop->ForLoopPartSkipped), mis:for_loop->ForLoopPartSkipped (shadow of mis:loop_scope->ForVariableScopeBeyondLoop), mis:loop_control->ForLoopPartSkipped (shadow of mis:loop_scope->ForVariableScopeBeyondLoop)
+  held: mis:nested_loops->NestedLoopsSequential, mis:loop_body->LoopBodyStatementOutsideLoop, mis:for_loop->ForLoopPartSkipped, mis:loop_scope->ForVariableScopeBeyondLoop, mis:statement->StatementsRunInAnyOrder; filed at the dependent concept: mis:loop_control->ForLoopPartSkipped
+  shadows: mis:statement->StatementsRunInAnyOrder (shadow of mis:loop_scope->ForVariableScopeBeyondLoop), mis:for_loop->ForLoopPartSkipped (shadow of mis:loop_body->LoopBodyStatementOutsideLoop), mis:loop_control->ForLoopPartSkipped (shadow of mis:loop_scope->ForVariableScopeBeyondLoop)
   root-cause walk: held on ['loop_body', 'loop_scope', 'nested_loops'], broken at [] (consequences: pre:for_loop->nested_loops, pre:for_loop->loop_body, pre:for_loop->loop_scope, pre:loop_control->for_loop, pre:statement->control_flow, pre:statement->println), prerequisites {'increment_operators': ['assignment', 'loop_control'], 'boolean_expression': ['comparison_operators'], 'comparison_operators': ['expression'], 'loop_body': ['for_loop'], 'loop_scope': ['for_loop'], 'nested_loops': ['for_loop'], 'for_loop': ['loop_control'], 'loop_control': ['loop_variable'], 'control_flow': ['statement'], 'println': ['statement', 'string_literal'], 'string_conversion': ['string_concatenation']}
   level control_flow: L2 via output_prediction "Three lines; so i ends at 2, then the inner loop runs j from 1 to 3: 2 1, 2 2, 2 3"
   level loop_body: L0 via misconception "Three lines; The outer loop finishes first; so i ends at 2, then the inner loop runs j from 1 to 3: 2 1, 2 2, 2 3"

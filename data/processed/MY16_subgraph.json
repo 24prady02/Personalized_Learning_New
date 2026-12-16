@@ -1311,12 +1311,6 @@
    "correct_rule": "ok = (x > y); stores the result of the comparison directly."
   },
   {
-   "id": "MissingBraces",
-   "kind": "misconception",
-   "wrong_belief": "Omits braces around a single-statement body of if, for or while.",
-   "correct_rule": "Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later."
-  },
-  {
    "id": "NarrowingAssignmentAllowed",
    "kind": "misconception",
    "wrong_belief": "A double value can be stored in an int variable like an int in a double.",
@@ -2606,15 +2600,6 @@
    "twin_logic": "The loop variable changes exactly as the update expression says (i += 2, i = i - 4, i *= 2, ...)."
   },
   {
-   "id": "mis:for_loop->MissingBraces",
-   "type": "misconception",
-   "source": "for_loop",
-   "target": "MissingBraces",
-   "role": "context",
-   "logic": "Omits braces around a single-statement body of if, for or while.",
-   "twin_logic": "Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later."
-  },
-  {
    "id": "mis:for_loop->ProgramEndsAfterLoop",
    "type": "misconception",
    "source": "for_loop",
@@ -2757,15 +2742,6 @@
    "role": "context",
    "logic": "you need an if to turn a boolean expression into a boolean",
    "twin_logic": "ok = (x > y); stores the result of the comparison directly."
-  },
-  {
-   "id": "mis:if_statement->MissingBraces",
-   "type": "misconception",
-   "source": "if_statement",
-   "target": "MissingBraces",
-   "role": "primary",
-   "logic": "Omits braces around a single-statement body of if, for or while.",
-   "twin_logic": "Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later."
   },
   {
    "id": "mis:if_statement->NextStatementIsElse",
@@ -45803,8 +45779,8 @@
   "generic": 6,
   "from_hop": 0,
   "concept_edges": 36,
-  "misconceptions": 141,
-  "mis_edges": 199,
+  "misconceptions": 140,
+  "mis_edges": 197,
   "levels": 160,
   "level_edges": 160,
   "level_mis_links": 225,

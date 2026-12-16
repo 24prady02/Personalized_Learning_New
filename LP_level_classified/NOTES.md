@@ -2,7 +2,7 @@
 
 This folder holds the rule that turns the per-concept levels of one student answer into **one overall level**, the
 steps by which the rule was arrived at, and the 20 scenarios LP01 to LP20 on which it was tested. Every scenario was run
-through the whole pipeline (Stage 1 to Stage 7) and has its own folder under `runs/`, with the step report as
+through the whole pipeline (Stage 1 to Stage 8) and has its own folder under `runs/`, with the step report as
 `README.md` and as a notebook (`<id>.ipynb`), the figures, the diagnosis and the trace.
 
 ## Summary
@@ -16,11 +16,11 @@ answers.
 
 ## How the overall level is calculated
 
-Every run in `runs/` gets its overall level in the same four steps. The README and the notebook of each run show
+Every run in `runs/` gets its overall level in the same five steps. The README and the notebook of each run show
 these steps with that run's own numbers.
 
 1. **Find the parts of the answer.** One answer touches several concepts, for example the `for` loop, its body and
-   `i++`. Each concept the student says something about gets its own level, L0 to L4, from what the student wrote
+   `i++`. Each concept the student says something about gets its own level, L0 to L3, from what the student wrote
    about it. These are the *components*. Very general concepts (such as "statement") are left out.
 2. **Is a real mistake held?** If the student holds a wrong rule about Java (a misconception or an error), the
    overall level is **L0**, however well the other parts are done. An answer built on a wrong rule is L0.
@@ -29,6 +29,8 @@ these steps with that run's own numbers.
 4. **Check how far apart the parts are.** If all components are within one level of each other, the answer is
    *coherent*. If they are two or more levels apart, it is marked *LOW coherence*: the one number hides real
    differences, so read the component table too.
+5. **The L4 check.** Only when steps 2 and 3 give L3: if a correct sentence of the answer adds something that is in
+   neither the question nor the code, the overall level is **L4**. Doing what the question asks is L3.
 
 Two examples from this folder:
 
@@ -181,11 +183,11 @@ question gives room for it.
 | L1 unistructural | a reason ("Explain your reasoning") | a count or value question | names the parts or states the rule, without applying it to the values. Applying it to this code's values is L2. |
 | L2 multistructural | the values, step by step | "What is printed? Explain, pass by pass…", "What is the value of i when…" | executes each statement in order, justifies the output value by value, or gives the change one pass makes. A bare correct output is not levelled; stating the purpose of the whole is L3. |
 | L3 relational | how the parts work together, or the purpose for every input, with tracing ruled out | "Without tracing line by line, explain what this code does for any value of n" | explains how one construct works with another in the same code, or says what the code does for all inputs, deduced from the code. A purpose guessed from traced cases is L2. |
-| L4 extended abstract | something beyond the given code: a change, an error, a new program | "What would be printed if braces were put around…? Explain without tracing the new code", "Will this compile? What happens when you run it?", "Write a loop that…, and explain how it relates to this loop" | predicts what a change keeps or breaks without re-tracing; names the rule broken, the kind of error and the inputs that trigger it; or uses the construct in a new problem. Re-tracing the changed code is L2; fixing one given failing case is L3. |
+| L4 extended abstract | room to go beyond the question: a change, an error, a new program (the question can make room for L4; it cannot demand it) | "What would be printed if braces were put around…? Explain without tracing the new code", "Will this compile? What happens when you run it?", "Write a loop that…, and explain how it relates to this loop" | does what the question asks (that alone is L3) and adds a correct sentence that is in neither the question nor the code: a general rule, a case or a change nobody asked about. Re-tracing the changed code is L2. |
 
 Two features of the wording carry the higher levels. "Without tracing" closes the L2 route, so that an answer has to
 relate or generalise to answer at all. And a question about code that is not on the page (a change, a new loop)
-cannot be answered by reading off values, so it reaches L4.
+cannot be answered by reading off values. Such a question makes room for L4, but answering it is L3; L4 needs a sentence that goes beyond it.
 
 **2. The same question is answered at several levels.** Because the level comes from the answer, each lower-level
 question has several answers written for it, one for each level or way it can bring out. This is what tests the rule:
@@ -198,14 +200,14 @@ the question stays the same and only the student's reasoning changes.
 | Q3. What is the value of i when the second println runs? Explain how i gets that value. | one value, with how it comes about | L0 to L2: a value and its justification | [LP04](runs/LP04/) L0: misconception; [LP11](runs/LP11/) L2: output prediction |
 | Q4. What is printed? Explain, pass by pass, what happens to i. | the output, pass by pass | L2: it asks for a trace | [LP01](runs/LP01/) L0: everyday reading; [LP06](runs/LP06/) L0: misconception; [LP07](runs/LP07/) L0: inconsistent trace; [LP10](runs/LP10/) L2: line by line trace; [LP13](runs/LP13/) L2: line by line trace; [LP20](runs/LP20/) not levelled: none (bare correct output) |
 | Q5. Without tracing line by line, explain what this code does for any value of n. | the purpose, for every input, without a trace | L3: purpose of the whole | [LP15](runs/LP15/) L3: purpose of the whole |
-| Q6. What would be printed if braces { } were put around the two indented lines? Explain without tracing the new code line by line. | the effect of a change to the code, without a new trace | L4: predict a change | [LP16](runs/LP16/) L4: predict a change |
-| Q7. Will this compile? What happens when you run it? Explain your reasoning. | whether the program as written is correct, and why | L4: diagnose an error | [LP17](runs/LP17/) L4: diagnose an error; [LP18](runs/LP18/) L0: misconception |
-| Q8. Write a loop that prints every odd number smaller than n, and explain how it relates to this loop. | a new piece of code, related to the given one | L4: transfer to a new program | [LP19](runs/LP19/) L4: transfer to a new program |
+| Q6. What would be printed if braces { } were put around the two indented lines? Explain without tracing the new code line by line. | the effect of a change to the code, without a new trace | L3, and L4 with a sentence beyond the question | [LP16](runs/LP16/) L3: predicts the change the question gives |
+| Q7. Will this compile? What happens when you run it? Explain your reasoning. | whether the program as written is correct, and why | L3, and L4 with a sentence beyond the question | [LP17](runs/LP17/) L4: diagnoses the errors and adds a rule for every braceless loop; [LP18](runs/LP18/) L0: misconception |
+| Q8. Write a loop that prints every odd number smaller than n, and explain how it relates to this loop. | a new piece of code, related to the given one | L3, and L4 with a sentence beyond the question | [LP19](runs/LP19/) L4: writes the loop and adds when braces would be needed |
 
 Read across a row: Q4 ("What is printed? Explain, pass by pass…") has six answers. Three are L0 for three different
 reasons (an everyday reading, a wrong rule, an inconsistent trace), two are L2 traces (one of them with a slip, which
 stays L2), and one is the bare output "5 5", which gets no level. The questions built for L3 and L4 have one answer
-each, written at the level the question asks for; LP18 answers the L4 question Q7 with two wrong rules and is L0.
+each; LP18 answers Q7 with two wrong rules and is L0.
 
 **Boundary cases built into the set.** Three answers sit exactly on a line between two levels, to check that the
 rule puts them on the right side: LP04 (the right value for a wrong reason: L0, not L2), LP13 (a correct trace with
@@ -310,7 +312,7 @@ level. The indicators and the lines between levels are those of the LP test inst
 - **Indicator of this level.** The answer states the rule, without applying it to the values.
 - **Where this level stops.** Applying it to this code's values is L2.
 - **Why the answer points to this level.** The student states the correct rule in general terms. The rule is never applied to the values of this program (no count of println is given). Stating a rule without applying it is L1; applying it to this code's values would be L2.
-- **What the run gave.** Overall L4 (largest share); expected L1; match: NO. The calculation is in the [run's README](runs/LP09/).
+- **What the run gave.** Overall L3 (largest share); expected L1; match: NO. The calculation is in the [run's README](runs/LP09/).
 
 #### [LP10](runs/LP10/): L2, line by line trace
 
@@ -372,25 +374,25 @@ level. The indicators and the lines between levels are those of the LP test inst
 - **Why the answer points to this level.** The student says what the code does for every n, deduced from the code (i goes up by 2 from 1), and checks it on two values. A purpose for all inputs is L3. Had the purpose been guessed from the traced case n = 5 only, it would be L2.
 - **What the run gave.** Overall L3 (largest share); expected L3; match: yes. The calculation is in the [run's README](runs/LP15/).
 
-#### [LP16](runs/LP16/): L4, predict a change
+#### [LP16](runs/LP16/): L3, predicts the change the question gives
 
 - **Question.** What would be printed if braces { } were put around the two indented lines? Explain without tracing the new code line by line.
 - **Student's answer.** Then the println is in the body and runs on every pass, after the i++ and before the update. The passes do not change (the test still sees 1 and then 3), so it prints 2 and 4 inside the loop, and the last println still prints 5.
 - **Words that decide.** “Then the println is in the body and runs on every pass … The passes do not change”
 - **Indicator of this level.** The answer predicts what a change keeps or breaks, without re-tracing.
 - **Where this level stops.** Re-tracing the changed code is L2.
-- **Why the answer points to this level.** The student predicts what the braces change (the println is repeated) and what they keep (the passes), without tracing the new code. Predicting a change is L4. Re-tracing the changed program step by step would be L2.
-- **What the run gave.** Overall L4 (largest share); expected L4; match: yes. The calculation is in the [run's README](runs/LP16/).
+- **Why the answer points to this level.** The student predicts what the braces change (the println is repeated) and what they keep (the passes), without tracing the new code. The braces are the question's own change, so the answer does what the question asks and adds nothing to it: L3. A change or a rule nobody asked about would make it L4. Re-tracing the changed program step by step would be L2.
+- **What the run gave.** Overall L3 (largest share); expected L3; match: yes. The calculation is in the [run's README](runs/LP16/).
 
-#### [LP17](runs/LP17/): L4, diagnose an error
+#### [LP17](runs/LP17/): L4, diagnoses the errors and goes beyond the question
 
 - **Question.** Will this compile? What happens when you run it? Explain your reasoning.
 - **Student's answer.** It does not compile. Line 1 and line 4 are missing the ; at the end, so javac reports ';' expected. After those are fixed, system.out still fails because Java is case-sensitive: there is no package called system, it must be System. Even then the indentation is misleading: without braces only i++ is in the loop, a silent logic error whenever a braceless loop is followed by indented lines.
 - **Words that decide.** “javac reports ';' expected … Java is case-sensitive … a silent logic error whenever a braceless loop is followed by indented lines”
 - **Indicator of this level.** The answer names the rule broken, the kind of error and the inputs that trigger it.
 - **Where this level stops.** Fixing one given failing case is L3.
-- **Why the answer points to this level.** For each fault the student names the rule broken, the kind of error (two compile errors and a silent logic error) and when it occurs. That is diagnosing an error, L4. Repairing one failing case without naming the rule would be L3.
-- **What the run gave.** Overall L4 (largest share); expected L4; match: yes. The calculation is in the [run's README](runs/LP17/).
+- **Why the answer points to this level.** For each fault the student names the rule broken, the kind of error (two compile errors and a silent logic error) and when it occurs. Diagnosing the errors the question points to is L3. The last clause (“a silent logic error whenever a braceless loop is followed by indented lines”) is a rule for every such loop, beyond the question: L4.
+- **What the run gave.** Overall L4 (L4 check); expected L4; match: yes. The calculation is in the [run's README](runs/LP17/).
 
 #### [LP18](runs/LP18/): L0, misconception
 
@@ -399,19 +401,19 @@ level. The indicators and the lines between levels are those of the LP test inst
 - **Words that decide.** “The missing ; do not matter … system.out is the same as System.out”
 - **Indicator of this level.** The answer applies a documented wrong rule that the language disproves.
 - **Where this level stops.** A single slip in an otherwise rule-correct trace is L2 with an error.
-- **Why the answer points to this level.** The question is the L4 question of LP17, but the answer states two wrong rules: a statement needs no terminator, and names are not case-sensitive. Java disproves both (the program does not compile). Wrong rules held: L0, whatever the question was built for.
+- **Why the answer points to this level.** The question is that of LP17, but the answer states two wrong rules: a statement needs no terminator, and names are not case-sensitive. Java disproves both (the program does not compile). Wrong rules held: L0, whatever the question was built for.
 - **Wrong rule expected.** IdentifierCaseInsensitive, StatementNeedsNoTerminator, at `statement`.
 - **What the run gave.** Overall L0 (held mistake); expected L0; match: yes. The calculation is in the [run's README](runs/LP18/).
 
-#### [LP19](runs/LP19/): L4, transfer to a new program
+#### [LP19](runs/LP19/): L4, writes the new loop and goes beyond the question
 
 - **Question.** Write a loop that prints every odd number smaller than n, and explain how it relates to this loop.
 - **Student's answer.** for (int i = 1; i < n; i += 2) System.out.println(i); This does on purpose what the given loop does by accident: the given loop also steps i by 2, because i++ is in both the body and the header. If I wanted more than one statement repeated I would add braces.
 - **Words that decide.** “for (int i = 1; i < n; i += 2) … This does on purpose what the given loop does by accident”
 - **Indicator of this level.** The answer uses the construct in an unseen problem, knowing when it is the right tool.
 - **Where this level stops.** Reproducing a familiar program is L1 to L3.
-- **Why the answer points to this level.** The student writes a loop for a problem that is not on the page, chooses the right construct for it (a step of 2 in the header) and relates it to the given loop. Using the construct in a new problem is transfer, L4.
-- **What the run gave.** Overall L4 (largest share); expected L4; match: yes. The calculation is in the [run's README](runs/LP19/).
+- **Why the answer points to this level.** The student writes a loop for a problem that is not on the page, chooses the right construct for it (a step of 2 in the header) and relates it to the given loop. Writing the loop the question asks for and relating it is L3. The last sentence (“If I wanted more than one statement repeated I would add braces”) is asked by nobody: L4.
+- **What the run gave.** Overall L4 (L4 check); expected L4; match: yes. The calculation is in the [run's README](runs/LP19/).
 
 #### [LP20](runs/LP20/): not levelled
 
@@ -426,33 +428,35 @@ level. The indicators and the lines between levels are those of the LP test inst
 
 ### Results
 
-| Scenario | Components (system) | Held | Root cause | Overall | Decided by | Shares | Expected | Match |
-|---|---|---|---|---|---|---|---|---|
-| [LP01](runs/LP01/) | for_loop L0, increment_operators L0, loop_body L0, loop_control L0, loop_variable L0 | IdiomOverridesCode at increment_operators, BodyChangeIgnoredByCondition at loop_variable, ComputerFillsInIntent at loop_body | loop_variable / BodyChangeIgnoredByCondition | **L0** | held mistake | L0 1.00; coherent | L0 | yes |
-| [LP02](runs/LP02/) | control_flow L2, for_loop L2, increment_operators L2, loop_body L0, loop_control L2, loop_variable L2, println L2, statement L0 | BracelessMultiStatementBody at for_loop, WhitespaceIsSignificant at statement, BracelessMultiStatementBody at loop_body | statement / WhitespaceIsSignificant | **L0** | held mistake | L0 0.25, L2 0.75; LOW coherence | L0 | yes |
-| [LP03](runs/LP03/) | for_loop L2, increment_operators L0, loop_body L0, loop_control L0, loop_variable L0 | BodyChangeIgnoredByCondition at loop_variable, IdiomOverridesCode at increment_operators, StateChangeIgnoredAcrossPasses at loop_body, WrongIterationCount at for_loop | loop_variable / BodyChangeIgnoredByCondition | **L0** | held mistake | L0 0.80, L2 0.20; LOW coherence | L0 | yes |
-| [LP04](runs/LP04/) | comparison_operators L2, control_flow L2, for_loop L2, increment_operators L0, loop_body L0, loop_control L2, loop_variable L0 | BodyChangeIgnoredByCondition at loop_variable, IdiomOverridesCode at increment_operators, ForLoopPartSkipped at loop_body | loop_variable / BodyChangeIgnoredByCondition | **L0** | held mistake | L0 0.43, L2 0.57; LOW coherence | L0 | yes |
-| [LP05](runs/LP05/) | for_loop L2, increment_operators L0, loop_control L0, loop_variable L2 | IncrementByTwo at increment_operators, WrongIterationCount at for_loop, WrongIterationCount at loop_control | loop_control / WrongIterationCount | **L0** | held mistake | L0 0.50, L2 0.50; LOW coherence | L0 | yes |
-| [LP06](runs/LP06/) | for_loop L0, increment_operators L2, loop_body L0, loop_control L0, loop_variable L0 | ForInitRepeats at for_loop, StateChangeIgnoredAcrossPasses at loop_body | for_loop / ForInitRepeats | **L0** | held mistake | L0 0.80, L2 0.20; LOW coherence | L0 | yes |
-| [LP07](runs/LP07/) | for_loop L2, increment_operators L2, loop_body L2, loop_control L0, loop_variable L2, println L2, statement L0 | WhitespaceIsSignificant at statement, BracelessMultiStatementBody at loop_body, ForLoopPartSkipped at loop_control | statement / WhitespaceIsSignificant | **L0** | held mistake | L0 0.29, L2 0.71; LOW coherence | L0 | yes |
-| [LP08](runs/LP08/) | control_flow L1, for_loop L1, loop_body L1, loop_control L1, println L1 | none | none | **L1** | largest share | L1 1.00; coherent | L1 | yes |
-| [LP09](runs/LP09/) | control_flow L3, for_loop L4, loop_body L4 | none | none | **L4** | largest share | L3 0.33, L4 0.67; coherent | L1 | NO |
-| [LP10](runs/LP10/) | for_loop L3, increment_operators L2, loop_body L2, loop_control L2, loop_variable L2, println L3 | none | none | **L2** | largest share | L2 0.67, L3 0.33; coherent | L2 | yes |
-| [LP11](runs/LP11/) | loop_body L1, loop_control L2, loop_variable L3, println L2 | none | none | **L2** | largest share | L1 0.25, L2 0.50, L3 0.25; LOW coherence | L2 | yes |
-| [LP12](runs/LP12/) | for_loop L2, increment_operators L2, loop_body L2, loop_control L2, loop_variable L2 | none | none | **L2** | largest share | L2 1.00; coherent | L2 | yes |
-| [LP13](runs/LP13/) | for_loop L2, increment_operators L2, loop_body L2, loop_control L3, loop_variable L2, println L2 | none | none | **L2** | largest share | L2 0.83, L3 0.17; coherent | L2 | yes |
-| [LP14](runs/LP14/) | for_loop L4, increment_operators L3, loop_body L4, loop_control L3, loop_variable L2 | none | none | **L3** | largest share | L2 0.20, L3 0.40, L4 0.40; LOW coherence | L3 | yes |
-| [LP15](runs/LP15/) | for_loop L3, increment_operators L3, loop_body L2, loop_control L3, loop_variable L3 | none | none | **L3** | largest share | L2 0.20, L3 0.80; coherent | L3 | yes |
-| [LP16](runs/LP16/) | for_loop L3, increment_operators L2, loop_body L4, loop_control L4, loop_variable L4 | none | none | **L4** | largest share | L2 0.20, L3 0.20, L4 0.60; LOW coherence | L4 | yes |
-| [LP17](runs/LP17/) | compile_time_error L4, control_flow L3, for_loop L4, loop_body L4, println L4 | none | none | **L4** | largest share | L3 0.20, L4 0.80; coherent | L4 | yes |
-| [LP18](runs/LP18/) | compile_time_error L0, control_flow L2, println L0, statement L0 | IdentifierCaseInsensitive at println, StatementNeedsNoTerminator at statement | statement / StatementNeedsNoTerminator | **L0** | held mistake | L0 0.75, L2 0.25; LOW coherence | L0 | yes |
-| [LP19](runs/LP19/) | increment_operators L4, loop_body L2, loop_control L4, loop_variable L4 | none | none | **L4** | largest share | L2 0.25, L4 0.75; LOW coherence | L4 | yes |
-| [LP20](runs/LP20/) | none | none | none | **no level** | no component | no component | no level | yes |
+From `results_LP.md` (written by `src/overall_level.py`). “base level” is the level of steps 2 and 3; “final overall” is the level after the L4 check.
+
+| scenario | way tested | components | held | root cause | base level | L4 check | final overall | decided by | shares | expected overall | match | expected held | held match | expected root | root match | share rule alone |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| LP01 | everyday reading | for_loop L0, increment_operators L0, loop_body L0, loop_control L0, loop_variable L0 | IdiomOverridesCode at increment_operators, BodyChangeIgnoredByCondition at loop_variable, ComputerFillsInIntent at loop_body | loop_variable / BodyChangeIgnoredByCondition | L0 | not run | L0 | held mistake | L0 1.00; coherent | L0 | yes | none | NO | none | NO | L0 |
+| LP02 | misconception | control_flow L2, for_loop L2, increment_operators L2, loop_body L0, loop_control L2, loop_variable L2, println L2, statement L0 | BracelessMultiStatementBody at for_loop, WhitespaceIsSignificant at statement, BracelessMultiStatementBody at loop_body | statement / WhitespaceIsSignificant | L0 | not run | L0 | held mistake | L0 0.25, L2 0.75; LOW coherence | L0 | yes | StatementAfterLoopInBody | NO | loop_body | NO | L2 |
+| LP03 | misconception | for_loop L2, increment_operators L0, loop_body L0, loop_control L0, loop_variable L0 | BodyChangeIgnoredByCondition at loop_variable, IdiomOverridesCode at increment_operators, StateChangeIgnoredAcrossPasses at loop_body, WrongIterationCount at for_loop | loop_variable / BodyChangeIgnoredByCondition | L0 | not run | L0 | held mistake | L0 0.80, L2 0.20; LOW coherence | L0 | yes | BodyChangeIgnoredByCondition | yes | loop_variable | yes | L0 |
+| LP04 | misconception | comparison_operators L2, control_flow L2, for_loop L2, increment_operators L0, loop_body L0, loop_control L2, loop_variable L0 | BodyChangeIgnoredByCondition at loop_variable, IdiomOverridesCode at increment_operators, ForLoopPartSkipped at loop_body | loop_variable / BodyChangeIgnoredByCondition | L0 | not run | L0 | held mistake | L0 0.43, L2 0.57; LOW coherence | L0 | yes | BodyChangeIgnoredByCondition | yes | loop_variable | yes | L2 |
+| LP05 | misconception | for_loop L2, increment_operators L0, loop_control L0, loop_variable L2 | IncrementByTwo at increment_operators, WrongIterationCount at for_loop, WrongIterationCount at loop_control | loop_control / WrongIterationCount | L0 | not run | L0 | held mistake | L0 0.50, L2 0.50; LOW coherence | L0 | yes | IncrementByTwo | yes | increment_operators | NO | L0 |
+| LP06 | misconception | for_loop L0, increment_operators L2, loop_body L0, loop_control L0, loop_variable L0 | ForInitRepeats at for_loop, StateChangeIgnoredAcrossPasses at loop_body | for_loop / ForInitRepeats | L0 | not run | L0 | held mistake | L0 0.80, L2 0.20; LOW coherence | L0 | yes | ForInitRepeats | yes | for_loop | yes | L0 |
+| LP07 | inconsistent trace | for_loop L2, increment_operators L2, loop_body L2, loop_control L0, loop_variable L2, println L2, statement L0 | WhitespaceIsSignificant at statement, BracelessMultiStatementBody at loop_body, ForLoopPartSkipped at loop_control | statement / WhitespaceIsSignificant | L0 | not run | L0 | held mistake | L0 0.29, L2 0.71; LOW coherence | L0 | yes | none | NO | none | NO | L2 |
+| LP08 | names the element | control_flow L1, for_loop L1, loop_body L1, loop_control L1, println L1 | none | none | L1 | not run | L1 | largest share | L1 1.00; coherent | L1 | yes | none | yes | none | yes | L1 |
+| LP09 | states the rule | control_flow L3, for_loop L3, loop_body L3 | none | none | L3 | no L4 | L3 | largest share | L3 1.00; coherent | L1 | NO | none | yes | none | yes | L3 |
+| LP10 | line by line trace | for_loop L3, increment_operators L2, loop_body L2, loop_control L2, loop_variable L2, println L3 | none | none | L2 | not run | L2 | largest share | L2 0.67, L3 0.33; coherent | L2 | yes | none | yes | none | yes | L2 |
+| LP11 | output prediction | loop_body L1, loop_control L2, loop_variable L3, println L2 | none | none | L2 | not run | L2 | largest share | L1 0.25, L2 0.50, L3 0.25; LOW coherence | L2 | yes | none | yes | none | yes | L2 |
+| LP12 | one step execution | for_loop L2, increment_operators L2, loop_body L2, loop_control L2, loop_variable L2 | none | none | L2 | not run | L2 | largest share | L2 1.00; coherent | L2 | yes | none | yes | none | yes | L2 |
+| LP13 | line by line trace | for_loop L2, increment_operators L2, loop_body L2, loop_control L3, loop_variable L2, println L2 | none | none | L2 | not run | L2 | largest share | L2 0.83, L3 0.17; coherent | L2 | yes | none | yes | none | yes | L2 |
+| LP14 | relation to neighbour | for_loop L3, increment_operators L3, loop_body L3, loop_control L3, loop_variable L2 | none | none | L3 | no L4 | L3 | largest share | L2 0.20, L3 0.80; coherent | L3 | yes | none | yes | none | yes | L3 |
+| LP15 | purpose of the whole | for_loop L3, increment_operators L3, loop_body L2, loop_control L3, loop_variable L3 | none | none | L3 | no L4 | L3 | largest share | L2 0.20, L3 0.80; coherent | L3 | yes | none | yes | none | yes | L3 |
+| LP16 | predict a change | for_loop L3, increment_operators L2, loop_body L3, loop_control L3, loop_variable L3 | none | none | L3 | no L4 | L3 | largest share | L2 0.20, L3 0.80; coherent | L3 | yes | none | yes | none | yes | L3 |
+| LP17 | diagnose an error | compile_time_error L3, control_flow L3, for_loop L3, loop_body L3, println L3 | none | none | L3 | L4 by clause c8: a general rule that any braceless loop followed by indented lines is a silent logic error | L4 | L4 check | L3 1.00; coherent | L4 | yes | none | yes | none | yes | L3 |
+| LP18 | misconception | compile_time_error L0, control_flow L2, println L0, statement L0 | IdentifierCaseInsensitive at println, StatementNeedsNoTerminator at statement | statement / StatementNeedsNoTerminator | L0 | not run | L0 | held mistake | L0 0.75, L2 0.25; LOW coherence | L0 | yes | IdentifierCaseInsensitive, StatementNeedsNoTerminator | yes | statement | yes | L0 |
+| LP19 | transfer to a new program | increment_operators L3, loop_body L2, loop_control L3, loop_variable L3 | none | none | L3 | L4 by clause c6: a hypothetical change of repeating more statements, using braces | L4 | L4 check | L2 0.25, L3 0.75; coherent | L4 | yes | none | yes | none | yes | L3 |
+| LP20 | none (bare correct output) | none | none | none | no level | not run | no level | no component | no component | no level | yes | none | yes | none | yes | no level |
 
 ### What still does not match
 
 **Overall level, 1 of 20.**
-- **LP09** (expected L1, got L4). The student only states the braces rule. The text of the L4 way "diagnose an error" on `for_loop` and `loop_body` contains that same rule, and the model marked the way as shown, although the answer never calls anything an error. No mistake is held, so the largest share decides, and two of three components are L4.
+- **LP09** (expected L1, got L3). The student states the braces rule and that indentation does not matter, and concludes that the println lines are not in the loop. The L1 way “states the rule” is found on every component, but the model also marks a way at L3 as shown on each of them (“relation to neighbour” on `control_flow` and `for_loop`; “diagnose an error”, counted at L3, on `loop_body`), with confidences of 0.7 to 0.8, and the highest shown way gives the level. The L4 check finds nothing beyond the question, so the false L4 of the earlier runs is gone; the L3 is a matter of Stage 3 labelling. Whether two linked rules without the asked count are L1 or L3 is itself open to argument.
 
 **Held misconceptions, 3 of 20.** In all three the overall level is still right.
 - **LP01** (none expected). The everyday reading is found, but the model also holds BodyChangeIgnoredByCondition, IdiomOverridesCode and ComputerFillsInIntent, which the student never states: "it counts from 1 to 5" is an output those rules would also predict.
@@ -464,27 +468,85 @@ level. The indicators and the lines between levels are those of the LP test inst
 Most of these come from the labels the model gives in Stage 3, which the rules of Stages 4 to 7 take as given.
 
 
+## The L4 check: how it was arrived at (2026-12-14 to 2026-12-16)
+
+In the first version of this folder L4 was a level of a concept like the others: the graph files three kinds of way at
+L4 (predict a change, diagnose an error, transfer to a new program), and a concept on which one was shown stood at L4.
+That gave L4 to answers that only did what the question asked. LP16 predicts the effect of braces that the question
+itself proposes; LP09 states a rule and was read as diagnosing an error.
+
+The rule now: a concept is levelled from L0 to L3, and L4 is decided once for the whole answer, only when the overall
+level is L3, by asking whether a correct sentence goes beyond the question and the code. The steps are in the
+[README](README.md); the code is `src/traverse.py` (settings `l4_after_l3`, `l4_as_l3`), `src/overall_level.py`
+(`finish`) and `src/l4_check.py`, with the prompts `TASK_OR_BEYOND` and `LABEL_L4` in `src/prompts.py`.
+
+Three versions were tried on the 20 scenarios. LP16's expected level was L4 at the time of the first two counts and
+was set to L3 on 2026-12-16, because by the rule its answer stays inside the question.
+
+| Version | What the walk does with the L4 ways | Overall level matches |
+|---|---|---|
+| before | a shown L4 way puts the concept at L4 | 19 / 20 against the old expected values (LP16 expected at L4) |
+| trial 1 | the L4 ways are left out of the walk; then the L4 check | 16 / 20 |
+| trial 2, kept | the L4 ways stay in the walk and a shown one counts as L3; then the L4 check | 19 / 20 (LP16 expected at L3) |
+
+**Why trial 1 failed.** “Diagnose an error”, “predict a change” and “transfer” exist in the graph only at L4. With
+them out of the walk, a good diagnosis or prediction has no way at L3 that describes it: LP17's clauses were read as
+“names the element” and “states the rule” (L1) and LP16's as traces (L2), so both stayed below L3 and were never
+checked. Counting a shown L4 way as L3 keeps that evidence: the answer has done what the question asks, and that is L3.
+
+**Two forms of the check** were run on the kept version, and they agree on all 20 scenarios.
+
+- *Per way*: one question per answer puts every L4 way of every component to the model (beyond / within / not shown);
+  a “beyond” counts only with a confidence above 0.60 and when the rules find something new in its clauses.
+- *Per clause* (the one in use, `l4_check: clause`): the rules pick the clauses that hold something new, and the model
+  is asked about each (task or beyond?). It names the single clause that decides. In LP19 the per-way form rested on
+  c1, c3 and c6 together, of which c1 and c3 are the asked code; the per-clause form names c6 alone.
+
+**What the check found** (the six answers with a base level of L3):
+
+| Run | Candidate clauses (rules) | Model's reply | Final |
+|---|---|---|---|
+| LP09 | none | | L3 |
+| LP14 | none | | L3 |
+| LP15 | c5 “for n = 6 it would be 7” (input condition n = 6) | the task | L3 |
+| LP16 | none | | L3 |
+| LP17 | c8 “… a silent logic error whenever a braceless loop is followed by indented lines” (generalization “whenever”) | beyond: a general rule for any braceless loop followed by indented lines | L4 |
+| LP19 | c1 and c3, the code of the new loop (`+=`, the variable declared in the header); c6 “If I wanted more than one statement repeated I would add braces” (the construct `{ }`) | c1, c3: the task; c6: beyond | L4 |
+
+**Limits of the check.**
+
+- Each L4 rests on one cue of the rules: “whenever” in LP17, the word “braces” in LP19. The list of generalization cues
+  is short; the same idea in other words (“this happens with all loops that have no braces”) would not be picked as a
+  candidate, and a clause that is not a candidate is never asked about.
+- The rules that are not in the task description: a construct named as absent (“without braces”, “no braces”) is not
+  new, because it describes the given code; a one-word concept name (“print”, “run”) in a sentence does not count as
+  naming a concept.
+- The optional step of the task description that labels misconceptions on a concept outside the subgraph
+  (`l4_mis_check`) was not built.
+- The 40 MY scenarios were run with the same settings; they have no expected levels. Two of them (MY17, MY37) went
+  from L4 to L3: in both the question itself gives the change or asks what is wrong.
+
 ## Files
 
 | File | What it holds |
 |---|---|
-| `runs/<id>/README.md` | every output of the run, step by step, with the figures |
-| `runs/<id>/<id>.ipynb` | the same as a notebook |
-| `runs/<id>/diagnosis.json`, `subgraph.json`, `input.json`, `traverse_log.txt`, `report.html`, `<id>_G.html` | the result of Stages 2 to 7, the Stage 1 subgraph, the input, the trace, the report as one page and the interactive graph |
-| `results_LP.md`, `results_LP.csv` | one row per scenario: components, held, root cause, overall level, shares, expected, match |
+| `runs/<id>/README.md` | how the overall level of the run was arrived at, step by step, with its numbers (written by `src/level_page.py`) |
+| `runs/<id>/<id>.ipynb` | every output of the run, step by step, with the figures, as a notebook |
+| `runs/<id>/diagnosis.json`, `l4check.json`, `subgraph.json`, `input.json`, `traverse_log.txt`, `report.html`, `<id>_G.html` | the result of Stages 2 to 7, the record of the L4 check (Stage 8), the Stage 1 subgraph, the input, the trace, the report as one page and the interactive graph |
+| `results_LP.md`, `results_LP.csv` | one row per scenario: components, held, root cause, base level, L4 check, final overall level, shares, expected, match |
 | `scenarios_loop_LP.json` | the 20 scenarios (a copy of the file in `data/raw/`), with the expected result of each |
 
 ## How to run it again
 
 ```
-python src/evaluate.py --scenarios data/raw/scenarios_loop_LP.json --no-figures --results results/lp --log experiments/logs/subgraph_report_lp.txt
-python src/traverse.py --all --scenarios data/raw/scenarios_loop_LP.json --rule-fixes
+python src/run_all.py --scenarios data/raw/scenarios_loop_LP.json --lp
 python src/overall_level.py --scenarios data/raw/scenarios_loop_LP.json --out LP_level_classified/results_LP
 ```
 
-The model's replies are
-stored in `experiments/llm_cache`, so a rerun asks nothing new. `--rule-fixes` is needed because the setting is off
-in `experiments/config.json` (the 40 MY runs in `scenario_explanations/` were made without it).
+The first line runs each scenario through the pipeline of the notebook (Stage 1, the walk, the overall level, the L4
+check, the figures, the step report) and builds its folder under `runs/`. The second writes the results table. The
+settings come from `experiments/config.json` (`rule_fixes`, `level_v2`, `l4_after_l3`, `l4_as_l3`, `l4_check`:
+`clause`). The model's replies are stored in `experiments/llm_cache`, so a rerun asks nothing new.
 
 ## Limits
 

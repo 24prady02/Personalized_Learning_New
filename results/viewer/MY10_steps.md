@@ -48,7 +48,7 @@ Which code text tagged which concept (a generic concept fires on almost any Java
 | run_time_error | False | pattern | '<= a.length' | 2 |
 | statement | True | pattern | ';' | 1 |
 
-G: 23 concept nodes (4 generic), 23 concept edges, 159 misconception / error edges, 116 misconception / error nodes, 115 level nodes, 173 level-misconception links, 2 connected piece(s).
+G: 23 concept nodes (4 generic), 23 concept edges, 158 misconception / error edges, 115 misconception / error nodes, 115 level nodes, 173 level-misconception links, 2 connected piece(s).
 Note: concept nodes form 2 pieces (the KG has no edge between them): array_bounds,array_declaration,array_initializer,array_traversal,assignment,boolean_expression,comparison_operators,data_structure,data_type,expression,for_loop,increment_operators,indexing,length_field,loop_body,loop_control,loop_scope,loop_variable,off_by_one_error,run_time_error | control_flow,println,statement
 
 Concept edges of G (the links the walk can read; `pre:` = prerequisite A -> B, `par:` = parallel):
@@ -92,7 +92,7 @@ Misconception / error edges per concept (count), and level ways per concept (cou
 | data_structure | 0 | 11 |
 | data_type | 2 | 14 |
 | expression | 8 | 19 |
-| for_loop | 21 | 24 |
+| for_loop | 20 | 24 |
 | increment_operators | 5 | 16 |
 | indexing | 8 | 21 |
 | length_field | 2 | 15 |
@@ -118,7 +118,7 @@ The answer split into clauses (at sentence ends, ';', and before 'because' / 'so
 | c3 | so a[0] is before the first element and just gives 0 |
 | c4 | Then a[1], a[2] and a[3] are 5, 10 and 15 |
 
-start: BM25 of the answer against each tagged concept: indexing 32.62 (hits 1), array_traversal 30.37 (hits 2), array_initializer 26.80 (hits 1), run_time_error 26.08 (hits 1), array_declaration 25.47 (hits 1), loop_control 22.08 (hits 1), off_by_one_error 21.39 (hits 1), array_bounds 20.81 (hits 1), length_field 18.81 (hits 1), loop_body 18.48 (hits 1), for_loop 17.37 (hits 1), println 17.21 (hits 1), increment_operators 13.71 (hits 1), loop_variable 10.85 (hits 1), control_flow 9.00 (hits 1), boolean_expression 7.15 (hits 1), loop_scope 4.40 (hits 1), comparison_operators 4.35 (hits 1), data_structure 1.76 (hits 1)
+start: BM25 of the answer against each tagged concept: indexing 32.58 (hits 1), array_traversal 30.34 (hits 2), array_initializer 26.78 (hits 1), run_time_error 26.04 (hits 1), array_declaration 25.44 (hits 1), loop_control 22.04 (hits 1), off_by_one_error 21.36 (hits 1), array_bounds 20.78 (hits 1), length_field 18.80 (hits 1), loop_body 18.44 (hits 1), for_loop 17.54 (hits 1), println 17.19 (hits 1), increment_operators 13.69 (hits 1), loop_variable 10.83 (hits 1), control_flow 8.98 (hits 1), boolean_expression 7.13 (hits 1), loop_scope 4.39 (hits 1), comparison_operators 4.34 (hits 1), data_structure 1.75 (hits 1)
 
 start: chosen indexing, array_traversal, array_initializer
 
@@ -629,7 +629,7 @@ Figure 5 (the graph after depth 2): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_P
 
 ### Depth 3: current concepts 'for_loop', 'array_traversal', 'length_field', 'array_initializer', 'indexing', 'off_by_one_error', 'array_bounds'
 
-#### for_loop, misconceptions: 21 edges offered
+#### for_loop, misconceptions: 20 edges offered
 Edges offered:
 | edge |
 |---|
@@ -650,16 +650,15 @@ Edges offered:
 | mis:for_loop->LoopHeaderIsEquations \| wrong rule: The initialization, condition and update of a for header are equations that all hold at the same time. \| right rule: The three header parts are statements run at different moments: init once, then condition test, body, update, repeated. |
 | mis:for_loop->LoopImpliedByOneTest \| wrong rule: Testing one case is enough; Java will repeat the test for the other values by itself. \| right rule: A statement runs once each time control reaches it; repeating a test for many values needs a loop. |
 | mis:for_loop->LoopStepAlwaysOne \| wrong rule: A loop variable always goes up or down by 1, whatever the update says (so i = i - 4 is read as i--). \| right rule: The loop variable changes exactly as the update expression says (i += 2, i = i - 4, i *= 2, ...). |
-| mis:for_loop->MissingBraces \| wrong rule: Omits braces around a single-statement body of if, for or while. \| right rule: Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later. |
 | mis:for_loop->ProgramEndsAfterLoop \| wrong rule: When a loop finishes the program ends, so code after the loop never runs. \| right rule: When the loop condition becomes false, control continues with the first statement after the loop. |
 | mis:for_loop->ReturnDoesNotExitLoop \| wrong rule: A return inside a loop does not end the loop; it sets a value each pass (the last one is returned) or returns several values. \| right rule: When return executes, the method ends at once, so the loop stops on that pass. |
 | mis:for_loop->SingleIterationInsteadOfLoop \| wrong rule: A task that must be repeated is written once, without a loop, as if one pass were enough. \| right rule: A step that must happen several times (or an unknown number of times) needs a loop such as while or for; code without a loop runs once. |
 
 Prune: the model's reply (edge id and score; the kept edges sum to 1):
 ```
-mis:for_loop->IdiomOverridesCode (0.45), err:for_loop->WrongIterationCount (0.35), mis:for_loop->ForLoopPartSkipped (0.20)
+mis:for_loop->IdiomOverridesCode (0.50), err:for_loop->WrongIterationCount (0.30), mis:for_loop->ForLoopPartSkipped (0.20)
 ```
-Kept by pruning: mis:for_loop->IdiomOverridesCode (0.45), err:for_loop->WrongIterationCount (0.35), mis:for_loop->ForLoopPartSkipped (0.20)
+Kept by pruning: mis:for_loop->IdiomOverridesCode (0.50), err:for_loop->WrongIterationCount (0.30), mis:for_loop->ForLoopPartSkipped (0.20)
 
 Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
 | edge |
@@ -677,8 +676,8 @@ mis:for_loop->ForLoopPartSkipped | not applied | clauses: none | confidence: 0.7
 Parsed labels:
 | edge | label | prune score | confidence | score | clauses | words |
 |---|---|---|---|---|---|---|
-| mis:for_loop->IdiomOverridesCode | correct | 0.45 | 0.7 | 0.32 | c1, c3, c4 | It prints 0, then 5, 10 and 15; so a[0] is before the first element and just gives 0; Then a[1], a[2] and a[3] are 5, 10 and 15 |
-| err:for_loop->WrongIterationCount | correct | 0.35 | 0.6 | 0.21 | c1, c4 | It prints 0, then 5, 10 and 15; Then a[1], a[2] and a[3] are 5, 10 and 15 |
+| mis:for_loop->IdiomOverridesCode | correct | 0.5 | 0.7 | 0.35 | c1, c3, c4 | It prints 0, then 5, 10 and 15; so a[0] is before the first element and just gives 0; Then a[1], a[2] and a[3] are 5, 10 and 15 |
+| err:for_loop->WrongIterationCount | correct | 0.3 | 0.6 | 0.18 | c1, c4 | It prints 0, then 5, 10 and 15; Then a[1], a[2] and a[3] are 5, 10 and 15 |
 | mis:for_loop->ForLoopPartSkipped | not applied |  |  | 0.0 |  |  |
 
 #### for_loop, level ways: 24 edges offered
@@ -1148,7 +1147,7 @@ Root-cause walk: held on ['array_bounds', 'indexing'], broken at [] (consequence
 - length_field: L0 via everyday_reading "Arrays start at a[1]; Then a[1], a[2] and a[3] are 5, 10 and 15"
 - off_by_one_error: L0 via everyday_reading "Arrays start at a[1]; so a[0] is before the first element and just gives 0; Then a[1], a[2] and a[3] are 5, 10 and 15"
 
-**Stop:** max depth at depth 3; prompts {'prune': 19, 'label': 38}, fresh model calls 0, cache hits 57
+**Stop:** max depth at depth 3; prompts {'prune': 19, 'label': 38}, fresh model calls 1, cache hits 56
 
 ### Held misconceptions
 | concept | misconception | kind | quote | score | shares_evidence_with |
@@ -1188,6 +1187,14 @@ Ways above L2 the model answered "wrong" (the kind of thing is done, but what is
 
 ### Overall level: L0
 
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L0**
+
+The L4 check was not run: the overall level is not L3. No model question was asked.
+
+**Final overall level: L0** (decided by: held mistake)
+
 Clause coverage (final):
 | clause | covered by |
 |---|---|
@@ -1214,8 +1221,8 @@ Figure 7 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 | 2 | array_traversal | pre:length_field->array_traversal | prerequisite | broken | 0.5 | 0.85 | 0.425 | [1, 2, 3, 4] | It prints 0, then 5, 10 and 15; Arrays start at a[1]; so a[0] is before the first element and just gives 0; Then a[1], a[2] and a[3] are 5, 10 and 15 |
 | 2 | array_initializer | pre:array_initializer->length_field | prerequisite | confirmed | 0.6 | 0.6 | 0.36 | [1, 4] | It prints 0, then 5, 10 and 15; Then a[1], a[2] and a[3] are 5, 10 and 15 |
 | 2 | array_initializer | pre:array_declaration->array_initializer | prerequisite | confirmed | 0.4 | 0.6 | 0.24 | [4] | Then a[1], a[2] and a[3] are 5, 10 and 15 |
-| 3 | for_loop | mis:for_loop->IdiomOverridesCode | misconception | correct | 0.45 | 0.7 | 0.315 | [1, 3, 4] | It prints 0, then 5, 10 and 15; so a[0] is before the first element and just gives 0; Then a[1], a[2] and a[3] are 5, 10 and 15 |
-| 3 | for_loop | err:for_loop->WrongIterationCount | error | correct | 0.35 | 0.6 | 0.21 | [1, 4] | It prints 0, then 5, 10 and 15; Then a[1], a[2] and a[3] are 5, 10 and 15 |
+| 3 | for_loop | mis:for_loop->IdiomOverridesCode | misconception | correct | 0.5 | 0.7 | 0.35 | [1, 3, 4] | It prints 0, then 5, 10 and 15; so a[0] is before the first element and just gives 0; Then a[1], a[2] and a[3] are 5, 10 and 15 |
+| 3 | for_loop | err:for_loop->WrongIterationCount | error | correct | 0.3 | 0.6 | 0.18 | [1, 4] | It prints 0, then 5, 10 and 15; Then a[1], a[2] and a[3] are 5, 10 and 15 |
 | 3 | for_loop | lvl:for_loop@L2#1 | level | shown | 0.4 | 0.6 | 0.24 | [1, 3, 4] | It prints 0, then 5, 10 and 15; so a[0] is before the first element and just gives 0; Then a[1], a[2] and a[3] are 5, 10 and 15 |
 | 3 | for_loop | lvl:for_loop@L2#0 | level | shown | 0.25 | 0.6 | 0.15 | [1, 3, 4] | It prints 0, then 5, 10 and 15; so a[0] is before the first element and just gives 0; Then a[1], a[2] and a[3] are 5, 10 and 15 |
 | 3 | array_traversal | pre:indexing->array_traversal | prerequisite | confirmed | 1.0 | 0.6 | 0.6 | [3, 4] | so a[0] is before the first element and just gives 0; Then a[1], a[2] and a[3] are 5, 10 and 15 |
@@ -1248,7 +1255,7 @@ Figure 7 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 ## 7. Raw traversal log
 ```
 clauses: It prints 0, then 5, 10 and 15 | Arrays start at a[1] | so a[0] is before the first element and just gives 0 | Then a[1], a[2] and a[3] are 5, 10 and 15
-start: BM25 of the answer against each tagged concept: indexing 32.62 (hits 1), array_traversal 30.37 (hits 2), array_initializer 26.80 (hits 1), run_time_error 26.08 (hits 1), array_declaration 25.47 (hits 1), loop_control 22.08 (hits 1), off_by_one_error 21.39 (hits 1), array_bounds 20.81 (hits 1), length_field 18.81 (hits 1), loop_body 18.48 (hits 1), for_loop 17.37 (hits 1), println 17.21 (hits 1), increment_operators 13.71 (hits 1), loop_variable 10.85 (hits 1), control_flow 9.00 (hits 1), boolean_expression 7.15 (hits 1), loop_scope 4.40 (hits 1), comparison_operators 4.35 (hits 1), data_structure 1.76 (hits 1)
+start: BM25 of the answer against each tagged concept: indexing 32.58 (hits 1), array_traversal 30.34 (hits 2), array_initializer 26.78 (hits 1), run_time_error 26.04 (hits 1), array_declaration 25.44 (hits 1), loop_control 22.04 (hits 1), off_by_one_error 21.36 (hits 1), array_bounds 20.78 (hits 1), length_field 18.80 (hits 1), loop_body 18.44 (hits 1), for_loop 17.54 (hits 1), println 17.19 (hits 1), increment_operators 13.69 (hits 1), loop_variable 10.83 (hits 1), control_flow 8.98 (hits 1), boolean_expression 7.13 (hits 1), loop_scope 4.39 (hits 1), comparison_operators 4.34 (hits 1), data_structure 1.75 (hits 1)
 start: chosen indexing, array_traversal, array_initializer
 start concepts (3): indexing, array_traversal, array_initializer
 --- depth 1: current concepts ['indexing', 'array_traversal', 'array_initializer']
@@ -1300,9 +1307,9 @@ start concepts (3): indexing, array_traversal, array_initializer
   clause coverage: c1 <- mis:indexing->ElementBoundToOldIndex; c2 <- mis:indexing->ArrayIndexStartsAtOne; c3 <- mis:indexing->ArrayIndexStartsAtOne; c4 <- mis:indexing->ArrayIndexStartsAtOne
   not yet read: own edges of array_bounds, own edges of for_loop, own edges of length_field, own edges of off_by_one_error
 --- depth 3: current concepts ['for_loop', 'array_traversal', 'length_field', 'array_initializer', 'indexing', 'off_by_one_error', 'array_bounds']
-  for_loop (misconceptions): 21 candidates -> kept mis:for_loop->IdiomOverridesCode (0.45), err:for_loop->WrongIterationCount (0.35), mis:for_loop->ForLoopPartSkipped (0.20)
-    mis:for_loop->IdiomOverridesCode -> correct (0.32) "It prints 0, then 5, 10 and 15; so a[0] is before the first element and just gives 0; Then a[1], a[2] and a[3] are 5, 10 and 15"
-    err:for_loop->WrongIterationCount -> correct (0.21) "It prints 0, then 5, 10 and 15; Then a[1], a[2] and a[3] are 5, 10 and 15"
+  for_loop (misconceptions): 20 candidates -> kept mis:for_loop->IdiomOverridesCode (0.50), err:for_loop->WrongIterationCount (0.30), mis:for_loop->ForLoopPartSkipped (0.20)
+    mis:for_loop->IdiomOverridesCode -> correct (0.35) "It prints 0, then 5, 10 and 15; so a[0] is before the first element and just gives 0; Then a[1], a[2] and a[3] are 5, 10 and 15"
+    err:for_loop->WrongIterationCount -> correct (0.18) "It prints 0, then 5, 10 and 15; Then a[1], a[2] and a[3] are 5, 10 and 15"
     mis:for_loop->ForLoopPartSkipped -> not applied (0.00) ""
   for_loop (level ways): 24 candidates -> kept lvl:for_loop@L2#1 (0.40), lvl:for_loop@L3#2 (0.35), lvl:for_loop@L2#0 (0.25)
     lvl:for_loop@L2#1 -> shown (0.24) "It prints 0, then 5, 10 and 15; so a[0] is before the first element and just gives 0; Then a[1], a[2] and a[3] are 5, 10 and 15"
@@ -1359,7 +1366,10 @@ start concepts (3): indexing, array_traversal, array_initializer
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "It prints 0, then 5, 10 and 15",
@@ -1966,8 +1976,8 @@ start concepts (3): indexing, array_traversal, array_initializer
    ],
    "quote": "It prints 0, then 5, 10 and 15; so a[0] is before the first element and just gives 0; Then a[1], a[2] and a[3] are 5, 10 and 15",
    "confidence": 0.7,
-   "prune_score": 0.45,
-   "score": 0.315,
+   "prune_score": 0.5,
+   "score": 0.35,
    "logic": "An array loop processes the whole array from index 0 to length-1 and increments its index at the end of the body, whatever the code says.",
    "twin_logic": "The loop visits exactly the indices that its initialisation, guard and update produce, in the order in which its statements are written.",
    "role": "context"
@@ -1985,8 +1995,8 @@ start concepts (3): indexing, array_traversal, array_initializer
    ],
    "quote": "It prints 0, then 5, 10 and 15; Then a[1], a[2] and a[3] are 5, 10 and 15",
    "confidence": 0.6,
-   "prune_score": 0.35,
-   "score": 0.21,
+   "prune_score": 0.3,
+   "score": 0.18,
    "logic": "Updates the loop counter so that the loop runs the wrong number of times.",
    "twin_logic": "The init, test and update together decide the number of passes; trace them to check the count.",
    "role": "primary"
@@ -2255,8 +2265,8 @@ start concepts (3): indexing, array_traversal, array_initializer
  "unexplained_clauses": [],
  "stop_reason": "max depth",
  "depth_reached": 3,
- "llm_calls": 0,
- "llm_cache_hits": 57,
+ "llm_calls": 1,
+ "llm_cache_hits": 56,
  "llm_calls_by_step": {
   "prune": 19,
   "label": 38
@@ -2342,6 +2352,26 @@ start concepts (3): indexing, array_traversal, array_initializer
    }
   ],
   "not_counted": []
+ },
+ "overall_level_stage7": "L0",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "array_bounds": "L0",
+   "for_loop": "L2",
+   "indexing": "L0",
+   "length_field": "L0",
+   "off_by_one_error": "L0"
+  },
+  "shares": {
+   "L0": 0.8,
+   "L2": 0.2
+  },
+  "coherent": false,
+  "largest_share": "L0",
+  "base_level": "L0",
+  "decided_by": "held mistake",
+  "l4_check": "not run"
  }
 }
 ```

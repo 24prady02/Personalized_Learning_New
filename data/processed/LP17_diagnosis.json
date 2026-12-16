@@ -7,7 +7,9 @@
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
   "rule_fixes": true,
-  "level_v2": true
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "It does not compile",
@@ -31,14 +33,14 @@
  "root_cause": null,
  "levels": {
   "compile_time_error": {
-   "level": "L4",
+   "level": "L3",
    "way": "diagnose_an_error",
    "quote": "It does not compile; Line 1 and line 4 are missing the; at the end; so javac reports; expected",
    "edge": "lvl:compile_time_error@L4#1",
    "source": "level_way",
    "also_shown": [
-    "L4 diagnose_an_error",
-    "L4 transfer_to_a_new_program"
+    "L3 diagnose_an_error",
+    "L3 transfer_to_a_new_program"
    ]
   },
   "control_flow": {
@@ -52,7 +54,7 @@
    ]
   },
   "for_loop": {
-   "level": "L4",
+   "level": "L3",
    "way": "diagnose_an_error",
    "quote": "Even then the indentation is misleading: without braces only i++ is in the loop, a silent logic error whenever a braceless loop is followed by indented lines",
    "edge": "lvl:for_loop@L4#6",
@@ -60,7 +62,7 @@
    "also_shown": []
   },
   "loop_body": {
-   "level": "L4",
+   "level": "L3",
    "way": "diagnose_an_error",
    "quote": "Even then the indentation is misleading: without braces only i++ is in the loop, a silent logic error whenever a braceless loop is followed by indented lines",
    "edge": "lvl:loop_body@L4#1",
@@ -70,7 +72,7 @@
    ]
   },
   "println": {
-   "level": "L4",
+   "level": "L3",
    "way": "diagnose_an_error",
    "quote": "After those are fixed, system.out still fails; because Java is case-sensitive: there is no package called system, it must be System",
    "edge": "lvl:println@L4#3",
@@ -78,7 +80,7 @@
    "also_shown": []
   },
   "statement": {
-   "level": "L4",
+   "level": "L3",
    "way": "diagnose_an_error",
    "quote": "It does not compile; Line 1 and line 4 are missing the; at the end; so javac reports; expected",
    "edge": "lvl:statement@L4#1",
@@ -791,5 +793,24 @@
  "level_v2": {
   "wrong_ways": [],
   "not_counted": []
+ },
+ "overall_level_stage7": "L3",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "compile_time_error": "L3",
+   "control_flow": "L3",
+   "for_loop": "L3",
+   "loop_body": "L3",
+   "println": "L3"
+  },
+  "shares": {
+   "L3": 1.0
+  },
+  "coherent": true,
+  "largest_share": "L3",
+  "base_level": "L3",
+  "decided_by": "L4 check",
+  "l4_check": "L4 by clause c8: a general rule that any braceless loop followed by indented lines is a silent logic error"
  }
 }

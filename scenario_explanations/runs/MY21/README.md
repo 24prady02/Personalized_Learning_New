@@ -1,192 +1,1590 @@
-# Think on the Graph: run MY21
+# Think on the Graph: every output of the run MY21
 
-This page explains, stage by stage, how the algorithm reached its result for this scenario. Each stage says what it does, why, and what its terms mean, and then shows one of the outputs of that stage from this run. Every output of every stage (all edges offered, all scores and labels, the figures) is in `MY21.ipynb` and `report.html`; the interactive graph is `MY21_G.html`.
+Files of this scenario: `input.json` (program, question, answer), `diagnosis.json`, `l4check.json` (the overall level and the L4 check), `subgraph.json`, `traverse_log.txt`, `report.html` (this report as one full-page file, with the interactive graph `MY21_G.html`), `MY21.ipynb` (this report as a notebook).
 
-## Input
-
+## 0. Input
 Program:
 ```java
 for (int i = 0; i < 3; i++) {
     System.out.println(i);
 }
 ```
-**Question.** Explain what the loop prints on each pass.
-
-**Student's answer.** The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends.
-
-**What the program really does.** The program prints `0`, `1`, `2`, one per pass, and the loop ends when i is 3. The student's answer is correct.
-
-## Result
-
-- **Wrong rules held:** none
-- **Root cause:** none
-- **Overall level:** L2
-- **Level per concept:** `for_loop` L2, `loop_body` L2, `loop_control` L2, `loop_variable` L2
-
-**Check of this result (read by hand, 2026-11-13).** The diagnosis matches the answer: nothing is held.
-
-## The idea
-
-The method is *Think on the Graph*. A language model is not asked "what is wrong with this answer?". Instead the program walks a **knowledge graph** of Java and asks the model only small questions about one edge at a time, each of which must be tied to the student's own words. The graph has three kinds of node: **concept** nodes (for example `integer_division`), **misconception** and **error** nodes (a wrong rule a student may believe, or a rule broken in a program), and five **level** nodes for every concept (L0 to L4). Its edges are: **prerequisite** (A must be understood before B), **parallel** (A and B are learned side by side), **misconception / error** (from a concept to a wrong rule; the edge stores the wrong rule and, as its *twin*, the right rule), and **has_level** (from a concept to one of its levels; the edge stores the *ways* a student can show that level, each with an exact rule).
-
-Two numbers control the walk: the **width N = 3** (how many options survive each choice) and the **depth D = 3** (how many rounds the walk may take). The model here is `claude-opus-5-5`; it is used in stage 3 only.
-
-## Stage 1. From the code to a subgraph G (no model)
-
-This stage reads only the program, never the student's answer. Its job is to decide which part of the knowledge graph this scenario is allowed to use.
-
-**1.1 Mask the code.** The code is **masked**: the inside of every string literal and every comment is replaced by spaces of the same length. Masking matters because the next step matches patterns: the word `for` inside a printed sentence must not count as a for loop. Lengths and line numbers stay the same, so a match can still be reported by line.
-
-*One of the outputs at this stage:* this program has no string literal or comment, so the masked code equals the original.
-
-**1.2 Tag concepts.** Every concept node stores a *reader block*: regular expressions that describe how the concept looks in Java, in several *channels* (code patterns, signals, operator symbols, type names, and command patterns for `java` / `javac` lines). All of them are run over the masked code. Each match is a **hit**: which channel and pattern, the matched text, and the line. A concept with at least one hit is **tagged**. There is nothing learned here; the patterns in the graph are the whole "model".
-
-*One of the outputs at this stage:* `for_loop` is tagged: its pattern `\bfor\s*\(` matches `for (` on line 1.
-
-**1.3 Handle generic concepts.** The graph marks some concepts **generic**: they are so basic (statement, expression, assignment, a literal, `int`) that their pattern fires on almost any line of Java. If all of them were kept, every program would seem to be "about" them and the diagnosis would drift to vague places. So a tagged generic concept is kept only when the code ties it to something specific: the graph has a prerequisite or parallel edge between it and a non-generic tagged concept, or one of its *decisive* signals fired (a pattern that by itself shows the concept is the point of the code). A kept generic concept stays marked generic: the walk can reach it and it can get a level, but it cannot be a starting point by itself, and a wrong-rule label on it is treated as a shadow of a more specific one (stage 4).
-
-*One of the outputs at this stage:* 13 concepts are tagged and kept, 3 of them generic (`assignment`, `expression`, `statement`).
-
-**1.4 Cut out the subgraph G.** G consists of the kept concepts, the graph's prerequisite and parallel edges whose two ends are both kept, every misconception and error edge of those concepts, and their level nodes with all their ways. From here on the algorithm sees only G, so it can only name wrong rules that belong to concepts the code really contains. The concepts of G fall into **pieces** (groups joined by edges); the graph has no edge between two pieces, so the walk never crosses from one to another.
-
-*One of the outputs at this stage:* G has 11 concept edges, 122 misconception / error edges and 65 level edges, in 2 pieces (sizes 10, 3).
-
-## Stage 2. Clauses and start concepts (no model)
-
-**2.1 Split the answer into clauses.** A **clause** is one statement the student makes. The answer is cut at sentence ends, at ';', and before 'because' and 'so' (a reason and its conclusion are separate claims); a remark in parentheses becomes its own clause. The clauses are numbered c1, c2, … This numbering is what keeps the model honest later: every label it gives must name the clause numbers it rests on, so each finding points at words the student actually wrote.
-
-*One of the outputs at this stage:* 1 clauses. c1: “The first pass prints 0, the second prints 1, the third prints 2, and then the…”
-
-**2.2 Choose the start concepts.** The walk has to begin somewhere; these are the **start concepts** (in Think on the Graph, the *topic entities*). The candidates are the non-generic concepts of G, plus a generic one when the answer itself repeats the code text that tagged it (for example the student writes `=`). If there are more than N, they are ranked by **BM25**, the standard search-engine score: it compares the words of the answer with the words of a concept's text (its name and the texts of its edges), counting shared words, giving rare words more weight and long texts less. The top N = 3 are the start concepts. No model is used, so the same answer always starts at the same place.
-
-*One of the outputs at this stage:* `for_loop` scores 10.10, the highest of 10 candidates; `loop_control` is 4th with 8.31 and is left out. Start concepts: `for_loop`, `loop_body`, `loop_variable`.
-
-## Stage 3. The traversal: walking G (the model is asked here)
-
-The walk is a **beam search**. "Beam" means that at every choice only the best N = 3 options are followed, so the work stays small even when a concept has dozens of edges. It proceeds in rounds called **depths**, at most D = 3 of them plus one closing round. Throughout, the algorithm keeps four things: the **current concepts** (where it is now), the **paths** (the edges it has kept), the **evidence** (every edge that received a label, kept or not), and the set of edges it has already offered, so nothing is judged twice.
-
-At each depth, for each current concept, the following happens.
-
-**3.1 Edge search (no model).** The edges of the concept are collected as **candidates**. A concept that has just been entered is read *inwards*: its misconception and error edges (the wrong rules a student could hold about it) and its **level ways** (each way of each level is treated as an edge of its own, whose text is the way's exact rule). These are two separate *families*. A concept that has already been read inwards is read *outwards*: its prerequisite and parallel edges to other concepts in the same piece. So depth 1 asks "what does the answer show about these concepts?" and the later depths ask "which neighbouring concepts does that involve?".
-
-*One of the outputs at this stage:* at `for_loop`, 21 misconception / error edges and 24 level ways are offered when it is entered, and 3 concept edges when it is read outwards.
-
-**3.2 Prune (model, first question).** There are usually far more candidates than can be judged carefully, so they are first **pruned**. The model sees the program, the question, the answer and the text of each candidate edge of one family, and returns at most N of them with a relevance score. The scores are rescaled so they add up to 1: this is the **prune score**, the share of relevance the model gives to that edge. Each family is pruned separately, so a level way never pushes out a misconception or the other way round. Edge ids the model invents are ignored.
-
-*One of the outputs at this stage:* at `for_loop` the level ways family is pruned to: L2 way “output prediction” 0.50, L2 way “line by line trace” 0.30, L3 way “relation to neighbour” 0.20.
-
-**3.3 Label (model, second question).** Each edge that survived is now read against the numbered clauses and gets a **label**. For a misconception or error edge: **held** (the student's words state this wrong rule), **correct** (they state the right rule, its twin) or **not applied** (the answer says nothing about it). For a level way: **shown** or not applied. For a way above L2 the question also gives where the way stops (its boundary, stored in the graph) and whether the words must be correct, and the model may answer **wrong** (the student does this kind of thing, but what is said contradicts Java); a wrong way is not shown. For a prerequisite or parallel edge: **confirmed** (the answer carries the rule from one concept into the other) or **broken** (it fails to). The misconception edges of one concept are judged together in a single question, because the same sentence can fit several wrong rules and the model should give *held* only to the one the student really claims. With the label the model must return the **clause numbers** it rests on and a **confidence** from 0 to 1. A label with no clause is discarded. This is the safeguard of the method: the model never diagnoses from its own knowledge; every label is attached to one edge of G and to the student's words.
-
-*One of the outputs at this stage:* L2 way “output prediction” at `for_loop` is labelled **shown** on clause 1 (“The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends”) with confidence 0.95. The rule on that edge: “A for statement has no value; the passes it makes are fixed by its header: for (int i = 1; i <= N; i++) sum += i; leaves sum = N(N+1)/2, and for (int…”
-
-**3.4 Score and keep.** The **score** of a labelled edge is prune score × confidence: an edge counts for much only if it was both relevant and confidently labelled. The edges are then ranked in **tiers**. Tier 0 is a held misconception or a broken edge: these are findings about a fault and are always kept. Tier 1 is a held error. Tier 2 is everything that only confirms understanding (correct, confirmed, shown); these fill whatever is left of the N = 3 places, best score first. Kept edges are added to the paths. Every edge with a label other than *not applied*, kept or not, is added to the evidence, because the levels in stage 6 are read from all of it.
-
-*One of the outputs at this stage:* the score of L2 way “output prediction” is 0.50 × 0.95 = 0.47. At depth 1 the kept edges are: LoopOutputSameEachPass (correct, tier 2, 0.57); LoopOutputSameEachPass (correct, tier 2, 0.57); L2 way “output prediction” (shown, tier 2, 0.47).
-
-**3.5 Move to the next concepts.** Three things decide where the walk goes next. A kept prerequisite or parallel edge leads to the concept at its other end; that concept is **entered** and will be read inwards at the next depth, so it gets misconceptions and a level of its own. A concept with a held misconception stays current, so that its prerequisites are examined: the fault may begin further back. And any entered concept whose outward edges have not been read yet stays current until they are.
-
-*One of the outputs at this stage:* `reached across pre:loop_variable->loop_control, entered next: loop_control`.
-
-**3.6 Stop test (no model).** After each depth two checks are made. The **graph check**: has every entered concept had both its inward and its outward edges read? The **clause coverage** check: is every clause covered by at least one labelled rule edge (a level way does not count here, since it describes how the student reads the code, not which rule a clause applies)? If both hold, the walk stops as *sufficient*. If some clauses are still uncovered, they are matched by BM25 against the concepts not visited yet and the best N are entered. Otherwise the walk continues to depth D = 3, followed by one **closing round** in which the concepts entered last have their inward edges read, so that no concept is left half-read. The model's replies are cached by the exact text of the question, so running the same scenario again gives the same result without asking again.
-
-*One of the outputs at this stage:* the walk stopped at depth 3 because the depth limit was reached. At the end 1 of 1 clauses were covered. The model was asked 11 prune questions and 21 label questions in all.
-
-## Stage 4. From labels to faults (rules, no model)
-
-The walk leaves a set of labelled edges. Each kept edge labelled *held* is a candidate **fault**, but one wrong sentence usually lights up several edges, so fixed rules remove the double counting. Nothing is deleted from the record; the rules only decide what counts as a fault. They run in the order below. Two labels rest on the **same words** when they name at least one clause in common; this is known exactly, because in 3.3 every label came with its clause numbers.
-
-**4.1 Collect the candidates.** From the paths (the edges kept in 3.4) take every edge labelled *held* and every edge labelled *broken*. These are the candidates.
-
-*One of the outputs at this stage:* 0 kept edges labelled held; 0 labelled broken.
-
-**4.2 An error beside a misconception.** A misconception is a wrong belief; an error node is the visible result of a belief in a program. If a concept has a held misconception and also a held error, the error is moved to the evidence list and is not counted. A held error on a concept with no held misconception stays a candidate.
-
-*One of the outputs at this stage:* no concept has both, so nothing is moved.
-
-**4.3 Two wrong rules on one concept.** The candidates are sorted by score, best first. If two misconceptions are held on the same concept and rest on the same words, both stay (a student can hold several), and the weaker one is marked as sharing its evidence with the stronger one.
-
-*One of the outputs at this stage:* no two held misconceptions on one concept rest on the same words.
-
-**4.4 One fault, one place.** The graph can attach the same misconception to more than one concept, and gives each attachment a **role**: *primary* (the concept whose rule the misconception violates) or *context* (a concept where it also shows up). If the same misconception is held at two concepts: when exactly one of them is primary, the candidate at the other concept is dropped; otherwise, when one concept is a prerequisite of the other, the candidate at the prerequisite is dropped, so the fault is filed at the concept that depends on it.
-
-*One of the outputs at this stage:* no misconception is held at two concepts in a way this step merges.
-
-**4.5 Shadows.** One wrong sentence is often labelled twice: once at the concept it is really about, and once more at a broader concept nearby. The second label is a **shadow**: a second reading of the same words, not a second fault. Without this step the broader label would count as a fault of its own and, because it sits further back in the graph, stage 5 would take it as the root cause.
-
-A held misconception X is a shadow of another held misconception Y when both conditions hold:
-
-1. **X has no words of its own.** Every clause that X points at, Y points at too.
-2. **X sits in a broader place than Y.** One of these is true:
-   - (a) *the same misconception in the wrong place:* X and Y are the same misconception, Y is at the concept the graph marks as primary for it, and X is not;
-   - (b) *a general concept:* X is on a generic concept, one that nearly every program has (such as `expression` or `statement`), and Y is on a specific one;
-   - (c) *a prerequisite:* the concept of X is something the concept of Y is built on (a prerequisite of it, directly or several steps back), and the model was not more confident about X than about Y.
-
-The labels are tested in a fixed order: those on generic concepts first, then those not at their primary concept, then from low to high confidence. A label found to be a shadow is taken out before the next one is tested. So the specific, confident label is the one that stays. Every held misconception of stage 3 is tested, also one that 3.4 did not keep or 4.4 dropped.
-
-A shadow stays in the output, in the list `shadowed`. It is not a fault, cannot be the root cause and does not set its concept to L0.
-
-*One of the outputs at this stage:* no held label is a shadow.
-
-**4.6 Broken edges.** A broken prerequisite edge A → B says the student did not carry the rule of A into B. If it rests on the same words as a held misconception, it is that misconception's **consequence** and is not counted. Otherwise it is counted as a fault at B, the concept that failed to use its prerequisite (for a broken parallel edge, which has no direction, at the concept from which the walk read it).
-
-*One of the outputs at this stage:* no edge was labelled broken.
-
-**Result of stage 4 in this run:** no wrong rule is held. The 12 misconception / error edges that received a label were all labelled *correct*, so no fault is counted.
-
-## Stage 5. Root cause (rule, no model)
-
-Several concepts may carry a fault, and the **root cause** is the one to teach first. The rule uses the prerequisite edges of G: an edge A → B says A must be understood before B, so a fault in A explains a fault in B, and the search goes backwards along these edges (from a concept to what it depends on).
-
-**5.1 Mark the concepts with a fault.** These are the concepts with a counted held misconception or error after stage 4, and the concepts at which a broken edge was counted in 4.6.
-
-*One of the outputs at this stage:* no concept has a held fault.
-
-**5.2 Walk back from each one.** Starting at each concept with a held fault, visit all its prerequisites, then their prerequisites, and so on, as far as the subgraph goes. Each time a visited concept is itself marked in 5.1, it replaces the starting concept as the **candidate**. If none is marked, the starting concept is its own candidate.
-
-*One of the outputs at this stage:* there is no concept to start from.
-
-**5.3 Choose among the candidates.** The candidate with the fewest prerequisites of its own in the subgraph is the **root cause**: it stands furthest back. At a tie, the one whose held label the model gave the higher confidence is taken. If that is equal too, the candidate found first stays (the starting concepts are taken in alphabetical order); this does not happen in any of the 40 runs.
-
-*One of the outputs at this stage:* no fault is counted, so there is no root cause.
-
-## Stage 6. Level of each concept (rule, no model)
-
-Every concept has five **levels**, taken from the SOLO taxonomy: **L0** prestructural (the answer holds a rule that contradicts Java, or reads the code in an everyday sense), **L1** unistructural (it states one correct rule without applying it), **L2** multistructural (it applies the rules to the code step by step), **L3** relational (it relates the parts to each other and to the purpose of the whole), **L4** extended abstract (it reasons beyond the given code: predicts a change, transfers, diagnoses). Each level has **ways**, concrete things a student does at that level, such as "output prediction" at L2 or "predict a change" at L4.
-
-The model is never asked for a level. In stage 3 it only said whether a way was *shown*; the level is read from where that way sits in the graph, in two steps.
-
-**6.1 Gather the evidence per concept.** Take every concept that appears in the evidence of stage 3 (kept in 3.4 or not). For each one collect two lists: the misconceptions held on it that are not shadows, and the ways shown on it. A shown way above L2 is counted only if two things hold: the model's confidence in it is above 0.60, and its clauses are not all clauses that a held misconception rests on. So a weak yes, or a wrong sentence already counted as a misconception, cannot lift a concept to L3 or L4.
-
-*One of the outputs at this stage:* 4 concepts appear in the evidence: `for_loop`, `loop_body`, `loop_control`, `loop_variable`.
-
-**6.2 Apply the first rule that fits.**
-
-- (a) A misconception is held on the concept: the level is **L0**. The entry names the misconception.
-- (b) Ways are shown and all of them are L0 ways (everyday reading, inconsistent trace): the level is **L0**.
-- (c) Ways are shown and at least one is above L0: the level is the **highest** one shown. The levels build on each other (an answer that relates the parts has also applied the rules), so a lower way shown beside it is only listed.
-- (d) Nothing is held and no way is shown: the concept gets no level.
-
-A held error node is not a misconception, so rule (a) does not apply to it.
-
-*One of the outputs at this stage:*
-
-| Concept | Level | Rule | Why |
-|---|---|---|---|
-| `for_loop` | L2 | (c) | ways shown: L2 “output prediction”, L2 “line by line trace” |
-| `loop_body` | L2 | (c) | ways shown: L2 “output prediction”, L2 “line by line trace”, L2 “one step execution” |
-| `loop_control` | L2 | (c) | ways shown: L2 “output prediction”, L2 “line by line trace” |
-| `loop_variable` | L2 | (c) | ways shown: L1 “states the rule”, L2 “output prediction”, L2 “line by line trace” |
-
-## Stage 7. Overall level (rule, no model)
-
-One level is reported for the whole answer.
-
-**7.1 With a root cause.** The overall level is the level stage 6 gave to the root concept: the student stands where the fault begins, however well the rest is handled.
-
-**7.2 Without a fault.** The levels of stage 6 are sorted from high to low and the one in the middle is taken: with n levels, the one at position (n − 1) ÷ 2, rounded down and counted from 0. So one weak or one strong concept does not decide for the whole answer.
-
-*One of the outputs at this stage:* 7.2 applies: there is no root cause. The levels from high to low are L2, L2, L2, L2; position (4 − 1) ÷ 2 = 1, counted from 0, is **L2**.
-
-## The final picture
-
-![The labelled graph at the end of the run](figure07.png)
+Question: Explain what the loop prints on each pass.
+
+Student's answer: The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends.
+Settings: width 3, depth 3, prune llm, backend claude-cli, model claude-opus-5-5
+## 1. Stage 1: the subgraph G from the code (no model)
+Masked code (string and char literals and comments blanked; this is what the patterns see):
+```
+for (int i = 0; i < 3; i++) {
+    System.out.println(i);
+}
+```
+Which code text tagged which concept (a generic concept fires on almost any Java line; it starts the walk only if the answer repeats its tag):
+| concept | generic | channel | matched text | line |
+|---|---|---|---|---|
+| assignment | True | pattern | '=' | 1 |
+| boolean_expression | False | pattern | 'for (int i = 0; i < 3;' | 1 |
+| comparison_operators | False | pattern | 'for (int i = 0; i <' | 1 |
+| control_flow | False | pattern | 'for (' | 1 |
+| expression | True | pattern | 'i <' | 1 |
+| expression | True | pattern | '= 0;' | 1 |
+| for_loop | False | pattern | 'for (' | 1 |
+| increment_operators | False | pattern | '++' | 1 |
+| loop_body | False | pattern | 'for (' | 1 |
+| loop_control | False | signal | 'for (int i = 0; i < 3; i++)' | 1 |
+| loop_scope | False | pattern | 'for (int i' | 1 |
+| loop_variable | False | pattern | 'for (int i =' | 1 |
+| println | False | pattern | 'System.out.println(' | 2 |
+| statement | True | pattern | ';' | 1 |
+
+G: 13 concept nodes (3 generic), 11 concept edges, 121 misconception / error edges, 88 misconception / error nodes, 65 level nodes, 126 level-misconception links, 2 connected piece(s).
+Note: concept nodes form 2 pieces (the KG has no edge between them): assignment,boolean_expression,comparison_operators,expression,for_loop,increment_operators,loop_body,loop_control,loop_scope,loop_variable | control_flow,println,statement
+
+Concept edges of G (the links the walk can read; `pre:` = prerequisite A -> B, `par:` = parallel):
+| edge | type | rule (logic) |
+|---|---|---|
+| par:assignment~comparison_operators | parallel | x = y stores the value of y in x (a statement with a side effect); x == y only tests whether the two values are equal and gives a boolean. Writing = where == is meant is a compile error with int operands and a silent bug with boolean operands. |
+| pre:assignment->increment_operators | prerequisite | i++ is shorthand for the assignment i = i + 1. |
+| pre:comparison_operators->boolean_expression | prerequisite | A comparison such as x < y produces a boolean result; comparisons together with boolean logic provide the basis for decision-making. |
+| pre:expression->comparison_operators | prerequisite | Comparison operators build expressions whose value is a boolean, so one must already know what an expression is to understand a < b. |
+| pre:for_loop->loop_body | prerequisite | The statements in braces after the for header are the loop body; they run once on every pass, between the test and the increment, exactly as in a while loop. |
+| pre:for_loop->loop_scope | prerequisite | A variable declared in the for header exists only from its declaration to the end of the for statement's block. |
+| pre:loop_control->for_loop | prerequisite | The for header is exactly the three control slots, and the body runs after the test and before the update on each pass. |
+| pre:loop_control->increment_operators | prerequisite | The loop update i = i + 1 comes first; ++ (and +=) are then introduced as shorthand for that update. |
+| pre:loop_variable->loop_control | prerequisite | The init, condition and update all act on the loop variable: the init sets it, the condition tests it, the update changes it. |
+| pre:statement->control_flow | prerequisite | Control flow is the order in which statements run. |
+| pre:statement->println | prerequisite | System.out.println(s); is itself a statement, so its line of output appears at its own place in the sequence. |
+
+Misconception / error edges per concept (count), and level ways per concept (count):
+| concept | misconception / error edges | level ways (L1-L4 + L0 non-misconception) |
+|---|---|---|
+| assignment | 15 | 24 |
+| boolean_expression | 8 | 19 |
+| comparison_operators | 8 | 20 |
+| control_flow | 11 | 15 |
+| expression | 8 | 19 |
+| for_loop | 20 | 24 |
+| increment_operators | 5 | 16 |
+| loop_body | 12 | 14 |
+| loop_control | 11 | 19 |
+| loop_scope | 5 | 14 |
+| loop_variable | 7 | 13 |
+| println | 6 | 17 |
+| statement | 5 | 19 |
+
+**Figure 1**
+
+![Figure 1](figure01.png)
+**Figure 2**
+
+![Figure 2](figure02.png)
+## 2. Clauses and start concepts (no model)
+The answer split into clauses (at sentence ends, ';', and before 'because' / 'so'; quotes removed):
+| clause | text |
+|---|---|
+| c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+
+start: BM25 of the answer against each tagged concept: for_loop 10.21 (hits 1), loop_body 9.38 (hits 1), loop_variable 8.38 (hits 1), loop_control 8.29 (hits 1), println 7.57 (hits 1), increment_operators 7.46 (hits 1), control_flow 4.56 (hits 1), boolean_expression 3.32 (hits 1), loop_scope 2.29 (hits 1), comparison_operators 0.87 (hits 1)
+
+start: chosen for_loop, loop_body, loop_variable
+
+start concepts (3): for_loop, loop_body, loop_variable
+
+Start concepts: for_loop, loop_body, loop_variable
+
+**Figure 3**
+
+![Figure 3](figure03.png)
+## 3. The walk, depth by depth
+At each depth, for each current concept: the edges offered (a concept entering as a start concept offers its misconception / error edges and its level ways, as two families; otherwise it offers its concept edges), the prune prompt and the model's reply, then the label prompt(s) and the model's reply, parsed into label / clauses / confidence. Score = prune score x confidence.
+
+### Depth 1: current concepts 'for_loop', 'loop_body', 'loop_variable'
+
+#### for_loop, misconceptions: 20 edges offered
+Edges offered:
+| edge |
+|---|
+| err:for_loop->BracelessMultiStatementBody \| wrong rule: Indenting several statements under an if or for makes them all part of its body, even without braces. \| right rule: Without braces only the first statement belongs to the if/for; the rest run once, after it. |
+| err:for_loop->ForCommaSeparators \| wrong rule: Writes for (int i = 0, i < n, i++). \| right rule: The three parts of a for header are separated by semicolons; commas only separate several statements inside the init or the update part. |
+| err:for_loop->SemicolonAfterIfHeader \| wrong rule: if (x > 0); System.out.println("positive"); prints only for positive x. \| right rule: The ; ends the if with an empty statement, so the next line always runs. |
+| err:for_loop->SemicolonAfterLoopHeader \| wrong rule: Puts a ; right after for (...) or while (...). \| right rule: A ; right after the loop header is a null (empty) loop body, so the statements written after it are not repeated by the loop. |
+| err:for_loop->WrongIterationCount \| wrong rule: Updates the loop counter so that the loop runs the wrong number of times. \| right rule: The init, test and update together decide the number of passes; trace them to check the count. |
+| mis:for_loop->DoubleLoopIndexCount \| wrong rule: for (double x = 0.0; x <= 1.0; x += 0.1) runs exactly 11 times. \| right rule: Using a double as a for-loop index is legal but bad practice: the number of iterations depends on an equality test between double values, which may not give the result you expect. |
+| mis:for_loop->FalseLoopRepeatsNextCode \| wrong rule: A loop is an iterative if-else: while the condition is true the body repeats, and when it is false the code after the loop repeats. \| right rule: Only the body is repeated; once the condition is false the code after the loop runs once. |
+| mis:for_loop->ForInitRepeats \| wrong rule: The initialization of a for loop runs again after a pass of the body. \| right rule: The initialization runs exactly once, before the first condition test. |
+| mis:for_loop->ForIsConditional \| wrong rule: The body of a for statement executes at most once. \| right rule: The body of a for statement runs once for every pass on which the condition is true, which can be many times. |
+| mis:for_loop->ForLoopPartSkipped \| wrong rule: A pass of a loop may leave out one of its parts (the condition test, the body, the update, or the initialization). \| right rule: Each pass of a for loop runs test, then body, then update, every time; the initialization runs once, at the start. |
+| mis:for_loop->ForUpdateBeforeBody \| wrong rule: The update part of a for header (e.g. i = i - 4) runs before the body on each pass, so the first pass already sees the updated value. \| right rule: The update runs after the body, before the next condition test; the first pass uses the initial value. |
+| mis:for_loop->ForWhileNotInterchangeable \| wrong rule: Some loops can only be written with for, others only with while. \| right rule: Any for loop can be rewritten as a while loop and vice versa; for just packages init, test and update. |
+| mis:for_loop->IdiomOverridesCode \| wrong rule: An array loop processes the whole array from index 0 to length-1 and increments its index at the end of the body, whatever the code says. \| right rule: The loop visits exactly the indices that its initialisation, guard and update produce, in the order in which its statements are written. |
+| mis:for_loop->LoopCountIsStatementCount \| wrong rule: The repeat count of a counted loop says how many of the body statements are executed. \| right rule: The repeat count is how many times the whole body runs; every pass runs all body statements. |
+| mis:for_loop->LoopHeaderIsEquations \| wrong rule: The initialization, condition and update of a for header are equations that all hold at the same time. \| right rule: The three header parts are statements run at different moments: init once, then condition test, body, update, repeated. |
+| mis:for_loop->LoopImpliedByOneTest \| wrong rule: Testing one case is enough; Java will repeat the test for the other values by itself. \| right rule: A statement runs once each time control reaches it; repeating a test for many values needs a loop. |
+| mis:for_loop->LoopStepAlwaysOne \| wrong rule: A loop variable always goes up or down by 1, whatever the update says (so i = i - 4 is read as i--). \| right rule: The loop variable changes exactly as the update expression says (i += 2, i = i - 4, i *= 2, ...). |
+| mis:for_loop->ProgramEndsAfterLoop \| wrong rule: When a loop finishes the program ends, so code after the loop never runs. \| right rule: When the loop condition becomes false, control continues with the first statement after the loop. |
+| mis:for_loop->ReturnDoesNotExitLoop \| wrong rule: A return inside a loop does not end the loop; it sets a value each pass (the last one is returned) or returns several values. \| right rule: When return executes, the method ends at once, so the loop stops on that pass. |
+| mis:for_loop->SingleIterationInsteadOfLoop \| wrong rule: A task that must be repeated is written once, without a loop, as if one pass were enough. \| right rule: A step that must happen several times (or an unknown number of times) needs a loop such as while or for; code without a loop runs once. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+err:for_loop->WrongIterationCount (0.40), mis:for_loop->ForUpdateBeforeBody (0.35), mis:for_loop->ForIsConditional (0.25)
+```
+Kept by pruning: err:for_loop->WrongIterationCount (0.40), mis:for_loop->ForUpdateBeforeBody (0.35), mis:for_loop->ForIsConditional (0.25)
+
+Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
+| edge |
+|---|
+| err:for_loop->WrongIterationCount \| wrong rule: Updates the loop counter so that the loop runs the wrong number of times. \| right rule: The init, test and update together decide the number of passes; trace them to check the count. |
+| mis:for_loop->ForUpdateBeforeBody \| wrong rule: The update part of a for header (e.g. i = i - 4) runs before the body on each pass, so the first pass already sees the updated value. \| right rule: The update runs after the body, before the next condition test; the first pass uses the initial value. |
+| mis:for_loop->ForIsConditional \| wrong rule: The body of a for statement executes at most once. \| right rule: The body of a for statement runs once for every pass on which the condition is true, which can be many times. |
+Model's reply:
+```
+err:for_loop->WrongIterationCount | correct | clauses: 1 | confidence: 0.9
+mis:for_loop->ForUpdateBeforeBody | correct | clauses: 1 | confidence: 0.9
+mis:for_loop->ForIsConditional | correct | clauses: 1 | confidence: 0.9
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| err:for_loop->WrongIterationCount | correct | 0.4 | 0.9 | 0.36 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| mis:for_loop->ForUpdateBeforeBody | correct | 0.35 | 0.9 | 0.32 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| mis:for_loop->ForIsConditional | correct | 0.25 | 0.9 | 0.23 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+
+#### for_loop, level ways: 24 edges offered
+Edges offered:
+| edge |
+|---|
+| lvl:for_loop@L0#0 \| level L0 way everyday_reading: Folk meaning: English 'for each ...' or 'for 10 times' names a whole collection or a count to be handled at once, and a maths reading treats the header as simultaneous conditions. A Java for is a while loop in compact form: one init, then test-body-update repeated, one pass at a time. |
+| lvl:for_loop@L0#11 \| level L0 way inconsistent_trace: Applies the for sequencing rule (LT) unevenly: updates before the body on the first pass only, re-runs the init after a pass, or skips the test on some passes. (here mixing in: "The body of a for statement executes at most once") |
+| lvl:for_loop@L1#0 \| level L1 way names_the_element: The for statement is a loop that packages an initialization, a loop-continuation condition and an increment in its header around a body. |
+| lvl:for_loop@L1#1 \| level L1 way states_the_rule: Syntax: for (<initialize>; <boolean expression>; <increment>) { <statements> }, with the three parts separated by semicolons; it is, with only a few exceptions, equivalent to <initialize>; while (<boolean expression>) { <statements> <increment>; }. |
+| lvl:for_loop@L2#0 \| level L2 way line_by_line_trace: Run the initializer once; then repeatedly: test the condition (stop if false), execute the body, run the update. |
+| lvl:for_loop@L2#1 \| level L2 way output_prediction: A for statement has no value; the passes it makes are fixed by its header: for (int i = 1; i <= N; i++) sum += i; leaves sum = N(N+1)/2, and for (int i = 2; i <= 8; i += 2) prints 2, 4, 6, 8,. |
+| lvl:for_loop@L2#2 \| level L2 way one_step_execution: One pass: the test reads the loop variable; the body applies its changes once; the update then changes the loop variable by its rule; the initializer changes state only once, before the first test. |
+| lvl:for_loop@L3#0 \| level L3 way relation_to_neighbour: The for header is exactly the three loop-control slots; the body runs after the test and before the update on each pass. |
+| lvl:for_loop@L3#1 \| level L3 way relation_to_neighbour: A for may be the body of another for: the inner for runs its complete set of passes for every single pass of the outer one. |
+| lvl:for_loop@L3#2 \| level L3 way relation_to_neighbour: for (int i = 0; i < N; i++) gives i each valid index 0..N-1 exactly once in increasing order, the standard way to process every array element. |
+| lvl:for_loop@L3#3 \| level L3 way relation_to_neighbour: A simulation runs a fixed number of trials with an outer for loop (for (int t = 0; t < T; t++)), each trial simulated inside the body. |
+| lvl:for_loop@L3#4 \| level L3 way relation_to_neighbour: In a for loop, continue skips the rest of the body and transfers control directly to the increment, then the next test; this is one of the few places where the for/while equivalence fails. |
+| lvl:for_loop@L3#5 \| level L3 way relation_to_neighbour: A variable declared in the for header is in scope only in the header and the body, so it cannot be used after the loop. |
+| lvl:for_loop@L3#6 \| level L3 way relation_to_neighbour: A fencepost loop is a for loop that handles one item (the first or last) outside the loop so that separators come out n-1 times for n items. |
+| lvl:for_loop@L3#7 \| level L3 way relation_to_neighbour: A flag search loop is a for loop that sets a boolean flag when some pass finds the target and leaves it set afterwards; the flag must be declared before the loop. |
+| lvl:for_loop@L3#8 \| level L3 way purpose_of_the_whole: Plan: counted loop / counter-controlled repetition - do the body a known number of times, with the loop variable as a stepper (index, term number, trial number). |
+| lvl:for_loop@L4#0 \| level L4 way predict_a_change: Rewriting a for as the equivalent while (init before, update at the end of the body) keeps behaviour, except that continue then skips the update and the loop variable stays in scope after the loop. Changing the bound or the step changes the pass count predictably (< to <= adds one pass). |
+| lvl:for_loop@L4#1 \| level L4 way diagnose_an_error: rule broken: The three parts of a for header are separated by semicolons; commas only separate several statements inside the init or the update. Kind: compile-time. Trigger class: Writing for (int i = 0, i < n, i++): the compiler parses the commas as more declarators in the init and reports a syntax error. |
+| lvl:for_loop@L4#2 \| level L4 way diagnose_an_error: rule broken: A ; right after while (...) or for (...) is an empty statement that is the whole loop body; the block written next is not repeated. Kind: silent logic error. Trigger class: for (...); { body } runs the body once after the loop ends; while (cond); with a cond that the empty body cannot change hangs forever (infinite loop) when cond starts true. |
+| lvl:for_loop@L4#3 \| level L4 way transfer_to_a_new_program: Use for when there is an initialization, an increment and a continuation test and the loop variable is not needed after the loop; use while when the loop variable is needed later or the number of passes depends on what happens in the body. |
+| lvl:for_loop@L4#4 \| level L4 way diagnose_an_error: rule broken: A ; right after if (...) is an empty statement that forms the whole then branch; the following statement or block is no longer part of the if. Kind: silent logic error. Trigger class: Any if (cond); followed by a statement or block: that statement runs for every input, whatever cond is (it compiles without error). |
+| lvl:for_loop@L4#5 \| level L4 way diagnose_an_error: rule broken: The number of passes is fixed by the init, the test and the update together. Kind: silent logic error. Trigger class: Wrong start value, < vs <=, a wrong step, or an extra update of the counter in the body (or outside the loop): the loop runs too few or too many passes (off by one, or skips values). |
+| lvl:for_loop@L4#6 \| level L4 way diagnose_an_error: rule broken: Without braces, the body of an if, while or for is exactly one statement; indentation does not add statements to it. Kind: silent logic error. Trigger class: A braceless header followed by two or more indented statements: only the first is controlled, the others run once, after the if/loop, on every input. |
+| lvl:for_loop@L4#7 \| level L4 way diagnose_an_error: rule broken: A variable declared in the for initializer exists only inside the for statement. Kind: compile-time. Trigger class: Reading i after for (int i = 0; ...) {...}: 'cannot find symbol'. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+{lvl:for_loop@L2#1 (Score: 0.5)}
+{lvl:for_loop@L2#0 (Score: 0.3)}
+{lvl:for_loop@L3#2 (Score: 0.2)}
+```
+Kept by pruning: lvl:for_loop@L2#1 (0.50), lvl:for_loop@L2#0 (0.30), lvl:for_loop@L3#2 (0.20)
+
+Label prompt for level way lvl:for_loop@L2#1 (the model saw only the concept, the way's name 'output prediction' and its text; no level):
+> A for statement has no value; the passes it makes are fixed by its header: for (int i = 1; i <= N; i++) sum += i; leaves sum = N(N+1)/2, and for (int i = 2; i <= 8; i += 2) prints 2, 4, 6, 8,.
+
+Model's reply:
+```
+Label: shown
+Clauses: 1
+Confidence: 0.95
+```
+
+Label prompt for level way lvl:for_loop@L2#0 (the model saw only the concept, the way's name 'line by line trace' and its text; no level):
+> Run the initializer once; then repeatedly: test the condition (stop if false), execute the body, run the update.
+
+Model's reply:
+```
+Label: shown
+Clauses: 1
+Confidence: 0.75
+```
+
+Label prompt for level way lvl:for_loop@L3#2 (the model saw the concept, the way's name 'relation to neighbour', its text, where the way stops and whether the words must be correct; no level):
+> for (int i = 0; i < N; i++) gives i each valid index 0..N-1 exactly once in increasing order, the standard way to process every array element.
+>
+> Where this way stops: Two correct but separate rules are L1. Executing the two in sequence is L2. A relational answer may be correct or a relational error.
+
+Model's reply:
+```
+Label: not shown
+Clauses: none
+Confidence: 0.85
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| lvl:for_loop@L2#1 | shown | 0.5 | 0.95 | 0.47 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| lvl:for_loop@L2#0 | shown | 0.3 | 0.75 | 0.22 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| lvl:for_loop@L3#2 | not applied |  |  | 0.0 |  |  |
+
+#### loop_body, misconceptions: 12 edges offered
+Edges offered:
+| edge |
+|---|
+| err:loop_body->BracelessMultiStatementBody \| wrong rule: Indenting several statements under an if or for makes them all part of its body, even without braces. \| right rule: Without braces only the first statement belongs to the if/for; the rest run once, after it. |
+| mis:loop_body->ComputerFillsInIntent \| wrong rule: The computer fills in omitted steps or values that the programmer meant, e.g. REPEAT 4 [FORWARD 30] draws a square without a turn command. \| right rule: The computer executes only what the code states; every needed step and value must be written. |
+| mis:loop_body->ForLoopPartSkipped \| wrong rule: A pass of a loop may leave out one of its parts (the condition test, the body, the update, or the initialization). \| right rule: Each pass of a for loop runs test, then body, then update, every time; the initialization runs once, at the start. |
+| mis:loop_body->IfInLoopUnchecked \| wrong rule: An if inside a loop body runs its branch on every pass without testing its condition. \| right rule: The if condition is tested again on every pass, with the current values, so the branch runs only on passes where it is true. |
+| mis:loop_body->LoopBodyAlwaysOnce \| wrong rule: The loop body always runs at least once, even if the condition is false at the start. \| right rule: A while or for body runs zero times when the condition is false at the start. |
+| mis:loop_body->LoopBodyStatementOutsideLoop \| wrong rule: Some statements inside the braces of a loop body are not repeated; they run once, before or after the loop. \| right rule: Every statement inside the loop braces is part of the body and runs on every pass. |
+| mis:loop_body->LoopCountIsStatementCount \| wrong rule: The repeat count of a counted loop says how many of the body statements are executed. \| right rule: The repeat count is how many times the whole body runs; every pass runs all body statements. |
+| mis:loop_body->LoopOutputSameEachPass \| wrong rule: A loop prints the same thing on every pass; the changing loop variable does not affect what the body does. \| right rule: The body uses the current value of the loop variable, so its output can differ on each pass. |
+| mis:loop_body->LoopRunsStatementsSeparately \| wrong rule: A loop runs its first body statement all N times, then its second body statement all N times. \| right rule: Each pass runs the whole body in order, so the body statements interleave: S1, S2, S1, S2, ... |
+| mis:loop_body->StateChangeIgnoredAcrossPasses \| wrong rule: Values changed by one pass of a loop (other than the loop variable) do not affect later passes. \| right rule: Each pass starts from the state left by the previous pass, so a change in one pass carries into the next ones. |
+| mis:loop_body->StatementAfterLoopInBody \| wrong rule: A statement written after the loop is repeated with the loop body. \| right rule: The body ends at the closing brace (or after its single statement); code after it runs once, after the loop ends. |
+| mis:loop_body->WhileStopsMidBody \| wrong rule: The loop stops the moment the condition becomes false, even in the middle of the body. \| right rule: The condition is tested only before each pass, so the whole body finishes before the loop can stop. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+mis:loop_body->LoopOutputSameEachPass (0.60), mis:loop_body->ForLoopPartSkipped (0.25), mis:loop_body->LoopBodyStatementOutsideLoop (0.15)
+```
+Kept by pruning: mis:loop_body->LoopOutputSameEachPass (0.60), mis:loop_body->ForLoopPartSkipped (0.25), mis:loop_body->LoopBodyStatementOutsideLoop (0.15)
+
+Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
+| edge |
+|---|
+| mis:loop_body->LoopOutputSameEachPass \| wrong rule: A loop prints the same thing on every pass; the changing loop variable does not affect what the body does. \| right rule: The body uses the current value of the loop variable, so its output can differ on each pass. |
+| mis:loop_body->ForLoopPartSkipped \| wrong rule: A pass of a loop may leave out one of its parts (the condition test, the body, the update, or the initialization). \| right rule: Each pass of a for loop runs test, then body, then update, every time; the initialization runs once, at the start. |
+| mis:loop_body->LoopBodyStatementOutsideLoop \| wrong rule: Some statements inside the braces of a loop body are not repeated; they run once, before or after the loop. \| right rule: Every statement inside the loop braces is part of the body and runs on every pass. |
+Model's reply:
+```
+mis:loop_body->LoopOutputSameEachPass | correct | clauses: 1 | confidence: 0.95
+mis:loop_body->ForLoopPartSkipped | correct | clauses: 1 | confidence: 0.6
+mis:loop_body->LoopBodyStatementOutsideLoop | correct | clauses: 1 | confidence: 0.75
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| mis:loop_body->LoopOutputSameEachPass | correct | 0.6 | 0.95 | 0.57 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| mis:loop_body->ForLoopPartSkipped | correct | 0.25 | 0.6 | 0.15 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| mis:loop_body->LoopBodyStatementOutsideLoop | correct | 0.15 | 0.75 | 0.11 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+
+#### loop_body, level ways: 14 edges offered
+Edges offered:
+| edge |
+|---|
+| lvl:loop_body@L0#0 \| level L0 way everyday_reading: Folk meaning: an everyday 'repeat this' instruction can be read loosely - a helper fills in missing steps, does each step N times in turn, or stops partway. A Java loop body is exactly the statements inside its braces (or one statement), all executed in order on every pass. |
+| lvl:loop_body@L0#6 \| level L0 way inconsistent_trace: Applies the body rule (LT) unevenly: runs all body statements on some passes but only some on others, includes the statement after the loop on some passes, or uses stale values from the first pass later. (here mixing in: "The loop body always runs at least once, even if the condition is false at the start") |
+| lvl:loop_body@L1#0 \| level L1 way names_the_element: The loop body is the statement block that a loop repeats on each pass. |
+| lvl:loop_body@L1#1 \| level L1 way states_the_rule: The body is the block after the loop header; braces are optional only if it is a single statement, in which case only that one statement is repeated. |
+| lvl:loop_body@L2#0 \| level L2 way line_by_line_trace: On each pass the body's statements run in order, first to last, after a true test (and, in a for loop, before the update); the next pass starts from the state left by this one. |
+| lvl:loop_body@L2#1 \| level L2 way output_prediction: The body's output on each pass depends on the current values, so successive passes can print different lines: TenHellos prints '4th Hello', '5th Hello', ...; the number of executions of each body statement equals the number of passes. |
+| lvl:loop_body@L2#2 \| level L2 way one_step_execution: One pass of the body changes exactly the variables it assigns (e.g. print i and v, double v, increment i) and these changes carry into the next test and pass. |
+| lvl:loop_body@L3#0 \| level L3 way relation_to_neighbour: The accumulator update (sum += x) is placed inside the body so it runs once per pass, while the accumulator is declared and initialized before the loop. |
+| lvl:loop_body@L3#1 \| level L3 way relation_to_neighbour: count++ sits inside the body, often under an if, so it runs once on each pass that matches; the counter is declared before the loop. |
+| lvl:loop_body@L3#2 \| level L3 way relation_to_neighbour: The body is what the while repeats; the condition is tested only between complete executions of it. |
+| lvl:loop_body@L3#3 \| level L3 way purpose_of_the_whole: Plan: the body is the 'process one item / one step' part of a loop plan: each pass performs the same process on a new value (next element, next bet, next term). |
+| lvl:loop_body@L4#0 \| level L4 way predict_a_change: Moving a statement from inside the body to after the loop changes it from running once per pass to once in total (and vice versa); reordering two body statements that share a variable changes the results (e.g. increment before vs after use). |
+| lvl:loop_body@L4#1 \| level L4 way diagnose_an_error: rule broken: Without braces, the body of an if, while or for is exactly one statement; indentation does not add statements to it. Kind: silent logic error. Trigger class: A braceless header followed by two or more indented statements: only the first is controlled, the others run once, after the if/loop, on every input. |
+| lvl:loop_body@L4#2 \| level L4 way transfer_to_a_new_program: Put inside the body exactly what must happen once per pass; put set-up before the loop and final reporting after it. Always brace a multi-statement body. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+{lvl:loop_body@L2#1 (Score: 0.5)}
+{lvl:loop_body@L2#0 (Score: 0.3)}
+{lvl:loop_body@L2#2 (Score: 0.2)}
+```
+Kept by pruning: lvl:loop_body@L2#1 (0.50), lvl:loop_body@L2#0 (0.30), lvl:loop_body@L2#2 (0.20)
+
+Label prompt for level way lvl:loop_body@L2#1 (the model saw only the concept, the way's name 'output prediction' and its text; no level):
+> The body's output on each pass depends on the current values, so successive passes can print different lines: TenHellos prints '4th Hello', '5th Hello', ...; the number of executions of each body statement equals the number of passes.
+
+Model's reply:
+```
+Label: shown
+Clauses: 1
+Confidence: 0.9
+```
+
+Label prompt for level way lvl:loop_body@L2#0 (the model saw only the concept, the way's name 'line by line trace' and its text; no level):
+> On each pass the body's statements run in order, first to last, after a true test (and, in a for loop, before the update); the next pass starts from the state left by this one.
+
+Model's reply:
+```
+Label: shown
+Clauses: 1
+Confidence: 0.7
+```
+
+Label prompt for level way lvl:loop_body@L2#2 (the model saw only the concept, the way's name 'one step execution' and its text; no level):
+> One pass of the body changes exactly the variables it assigns (e.g. print i and v, double v, increment i) and these changes carry into the next test and pass.
+
+Model's reply:
+```
+Label: shown
+Clauses: 1
+Confidence: 0.7
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| lvl:loop_body@L2#1 | shown | 0.5 | 0.9 | 0.45 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| lvl:loop_body@L2#0 | shown | 0.3 | 0.7 | 0.21 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| lvl:loop_body@L2#2 | shown | 0.2 | 0.7 | 0.14 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+
+#### loop_variable, misconceptions: 7 edges offered
+Edges offered:
+| edge |
+|---|
+| mis:loop_variable->BodyChangeIgnoredByCondition \| wrong rule: Changing the loop variable inside the body does not affect the loop condition; the loop still runs its planned number of times. \| right rule: The condition is tested with the current value of the variable, including changes made in the body. |
+| mis:loop_variable->DoubleLoopIndexCount \| wrong rule: for (double x = 0.0; x <= 1.0; x += 0.1) runs exactly 11 times. \| right rule: Using a double as a for-loop index is legal but bad practice: the number of iterations depends on an equality test between double values, which may not give the result you expect. |
+| mis:loop_variable->ForInitRepeats \| wrong rule: The initialization of a for loop runs again after a pass of the body. \| right rule: The initialization runs exactly once, before the first condition test. |
+| mis:loop_variable->LoopOutputSameEachPass \| wrong rule: A loop prints the same thing on every pass; the changing loop variable does not affect what the body does. \| right rule: The body uses the current value of the loop variable, so its output can differ on each pass. |
+| mis:loop_variable->LoopUpdateChangesDirection \| wrong rule: The update of the loop variable can change from pass to pass (e.g. switch direction) although the code is the same. \| right rule: The update expression is the same on every pass; the loop variable changes by the rule written in the update. |
+| mis:loop_variable->LoopVariableLifetimeScope \| wrong rule: The for variable i is a new variable on every pass rather than one variable changed by the update. \| right rule: The for variable i is created once by the init, and the update changes that same variable on every pass. |
+| mis:loop_variable->LoopVariableLimitsValues \| wrong rule: The range of the loop variable limits the values that can be read or printed inside the loop. \| right rule: The loop variable only counts passes; other values read or printed in the body are not bounded by it. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+mis:loop_variable->LoopOutputSameEachPass (0.60), mis:loop_variable->ForInitRepeats (0.20), mis:loop_variable->LoopUpdateChangesDirection (0.20)
+```
+Kept by pruning: mis:loop_variable->LoopOutputSameEachPass (0.60), mis:loop_variable->ForInitRepeats (0.20), mis:loop_variable->LoopUpdateChangesDirection (0.20)
+
+Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
+| edge |
+|---|
+| mis:loop_variable->LoopOutputSameEachPass \| wrong rule: A loop prints the same thing on every pass; the changing loop variable does not affect what the body does. \| right rule: The body uses the current value of the loop variable, so its output can differ on each pass. |
+| mis:loop_variable->ForInitRepeats \| wrong rule: The initialization of a for loop runs again after a pass of the body. \| right rule: The initialization runs exactly once, before the first condition test. |
+| mis:loop_variable->LoopUpdateChangesDirection \| wrong rule: The update of the loop variable can change from pass to pass (e.g. switch direction) although the code is the same. \| right rule: The update expression is the same on every pass; the loop variable changes by the rule written in the update. |
+Model's reply:
+```
+mis:loop_variable->LoopOutputSameEachPass | correct | clauses: 1 | confidence: 0.95
+mis:loop_variable->ForInitRepeats | correct | clauses: 1 | confidence: 0.8
+mis:loop_variable->LoopUpdateChangesDirection | correct | clauses: 1 | confidence: 0.7
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| mis:loop_variable->LoopOutputSameEachPass | correct | 0.6 | 0.95 | 0.57 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| mis:loop_variable->ForInitRepeats | correct | 0.2 | 0.8 | 0.16 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| mis:loop_variable->LoopUpdateChangesDirection | correct | 0.2 | 0.7 | 0.14 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+
+#### loop_variable, level ways: 13 edges offered
+Edges offered:
+| edge |
+|---|
+| lvl:loop_variable@L0#0 \| level L0 way everyday_reading: Folk meaning: in maths a variable like the i in a sum ranges over all its values at once, and 'i from 1 to 10' is a set. A Java loop variable is one storage location holding one value at a time, changed step by step by the update. |
+| lvl:loop_variable@L0#5 \| level L0 way inconsistent_trace: Applies the init-test-update rule (LT, loop_control) unevenly to the loop variable: forgets one update, applies a different step on some passes, or re-initializes it mid-loop. (here mixing in: "The update of the loop variable can change from pass to pass (e.g. switch direction) although the code is the same") |
+| lvl:loop_variable@L1#0 \| level L1 way names_the_element: A loop variable (loop-control counter, index) is a variable that is initialized, tested and updated in order to control a loop. |
+| lvl:loop_variable@L1#1 \| level L1 way states_the_rule: The loop variable is set once by the initialization, tested by the continuation condition before each pass and updated (usually incremented) at the end of each pass; declared in a for header, it is not available after the loop. |
+| lvl:loop_variable@L2#0 \| level L2 way line_by_line_trace: Its value is set by the init, read by the test, read by the body, then changed by the update, and the cycle repeats; the body sees the value set by the previous update. |
+| lvl:loop_variable@L2#1 \| level L2 way output_prediction: Across passes the loop variable takes a predictable sequence of values, e.g. 4, 5, ..., 10 in TenHellos, and after a while loop it holds the first value that failed the test (11). |
+| lvl:loop_variable@L2#2 \| level L2 way one_step_execution: One update changes only the loop variable (i = i + 1 turns 4 into 5); one test reads it and yields true or false; an assignment to it in the body changes what the next test sees. |
+| lvl:loop_variable@L3#0 \| level L3 way relation_to_neighbour: The init, condition and update all act on the loop variable: the init sets it, the condition tests it, the update changes it. |
+| lvl:loop_variable@L3#1 \| level L3 way relation_to_neighbour: In a while loop the loop variable is declared and initialized before the loop and updated inside the body, so it remains available after the loop. |
+| lvl:loop_variable@L3#2 \| level L3 way purpose_of_the_whole: Role: stepper - a variable stepping through a systematic, predictable succession of values; it counts passes and often serves as an index. |
+| lvl:loop_variable@L4#0 \| level L4 way predict_a_change: Shifting the start and the bound by the same amount keeps the number of passes but changes the values the body sees; assigning to the loop variable inside the body changes the pass count. |
+| lvl:loop_variable@L4#1 \| level L4 way transfer_to_a_new_program: Use a dedicated loop variable (int) when passes are counted or indexed; do not use a double loop variable, and do not reuse it for other roles inside the body. |
+| lvl:loop_variable@L4#2 \| level L4 way diagnose_an_error: rule broken: Update the loop variable only in the update part (or in one place in a while body). Kind: silent logic error. Trigger class: An extra i++ in the body (or modifying i elsewhere): passes are skipped or repeated, and the loop may overshoot an != bound and never end. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+{lvl:loop_variable@L2#1 (Score: 0.5)}
+{lvl:loop_variable@L2#0 (Score: 0.3)}
+{lvl:loop_variable@L1#1 (Score: 0.2)}
+```
+Kept by pruning: lvl:loop_variable@L2#1 (0.50), lvl:loop_variable@L2#0 (0.30), lvl:loop_variable@L1#1 (0.20)
+
+Label prompt for level way lvl:loop_variable@L2#1 (the model saw only the concept, the way's name 'output prediction' and its text; no level):
+> Across passes the loop variable takes a predictable sequence of values, e.g. 4, 5, ..., 10 in TenHellos, and after a while loop it holds the first value that failed the test (11).
+
+Model's reply:
+```
+Label: shown
+Clauses: 1
+Confidence: 0.9
+```
+
+Label prompt for level way lvl:loop_variable@L2#0 (the model saw only the concept, the way's name 'line by line trace' and its text; no level):
+> Its value is set by the init, read by the test, read by the body, then changed by the update, and the cycle repeats; the body sees the value set by the previous update.
+
+Model's reply:
+```
+Label: shown
+Clauses: 1
+Confidence: 0.6
+```
+
+Label prompt for level way lvl:loop_variable@L1#1 (the model saw only the concept, the way's name 'states the rule' and its text; no level):
+> The loop variable is set once by the initialization, tested by the continuation condition before each pass and updated (usually incremented) at the end of each pass; declared in a for header, it is not available after the loop.
+
+Model's reply:
+```
+Label: shown
+Clauses: 1
+Confidence: 0.7
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| lvl:loop_variable@L2#1 | shown | 0.5 | 0.9 | 0.45 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| lvl:loop_variable@L2#0 | shown | 0.3 | 0.6 | 0.18 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| lvl:loop_variable@L1#1 | shown | 0.2 | 0.7 | 0.14 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+
+**Kept on a path at this depth** (best N in tiers: held misconception / broken edge, then held error, then correct / confirmed / shown):
+
+mis:loop_body->LoopOutputSameEachPass [correct, tier 2, 0.57], mis:loop_variable->LoopOutputSameEachPass [correct, tier 2, 0.57], lvl:for_loop@L2#1 [shown, tier 2, 0.47]
+
+**Clause coverage after this depth:**
+| clause | text | covered by |
+|---|---|---|
+| c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends | err:for_loop->WrongIterationCount |
+
+**Graph check, not yet read (the walk may not stop while these remain):** pre:for_loop->loop_body, pre:for_loop->loop_scope, pre:loop_control->for_loop, pre:loop_variable->loop_control
+
+**Figure 4 (the graph after depth 1)**
+
+![Figure 4](figure04.png)
+### Depth 2: current concepts 'for_loop', 'loop_body', 'loop_variable'
+
+#### for_loop, concept edges: 3 edges offered
+Edges offered:
+| edge |
+|---|
+| pre:for_loop->loop_body \| rule: The statements in braces after the for header are the loop body; they run once on every pass, between the test and the increment, exactly as in a while loop. |
+| pre:for_loop->loop_scope \| rule: A variable declared in the for header exists only from its declaration to the end of the for statement's block. |
+| pre:loop_control->for_loop \| rule: The for header is exactly the three control slots, and the body runs after the test and before the update on each pass. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+{pre:for_loop->loop_body (Score: 0.5)}
+{pre:loop_control->for_loop (Score: 0.45)}
+{pre:for_loop->loop_scope (Score: 0.05)}
+```
+Kept by pruning: pre:for_loop->loop_body (0.50), pre:loop_control->for_loop (0.45), pre:for_loop->loop_scope (0.05)
+
+Label prompt for concept edge pre:for_loop->loop_body (for_loop -> loop_body, prerequisite):
+> The statements in braces after the for header are the loop body; they run once on every pass, between the test and the increment, exactly as in a while loop.
+
+Model's reply:
+```
+Label: confirmed
+Clauses: 1
+Confidence: 0.85
+```
+
+Label prompt for concept edge pre:loop_control->for_loop (loop_control -> for_loop, prerequisite):
+> The for header is exactly the three control slots, and the body runs after the test and before the update on each pass.
+
+Model's reply:
+```
+Label: confirmed
+Clauses: 1
+Confidence: 0.75
+```
+
+Label prompt for concept edge pre:for_loop->loop_scope (for_loop -> loop_scope, prerequisite):
+> A variable declared in the for header exists only from its declaration to the end of the for statement's block.
+
+Model's reply:
+```
+Label: not applied
+Clauses: none
+Confidence: 0.9
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| pre:for_loop->loop_body | confirmed | 0.5 | 0.85 | 0.42 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| pre:loop_control->for_loop | confirmed | 0.45 | 0.75 | 0.34 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| pre:for_loop->loop_scope | not applied |  |  | 0.0 |  |  |
+
+#### loop_variable, concept edges: 1 edges offered
+Edges offered:
+| edge |
+|---|
+| pre:loop_variable->loop_control \| rule: The init, condition and update all act on the loop variable: the init sets it, the condition tests it, the update changes it. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+{pre:loop_variable->loop_control (Score: 1.0)}
+```
+Kept by pruning: pre:loop_variable->loop_control (1.00)
+
+Label prompt for concept edge pre:loop_variable->loop_control (loop_variable -> loop_control, prerequisite):
+> The init, condition and update all act on the loop variable: the init sets it, the condition tests it, the update changes it.
+
+Model's reply:
+```
+Label: confirmed
+Clauses: 1
+Confidence: 0.75
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| pre:loop_variable->loop_control | confirmed | 1.0 | 0.75 | 0.75 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+
+**Kept on a path at this depth** (best N in tiers: held misconception / broken edge, then held error, then correct / confirmed / shown):
+
+pre:loop_variable->loop_control [confirmed, tier 2, 0.75], pre:for_loop->loop_body [confirmed, tier 2, 0.42], pre:loop_control->for_loop [confirmed, tier 2, 0.34]
+
+reached across pre:loop_variable->loop_control, entered next: loop_control
+
+**Clause coverage after this depth:**
+| clause | text | covered by |
+|---|---|---|
+| c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends | err:for_loop->WrongIterationCount |
+
+**Graph check, not yet read (the walk may not stop while these remain):** own edges of loop_control
+
+**Figure 5 (the graph after depth 2)**
+
+![Figure 5](figure05.png)
+### Depth 3: current concepts 'loop_control', 'loop_variable', 'loop_body', 'for_loop'
+
+#### loop_control, misconceptions: 11 edges offered
+Edges offered:
+| edge |
+|---|
+| err:loop_control->WrongIterationCount \| wrong rule: Updates the loop counter so that the loop runs the wrong number of times. \| right rule: The init, test and update together decide the number of passes; trace them to check the count. |
+| mis:loop_control->DoubleLoopIndexCount \| wrong rule: for (double x = 0.0; x <= 1.0; x += 0.1) runs exactly 11 times. \| right rule: Using a double as a for-loop index is legal but bad practice: the number of iterations depends on an equality test between double values, which may not give the result you expect. |
+| mis:loop_control->ForLoopPartSkipped \| wrong rule: A pass of a loop may leave out one of its parts (the condition test, the body, the update, or the initialization). \| right rule: Each pass of a for loop runs test, then body, then update, every time; the initialization runs once, at the start. |
+| mis:loop_control->ForUpdateBeforeBody \| wrong rule: The update part of a for header (e.g. i = i - 4) runs before the body on each pass, so the first pass already sees the updated value. \| right rule: The update runs after the body, before the next condition test; the first pass uses the initial value. |
+| mis:loop_control->IdiomOverridesCode \| wrong rule: An array loop processes the whole array from index 0 to length-1 and increments its index at the end of the body, whatever the code says. \| right rule: The loop visits exactly the indices that its initialisation, guard and update produce, in the order in which its statements are written. |
+| mis:loop_control->InfiniteLoopUnnoticed \| wrong rule: A while loop always stops on its own, even if nothing in its body can make the condition false. \| right rule: A while loop stops only when its condition is false at a check, so if no pass changes the variables in the condition, it never stops. |
+| mis:loop_control->LoopHeaderIsEquations \| wrong rule: The initialization, condition and update of a for header are equations that all hold at the same time. \| right rule: The three header parts are statements run at different moments: init once, then condition test, body, update, repeated. |
+| mis:loop_control->LoopStepAlwaysOne \| wrong rule: A loop variable always goes up or down by 1, whatever the update says (so i = i - 4 is read as i--). \| right rule: The loop variable changes exactly as the update expression says (i += 2, i = i - 4, i *= 2, ...). |
+| mis:loop_control->LoopUpdateChangesDirection \| wrong rule: The update of the loop variable can change from pass to pass (e.g. switch direction) although the code is the same. \| right rule: The update expression is the same on every pass; the loop variable changes by the rule written in the update. |
+| mis:loop_control->OffByOneBound \| wrong rule: i < n and i <= n mean the same, so the loop runs until i equals n and the last pass can use a[n]. \| right rule: for (i = 0; i < n; i++) runs n times with i going up to n - 1; with <= it runs n + 1 times and reaches i = n. |
+| mis:loop_control->PreIncrementBeforeLoop \| wrong rule: With ++i in the update of for (int i = s; i < n; ++i), i is increased before the body runs, so the first pass uses s + 1. \| right rule: The update runs after each pass of the body, so with either ++i or i++ the first pass uses i = s. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+mis:loop_control->OffByOneBound (0.40), mis:loop_control->ForUpdateBeforeBody (0.30), err:loop_control->WrongIterationCount (0.30)
+```
+Kept by pruning: mis:loop_control->OffByOneBound (0.40), mis:loop_control->ForUpdateBeforeBody (0.30), err:loop_control->WrongIterationCount (0.30)
+
+Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
+| edge |
+|---|
+| mis:loop_control->OffByOneBound \| wrong rule: i < n and i <= n mean the same, so the loop runs until i equals n and the last pass can use a[n]. \| right rule: for (i = 0; i < n; i++) runs n times with i going up to n - 1; with <= it runs n + 1 times and reaches i = n. |
+| mis:loop_control->ForUpdateBeforeBody \| wrong rule: The update part of a for header (e.g. i = i - 4) runs before the body on each pass, so the first pass already sees the updated value. \| right rule: The update runs after the body, before the next condition test; the first pass uses the initial value. |
+| err:loop_control->WrongIterationCount \| wrong rule: Updates the loop counter so that the loop runs the wrong number of times. \| right rule: The init, test and update together decide the number of passes; trace them to check the count. |
+Model's reply:
+```
+mis:loop_control->OffByOneBound | correct | clauses: 1 | confidence: 0.9
+mis:loop_control->ForUpdateBeforeBody | correct | clauses: 1 | confidence: 0.85
+err:loop_control->WrongIterationCount | correct | clauses: 1 | confidence: 0.85
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| mis:loop_control->OffByOneBound | correct | 0.4 | 0.9 | 0.36 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| mis:loop_control->ForUpdateBeforeBody | correct | 0.3 | 0.85 | 0.26 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| err:loop_control->WrongIterationCount | correct | 0.3 | 0.85 | 0.26 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+
+#### loop_control, level ways: 19 edges offered
+Edges offered:
+| edge |
+|---|
+| lvl:loop_control@L0#0 \| level L0 way everyday_reading: Folk meaning: in mathematics i = 0, i < n and i = i + 1 are equations or constraints that hold at the same time (and i = i + 1 is nonsense). In Java they are three actions run at different moments: init once, test before each pass, update after each pass. |
+| lvl:loop_control@L0#3 \| level L0 way inconsistent_trace: Applies the init-test-update rule (LT) unevenly: updates before the body on some passes, skips the test or the update on a pass, or re-runs the init. (here mixing in: "++i in the for-update runs before the body each pass") |
+| lvl:loop_control@L1#0 \| level L1 way names_the_element: Loop control is the init / continuation condition / increment scheme on an index variable that decides how many passes a loop makes and with which values. |
+| lvl:loop_control@L1#1 \| level L1 way states_the_rule: Initialize an index variable, test a loop-continuation condition on it before each pass, and increment it as the last action of each pass; for (<initialize>; <boolean expression>; <increment>) packages the three. Choosing the loop: for when the passes are counted by an index, while when the loop runs until a condition changes, do-while when the body must run at least once; any one can be rewritten as another, so choose the clearest. |
+| lvl:loop_control@L2#0 \| level L2 way line_by_line_trace: init (once) -> test -> body -> update -> test -> body -> update ... -> test false -> exit. |
+| lvl:loop_control@L2#1 \| level L2 way output_prediction: The number of passes and the values seen follow from the three parts: for (int i = 0; i <= N; i++) makes N+1 passes with i = 0..N; with i < N it makes N passes; i += 2 visits every second value. |
+| lvl:loop_control@L2#2 \| level L2 way one_step_execution: One update changes only the loop variable, by exactly the rule written (i++ adds 1, i = i - 4 subtracts 4); one test reads it and returns true or false without changing it. |
+| lvl:loop_control@L3#0 \| level L3 way relation_to_neighbour: All three control parts act on the loop variable: the init sets it, the condition tests it, the update changes it. |
+| lvl:loop_control@L3#1 \| level L3 way relation_to_neighbour: The for header is exactly the three control slots, separated by semicolons; the body runs after the test and before the update. |
+| lvl:loop_control@L3#2 \| level L3 way relation_to_neighbour: The update i = i + 1 is usually written i++ (or i += k for other steps); as a whole update statement ++i and i++ are equivalent. |
+| lvl:loop_control@L3#3 \| level L3 way relation_to_neighbour: A loop is infinite when the update never moves the variable toward making the condition false (e.g. condition i > 3 with update i = i + 1). |
+| lvl:loop_control@L3#4 \| level L3 way relation_to_neighbour: The continuation condition fixes the number of iterations, so a sharper bound (i <= n/i instead of i < n) can make a program dramatically faster. |
+| lvl:loop_control@L3#5 \| level L3 way relation_to_neighbour: The initialization and the condition of a loop fix how many times it runs; one wrong bound makes it run once too many or too few. |
+| lvl:loop_control@L3#6 \| level L3 way purpose_of_the_whole: Plan: counter-controlled loop - the loop variable is a stepper that walks a predictable sequence of values (0..N-1, 1..N, every 2nd value) and fixes the number of passes in advance. |
+| lvl:loop_control@L4#0 \| level L4 way predict_a_change: Changing < to <= adds one pass; starting at 1 instead of 0 removes one; doubling the step halves the passes; reversing init and bound with i-- visits the same values in reverse order (and still processes the same set only if both ends are adjusted). |
+| lvl:loop_control@L4#1 \| level L4 way diagnose_an_error: rule broken: The number of passes is fixed by the init, the test and the update together. Kind: silent logic error. Trigger class: Wrong start value, < vs <=, a wrong step, or an extra update of the counter in the body (or outside the loop): the loop runs too few or too many passes (off by one, or skips values). |
+| lvl:loop_control@L4#2 \| level L4 way transfer_to_a_new_program: Use explicit init/test/update control when the passes are counted or follow a fixed step; when the number of passes depends on data computed in the body, control the loop by that data (a while condition) instead. |
+| lvl:loop_control@L4#3 \| level L4 way diagnose_an_error: rule broken: The update must move the loop variable toward making the condition false. Kind: silent logic error. Trigger class: An update in the wrong direction or a condition that the update cannot falsify (e.g. i > 3 with i++, or i != 10 with i += 3): infinite loop. |
+| lvl:loop_control@L4#4 \| level L4 way diagnose_an_error: rule broken: Do not control a loop by an equality test on double values. Kind: silent logic error. Trigger class: for (double x = 0.0; x < 1.0; x += 0.1): after ten additions x is 0.9999999999999999, so the loop makes 11 passes instead of the intended 10. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+{lvl:loop_control@L2#1 (Score: 0.5)}
+{lvl:loop_control@L2#0 (Score: 0.3)}
+{lvl:loop_control@L3#6 (Score: 0.2)}
+```
+Kept by pruning: lvl:loop_control@L2#1 (0.50), lvl:loop_control@L2#0 (0.30), lvl:loop_control@L3#6 (0.20)
+
+Label prompt for level way lvl:loop_control@L2#1 (the model saw only the concept, the way's name 'output prediction' and its text; no level):
+> The number of passes and the values seen follow from the three parts: for (int i = 0; i <= N; i++) makes N+1 passes with i = 0..N; with i < N it makes N passes; i += 2 visits every second value.
+
+Model's reply:
+```
+Label: shown
+Clauses: 1
+Confidence: 0.85
+```
+
+Label prompt for level way lvl:loop_control@L2#0 (the model saw only the concept, the way's name 'line by line trace' and its text; no level):
+> init (once) -> test -> body -> update -> test -> body -> update ... -> test false -> exit.
+
+Model's reply:
+```
+Label: shown
+Clauses: 1
+Confidence: 0.6
+```
+
+Label prompt for level way lvl:loop_control@L3#6 (the model saw the concept, the way's name 'purpose of the whole', its text, where the way stops and whether the words must be correct; no level):
+> Plan: counter-controlled loop - the loop variable is a stepper that walks a predictable sequence of values (0..N-1, 1..N, every 2nd value) and fixes the number of passes in advance.
+>
+> Where this way stops: Narrating the lines is L2. A purpose induced from a few traced cases is L2. A wrong purpose is still L3, but with an error.
+
+Model's reply:
+```
+Label: not shown
+Clauses: none
+Confidence: 0.85
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| lvl:loop_control@L2#1 | shown | 0.5 | 0.85 | 0.42 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| lvl:loop_control@L2#0 | shown | 0.3 | 0.6 | 0.18 | c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| lvl:loop_control@L3#6 | not applied |  |  | 0.0 |  |  |
+
+#### for_loop, concept edges: 1 edges offered
+Edges offered:
+| edge |
+|---|
+| pre:for_loop->loop_body \| rule: The statements in braces after the for header are the loop body; they run once on every pass, between the test and the increment, exactly as in a while loop. |
+| pre:for_loop->loop_scope \| rule: A variable declared in the for header exists only from its declaration to the end of the for statement's block. |
+| pre:loop_control->for_loop \| rule: The for header is exactly the three control slots, and the body runs after the test and before the update on each pass. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+pre:for_loop->loop_scope (1.00)
+```
+Kept by pruning: pre:for_loop->loop_scope (1.00)
+
+Label prompt for concept edge pre:for_loop->loop_scope (for_loop -> loop_scope, prerequisite):
+> A variable declared in the for header exists only from its declaration to the end of the for statement's block.
+
+Model's reply:
+```
+Label: not applied
+Clauses: none
+Confidence: 0.9
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| pre:for_loop->loop_scope | not applied |  |  | 0.0 |  |  |
+
+**Kept on a path at this depth** (best N in tiers: held misconception / broken edge, then held error, then correct / confirmed / shown):
+
+lvl:loop_control@L2#1 [shown, tier 2, 0.42], mis:loop_control->OffByOneBound [correct, tier 2, 0.36], mis:loop_control->ForUpdateBeforeBody [correct, tier 2, 0.26]
+
+**Clause coverage after this depth:**
+| clause | text | covered by |
+|---|---|---|
+| c1 | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends | err:for_loop->WrongIterationCount |
+
+**Graph check, not yet read (the walk may not stop while these remain):** pre:loop_control->increment_operators
+
+**Figure 6 (the graph after depth 3)**
+
+![Figure 6](figure06.png)
+## 4. Diagnosis (rules over the labelled graph, no model)
+Root-cause walk: held on [], broken at [], prerequisites {'increment_operators': ['assignment', 'loop_control'], 'boolean_expression': ['comparison_operators'], 'comparison_operators': ['expression'], 'loop_body': ['for_loop'], 'loop_scope': ['for_loop'], 'for_loop': ['loop_control'], 'loop_control': ['loop_variable'], 'control_flow': ['statement'], 'println': ['statement']}
+- for_loop: L2 via output_prediction "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+- loop_body: L2 via output_prediction "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+- loop_control: L2 via output_prediction "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+- loop_variable: L2 via output_prediction "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+
+**Stop:** max depth at depth 3; prompts {'prune': 11, 'label': 21}, fresh model calls 1, cache hits 31
+
+### Held misconceptions
+(none)
+
+### Broken concept edges
+(none)
+
+### Root cause: none
+
+### Level per concept
+| concept | level | way | misconception | source | quote | rule | also | note |
+|---|---|---|---|---|---|---|---|---|
+| for_loop | L2 | output_prediction |  | level_way | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |  | L2 line_by_line_trace |  |
+| loop_body | L2 | output_prediction |  | level_way | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |  | L2 line_by_line_trace, L2 one_step_execution |  |
+| loop_control | L2 | output_prediction |  | level_way | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |  | L2 line_by_line_trace |  |
+| loop_variable | L2 | output_prediction |  | level_way | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |  | L2 line_by_line_trace, L1 states_the_rule |  |
+
+### Overall level: L2
+
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L2**
+
+The L4 check was not run: the overall level is not L3. No model question was asked.
+
+**Final overall level: L2** (decided by: largest share)
+
+Clause coverage (final):
+| clause | covered by |
+|---|---|
+| The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends | err:for_loop->WrongIterationCount |
+
+**Figure 7 (final picture)**
+
+![Figure 7](figure07.png)
+## 5. Every labelled edge (the evidence list, kept or not)
+| depth | source | edge | kind | label | prune_score | confidence | score | clauses | quote |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | for_loop | err:for_loop->WrongIterationCount | error | correct | 0.4 | 0.9 | 0.36 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 1 | for_loop | mis:for_loop->ForUpdateBeforeBody | misconception | correct | 0.35 | 0.9 | 0.315 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 1 | for_loop | mis:for_loop->ForIsConditional | misconception | correct | 0.25 | 0.9 | 0.225 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 1 | for_loop | lvl:for_loop@L2#1 | level | shown | 0.5 | 0.95 | 0.475 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 1 | for_loop | lvl:for_loop@L2#0 | level | shown | 0.3 | 0.75 | 0.225 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 1 | loop_body | mis:loop_body->LoopOutputSameEachPass | misconception | correct | 0.6 | 0.95 | 0.57 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 1 | loop_body | mis:loop_body->ForLoopPartSkipped | misconception | correct | 0.25 | 0.6 | 0.15 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 1 | loop_body | mis:loop_body->LoopBodyStatementOutsideLoop | misconception | correct | 0.15 | 0.75 | 0.1125 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 1 | loop_body | lvl:loop_body@L2#1 | level | shown | 0.5 | 0.9 | 0.45 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 1 | loop_body | lvl:loop_body@L2#0 | level | shown | 0.3 | 0.7 | 0.21 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 1 | loop_body | lvl:loop_body@L2#2 | level | shown | 0.2 | 0.7 | 0.14 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 1 | loop_variable | mis:loop_variable->LoopOutputSameEachPass | misconception | correct | 0.6 | 0.95 | 0.57 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 1 | loop_variable | mis:loop_variable->ForInitRepeats | misconception | correct | 0.2 | 0.8 | 0.16 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 1 | loop_variable | mis:loop_variable->LoopUpdateChangesDirection | misconception | correct | 0.2 | 0.7 | 0.14 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 1 | loop_variable | lvl:loop_variable@L2#1 | level | shown | 0.5 | 0.9 | 0.45 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 1 | loop_variable | lvl:loop_variable@L2#0 | level | shown | 0.3 | 0.6 | 0.18 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 1 | loop_variable | lvl:loop_variable@L1#1 | level | shown | 0.2 | 0.7 | 0.14 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 2 | for_loop | pre:for_loop->loop_body | prerequisite | confirmed | 0.5 | 0.85 | 0.425 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 2 | for_loop | pre:loop_control->for_loop | prerequisite | confirmed | 0.45 | 0.75 | 0.3375 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 2 | loop_variable | pre:loop_variable->loop_control | prerequisite | confirmed | 1.0 | 0.75 | 0.75 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 3 | loop_control | mis:loop_control->OffByOneBound | misconception | correct | 0.4 | 0.9 | 0.36 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 3 | loop_control | mis:loop_control->ForUpdateBeforeBody | misconception | correct | 0.3 | 0.85 | 0.255 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 3 | loop_control | err:loop_control->WrongIterationCount | error | correct | 0.3 | 0.85 | 0.255 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 3 | loop_control | lvl:loop_control@L2#1 | level | shown | 0.5 | 0.85 | 0.425 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+| 3 | loop_control | lvl:loop_control@L2#0 | level | shown | 0.3 | 0.6 | 0.18 | [1] | The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends |
+
+## 6. The paths (what the keep step kept, depth by depth)
+| depth | source | edge | kind | label | score | clauses |
+|---|---|---|---|---|---|---|
+| 1 | loop_body | mis:loop_body->LoopOutputSameEachPass | misconception | correct | 0.57 | [1] |
+| 1 | loop_variable | mis:loop_variable->LoopOutputSameEachPass | misconception | correct | 0.57 | [1] |
+| 1 | for_loop | lvl:for_loop@L2#1 | level | shown | 0.475 | [1] |
+| 2 | loop_variable | pre:loop_variable->loop_control | prerequisite | confirmed | 0.75 | [1] |
+| 2 | for_loop | pre:for_loop->loop_body | prerequisite | confirmed | 0.425 | [1] |
+| 2 | for_loop | pre:loop_control->for_loop | prerequisite | confirmed | 0.3375 | [1] |
+| 3 | loop_control | lvl:loop_control@L2#1 | level | shown | 0.425 | [1] |
+| 3 | loop_control | mis:loop_control->OffByOneBound | misconception | correct | 0.36 | [1] |
+| 3 | loop_control | mis:loop_control->ForUpdateBeforeBody | misconception | correct | 0.255 | [1] |
+
+## 7. Raw traversal log
+```
+clauses: The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends
+start: BM25 of the answer against each tagged concept: for_loop 10.21 (hits 1), loop_body 9.38 (hits 1), loop_variable 8.38 (hits 1), loop_control 8.29 (hits 1), println 7.57 (hits 1), increment_operators 7.46 (hits 1), control_flow 4.56 (hits 1), boolean_expression 3.32 (hits 1), loop_scope 2.29 (hits 1), comparison_operators 0.87 (hits 1)
+start: chosen for_loop, loop_body, loop_variable
+start concepts (3): for_loop, loop_body, loop_variable
+--- depth 1: current concepts ['for_loop', 'loop_body', 'loop_variable']
+  for_loop (misconceptions): 20 candidates -> kept err:for_loop->WrongIterationCount (0.40), mis:for_loop->ForUpdateBeforeBody (0.35), mis:for_loop->ForIsConditional (0.25)
+    err:for_loop->WrongIterationCount -> correct (0.36) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+    mis:for_loop->ForUpdateBeforeBody -> correct (0.32) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+    mis:for_loop->ForIsConditional -> correct (0.23) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+  for_loop (level ways): 24 candidates -> kept lvl:for_loop@L2#1 (0.50), lvl:for_loop@L2#0 (0.30), lvl:for_loop@L3#2 (0.20)
+    lvl:for_loop@L2#1 -> shown (0.47) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+    lvl:for_loop@L2#0 -> shown (0.22) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+    lvl:for_loop@L3#2 -> not applied (0.00) ""
+  loop_body (misconceptions): 12 candidates -> kept mis:loop_body->LoopOutputSameEachPass (0.60), mis:loop_body->ForLoopPartSkipped (0.25), mis:loop_body->LoopBodyStatementOutsideLoop (0.15)
+    mis:loop_body->LoopOutputSameEachPass -> correct (0.57) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+    mis:loop_body->ForLoopPartSkipped -> correct (0.15) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+    mis:loop_body->LoopBodyStatementOutsideLoop -> correct (0.11) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+  loop_body (level ways): 14 candidates -> kept lvl:loop_body@L2#1 (0.50), lvl:loop_body@L2#0 (0.30), lvl:loop_body@L2#2 (0.20)
+    lvl:loop_body@L2#1 -> shown (0.45) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+    lvl:loop_body@L2#0 -> shown (0.21) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+    lvl:loop_body@L2#2 -> shown (0.14) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+  loop_variable (misconceptions): 7 candidates -> kept mis:loop_variable->LoopOutputSameEachPass (0.60), mis:loop_variable->ForInitRepeats (0.20), mis:loop_variable->LoopUpdateChangesDirection (0.20)
+    mis:loop_variable->LoopOutputSameEachPass -> correct (0.57) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+    mis:loop_variable->ForInitRepeats -> correct (0.16) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+    mis:loop_variable->LoopUpdateChangesDirection -> correct (0.14) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+  loop_variable (level ways): 13 candidates -> kept lvl:loop_variable@L2#1 (0.50), lvl:loop_variable@L2#0 (0.30), lvl:loop_variable@L1#1 (0.20)
+    lvl:loop_variable@L2#1 -> shown (0.45) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+    lvl:loop_variable@L2#0 -> shown (0.18) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+    lvl:loop_variable@L1#1 -> shown (0.14) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+  kept: mis:loop_body->LoopOutputSameEachPass [correct, tier 2, 0.57], mis:loop_variable->LoopOutputSameEachPass [correct, tier 2, 0.57], lvl:for_loop@L2#1 [shown, tier 2, 0.47]
+  clause coverage: c1 <- err:for_loop->WrongIterationCount
+  not yet read: pre:for_loop->loop_body, pre:for_loop->loop_scope, pre:loop_control->for_loop, pre:loop_variable->loop_control
+--- depth 2: current concepts ['for_loop', 'loop_body', 'loop_variable']
+  for_loop (concept edges): 3 candidates -> kept pre:for_loop->loop_body (0.50), pre:loop_control->for_loop (0.45), pre:for_loop->loop_scope (0.05)
+    pre:for_loop->loop_body -> confirmed (0.42) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+    pre:loop_control->for_loop -> confirmed (0.34) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+    pre:for_loop->loop_scope -> not applied (0.00) ""
+  loop_variable (concept edges): 1 candidates -> kept pre:loop_variable->loop_control (1.00)
+    pre:loop_variable->loop_control -> confirmed (0.75) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+  kept: pre:loop_variable->loop_control [confirmed, tier 2, 0.75], pre:for_loop->loop_body [confirmed, tier 2, 0.42], pre:loop_control->for_loop [confirmed, tier 2, 0.34]
+  reached across pre:loop_variable->loop_control, entered next: loop_control
+  clause coverage: c1 <- err:for_loop->WrongIterationCount
+  not yet read: own edges of loop_control
+--- depth 3: current concepts ['loop_control', 'loop_variable', 'loop_body', 'for_loop']
+  loop_control (misconceptions): 11 candidates -> kept mis:loop_control->OffByOneBound (0.40), mis:loop_control->ForUpdateBeforeBody (0.30), err:loop_control->WrongIterationCount (0.30)
+    mis:loop_control->OffByOneBound -> correct (0.36) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+    mis:loop_control->ForUpdateBeforeBody -> correct (0.26) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+    err:loop_control->WrongIterationCount -> correct (0.26) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+  loop_control (level ways): 19 candidates -> kept lvl:loop_control@L2#1 (0.50), lvl:loop_control@L2#0 (0.30), lvl:loop_control@L3#6 (0.20)
+    lvl:loop_control@L2#1 -> shown (0.42) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+    lvl:loop_control@L2#0 -> shown (0.18) "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+    lvl:loop_control@L3#6 -> not applied (0.00) ""
+  for_loop (concept edges): 1 candidates -> kept pre:for_loop->loop_scope (1.00)
+    pre:for_loop->loop_scope -> not applied (0.00) ""
+  kept: lvl:loop_control@L2#1 [shown, tier 2, 0.42], mis:loop_control->OffByOneBound [correct, tier 2, 0.36], mis:loop_control->ForUpdateBeforeBody [correct, tier 2, 0.26]
+  clause coverage: c1 <- err:for_loop->WrongIterationCount
+  not yet read: pre:loop_control->increment_operators
+  root-cause walk: held on [], broken at [], prerequisites {'increment_operators': ['assignment', 'loop_control'], 'boolean_expression': ['comparison_operators'], 'comparison_operators': ['expression'], 'loop_body': ['for_loop'], 'loop_scope': ['for_loop'], 'for_loop': ['loop_control'], 'loop_control': ['loop_variable'], 'control_flow': ['statement'], 'println': ['statement']}
+  level for_loop: L2 via output_prediction "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+  level loop_body: L2 via output_prediction "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+  level loop_control: L2 via output_prediction "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+  level loop_variable: L2 via output_prediction "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+```
+
+## 8. Full diagnosis JSON
+```json
+{
+ "scenario": "MY21",
+ "settings": {
+  "width": 3,
+  "depth": 3,
+  "prune_tools": "llm",
+  "model": "claude-opus-5-5",
+  "backend": "claude-cli",
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
+ },
+ "clauses": [
+  "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends"
+ ],
+ "start_concepts": [
+  "for_loop",
+  "loop_body",
+  "loop_variable"
+ ],
+ "held_misconceptions": [],
+ "error_evidence": [],
+ "shadowed": [],
+ "broken_edges": [],
+ "root_cause": null,
+ "levels": {
+  "for_loop": {
+   "level": "L2",
+   "way": "output_prediction",
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "edge": "lvl:for_loop@L2#1",
+   "source": "level_way",
+   "also_shown": [
+    "L2 line_by_line_trace"
+   ]
+  },
+  "loop_body": {
+   "level": "L2",
+   "way": "output_prediction",
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "edge": "lvl:loop_body@L2#1",
+   "source": "level_way",
+   "also_shown": [
+    "L2 line_by_line_trace",
+    "L2 one_step_execution"
+   ]
+  },
+  "loop_control": {
+   "level": "L2",
+   "way": "output_prediction",
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "edge": "lvl:loop_control@L2#1",
+   "source": "level_way",
+   "also_shown": [
+    "L2 line_by_line_trace"
+   ]
+  },
+  "loop_variable": {
+   "level": "L2",
+   "way": "output_prediction",
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "edge": "lvl:loop_variable@L2#1",
+   "source": "level_way",
+   "also_shown": [
+    "L2 line_by_line_trace",
+    "L1 states_the_rule"
+   ]
+  }
+ },
+ "overall_level": "L2",
+ "paths": [
+  {
+   "depth": 1,
+   "source": "loop_body",
+   "edge": "mis:loop_body->LoopOutputSameEachPass",
+   "target": "LoopOutputSameEachPass",
+   "kind": "misconception",
+   "label": "correct",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.95,
+   "prune_score": 0.6,
+   "score": 0.57,
+   "logic": "A loop prints the same thing on every pass; the changing loop variable does not affect what the body does.",
+   "twin_logic": "The body uses the current value of the loop variable, so its output can differ on each pass.",
+   "role": "context"
+  },
+  {
+   "depth": 1,
+   "source": "loop_variable",
+   "edge": "mis:loop_variable->LoopOutputSameEachPass",
+   "target": "LoopOutputSameEachPass",
+   "kind": "misconception",
+   "label": "correct",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.95,
+   "prune_score": 0.6,
+   "score": 0.57,
+   "logic": "A loop prints the same thing on every pass; the changing loop variable does not affect what the body does.",
+   "twin_logic": "The body uses the current value of the loop variable, so its output can differ on each pass.",
+   "role": "primary"
+  },
+  {
+   "depth": 1,
+   "source": "for_loop",
+   "edge": "lvl:for_loop@L2#1",
+   "target": "for_loop@L2",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.95,
+   "prune_score": 0.5,
+   "score": 0.475,
+   "logic": "A for statement has no value; the passes it makes are fixed by its header: for (int i = 1; i <= N; i++) sum += i; leaves sum = N(N+1)/2, and for (int i = 2; i <= 8; i += 2) prints 2, 4, 6, 8,.",
+   "twin_logic": null,
+   "level": "L2",
+   "way": "output_prediction"
+  },
+  {
+   "depth": 2,
+   "source": "loop_variable",
+   "edge": "pre:loop_variable->loop_control",
+   "target": "loop_control",
+   "kind": "prerequisite",
+   "label": "confirmed",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.75,
+   "prune_score": 1.0,
+   "score": 0.75,
+   "logic": "The init, condition and update all act on the loop variable: the init sets it, the condition tests it, the update changes it.",
+   "twin_logic": null
+  },
+  {
+   "depth": 2,
+   "source": "for_loop",
+   "edge": "pre:for_loop->loop_body",
+   "target": "loop_body",
+   "kind": "prerequisite",
+   "label": "confirmed",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.85,
+   "prune_score": 0.5,
+   "score": 0.425,
+   "logic": "The statements in braces after the for header are the loop body; they run once on every pass, between the test and the increment, exactly as in a while loop.",
+   "twin_logic": null
+  },
+  {
+   "depth": 2,
+   "source": "for_loop",
+   "edge": "pre:loop_control->for_loop",
+   "target": "loop_control",
+   "kind": "prerequisite",
+   "label": "confirmed",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.75,
+   "prune_score": 0.45,
+   "score": 0.3375,
+   "logic": "The for header is exactly the three control slots, and the body runs after the test and before the update on each pass.",
+   "twin_logic": null
+  },
+  {
+   "depth": 3,
+   "source": "loop_control",
+   "edge": "lvl:loop_control@L2#1",
+   "target": "loop_control@L2",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.85,
+   "prune_score": 0.5,
+   "score": 0.425,
+   "logic": "The number of passes and the values seen follow from the three parts: for (int i = 0; i <= N; i++) makes N+1 passes with i = 0..N; with i < N it makes N passes; i += 2 visits every second value.",
+   "twin_logic": null,
+   "level": "L2",
+   "way": "output_prediction"
+  },
+  {
+   "depth": 3,
+   "source": "loop_control",
+   "edge": "mis:loop_control->OffByOneBound",
+   "target": "OffByOneBound",
+   "kind": "misconception",
+   "label": "correct",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.9,
+   "prune_score": 0.4,
+   "score": 0.36,
+   "logic": "i < n and i <= n mean the same, so the loop runs until i equals n and the last pass can use a[n].",
+   "twin_logic": "for (i = 0; i < n; i++) runs n times with i going up to n - 1; with <= it runs n + 1 times and reaches i = n.",
+   "role": "primary"
+  },
+  {
+   "depth": 3,
+   "source": "loop_control",
+   "edge": "mis:loop_control->ForUpdateBeforeBody",
+   "target": "ForUpdateBeforeBody",
+   "kind": "misconception",
+   "label": "correct",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.85,
+   "prune_score": 0.3,
+   "score": 0.255,
+   "logic": "The update part of a for header (e.g. i = i - 4) runs before the body on each pass, so the first pass already sees the updated value.",
+   "twin_logic": "The update runs after the body, before the next condition test; the first pass uses the initial value.",
+   "role": "context"
+  }
+ ],
+ "evidence": [
+  {
+   "depth": 1,
+   "source": "for_loop",
+   "edge": "err:for_loop->WrongIterationCount",
+   "target": "WrongIterationCount",
+   "kind": "error",
+   "label": "correct",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.9,
+   "prune_score": 0.4,
+   "score": 0.36,
+   "logic": "Updates the loop counter so that the loop runs the wrong number of times.",
+   "twin_logic": "The init, test and update together decide the number of passes; trace them to check the count.",
+   "role": "primary"
+  },
+  {
+   "depth": 1,
+   "source": "for_loop",
+   "edge": "mis:for_loop->ForUpdateBeforeBody",
+   "target": "ForUpdateBeforeBody",
+   "kind": "misconception",
+   "label": "correct",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.9,
+   "prune_score": 0.35,
+   "score": 0.315,
+   "logic": "The update part of a for header (e.g. i = i - 4) runs before the body on each pass, so the first pass already sees the updated value.",
+   "twin_logic": "The update runs after the body, before the next condition test; the first pass uses the initial value.",
+   "role": "primary"
+  },
+  {
+   "depth": 1,
+   "source": "for_loop",
+   "edge": "mis:for_loop->ForIsConditional",
+   "target": "ForIsConditional",
+   "kind": "misconception",
+   "label": "correct",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.9,
+   "prune_score": 0.25,
+   "score": 0.225,
+   "logic": "The body of a for statement executes at most once.",
+   "twin_logic": "The body of a for statement runs once for every pass on which the condition is true, which can be many times.",
+   "role": "primary"
+  },
+  {
+   "depth": 1,
+   "source": "for_loop",
+   "edge": "lvl:for_loop@L2#1",
+   "target": "for_loop@L2",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.95,
+   "prune_score": 0.5,
+   "score": 0.475,
+   "logic": "A for statement has no value; the passes it makes are fixed by its header: for (int i = 1; i <= N; i++) sum += i; leaves sum = N(N+1)/2, and for (int i = 2; i <= 8; i += 2) prints 2, 4, 6, 8,.",
+   "twin_logic": null,
+   "level": "L2",
+   "way": "output_prediction"
+  },
+  {
+   "depth": 1,
+   "source": "for_loop",
+   "edge": "lvl:for_loop@L2#0",
+   "target": "for_loop@L2",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.75,
+   "prune_score": 0.3,
+   "score": 0.225,
+   "logic": "Run the initializer once; then repeatedly: test the condition (stop if false), execute the body, run the update.",
+   "twin_logic": null,
+   "level": "L2",
+   "way": "line_by_line_trace"
+  },
+  {
+   "depth": 1,
+   "source": "loop_body",
+   "edge": "mis:loop_body->LoopOutputSameEachPass",
+   "target": "LoopOutputSameEachPass",
+   "kind": "misconception",
+   "label": "correct",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.95,
+   "prune_score": 0.6,
+   "score": 0.57,
+   "logic": "A loop prints the same thing on every pass; the changing loop variable does not affect what the body does.",
+   "twin_logic": "The body uses the current value of the loop variable, so its output can differ on each pass.",
+   "role": "context"
+  },
+  {
+   "depth": 1,
+   "source": "loop_body",
+   "edge": "mis:loop_body->ForLoopPartSkipped",
+   "target": "ForLoopPartSkipped",
+   "kind": "misconception",
+   "label": "correct",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.6,
+   "prune_score": 0.25,
+   "score": 0.15,
+   "logic": "A pass of a loop may leave out one of its parts (the condition test, the body, the update, or the initialization).",
+   "twin_logic": "Each pass of a for loop runs test, then body, then update, every time; the initialization runs once, at the start.",
+   "role": "context"
+  },
+  {
+   "depth": 1,
+   "source": "loop_body",
+   "edge": "mis:loop_body->LoopBodyStatementOutsideLoop",
+   "target": "LoopBodyStatementOutsideLoop",
+   "kind": "misconception",
+   "label": "correct",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.75,
+   "prune_score": 0.15,
+   "score": 0.1125,
+   "logic": "Some statements inside the braces of a loop body are not repeated; they run once, before or after the loop.",
+   "twin_logic": "Every statement inside the loop braces is part of the body and runs on every pass.",
+   "role": "primary"
+  },
+  {
+   "depth": 1,
+   "source": "loop_body",
+   "edge": "lvl:loop_body@L2#1",
+   "target": "loop_body@L2",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.9,
+   "prune_score": 0.5,
+   "score": 0.45,
+   "logic": "The body's output on each pass depends on the current values, so successive passes can print different lines: TenHellos prints '4th Hello', '5th Hello', ...; the number of executions of each body statement equals the number of passes.",
+   "twin_logic": null,
+   "level": "L2",
+   "way": "output_prediction"
+  },
+  {
+   "depth": 1,
+   "source": "loop_body",
+   "edge": "lvl:loop_body@L2#0",
+   "target": "loop_body@L2",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.7,
+   "prune_score": 0.3,
+   "score": 0.21,
+   "logic": "On each pass the body's statements run in order, first to last, after a true test (and, in a for loop, before the update); the next pass starts from the state left by this one.",
+   "twin_logic": null,
+   "level": "L2",
+   "way": "line_by_line_trace"
+  },
+  {
+   "depth": 1,
+   "source": "loop_body",
+   "edge": "lvl:loop_body@L2#2",
+   "target": "loop_body@L2",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.7,
+   "prune_score": 0.2,
+   "score": 0.14,
+   "logic": "One pass of the body changes exactly the variables it assigns (e.g. print i and v, double v, increment i) and these changes carry into the next test and pass.",
+   "twin_logic": null,
+   "level": "L2",
+   "way": "one_step_execution"
+  },
+  {
+   "depth": 1,
+   "source": "loop_variable",
+   "edge": "mis:loop_variable->LoopOutputSameEachPass",
+   "target": "LoopOutputSameEachPass",
+   "kind": "misconception",
+   "label": "correct",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.95,
+   "prune_score": 0.6,
+   "score": 0.57,
+   "logic": "A loop prints the same thing on every pass; the changing loop variable does not affect what the body does.",
+   "twin_logic": "The body uses the current value of the loop variable, so its output can differ on each pass.",
+   "role": "primary"
+  },
+  {
+   "depth": 1,
+   "source": "loop_variable",
+   "edge": "mis:loop_variable->ForInitRepeats",
+   "target": "ForInitRepeats",
+   "kind": "misconception",
+   "label": "correct",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.8,
+   "prune_score": 0.2,
+   "score": 0.16,
+   "logic": "The initialization of a for loop runs again after a pass of the body.",
+   "twin_logic": "The initialization runs exactly once, before the first condition test.",
+   "role": "context"
+  },
+  {
+   "depth": 1,
+   "source": "loop_variable",
+   "edge": "mis:loop_variable->LoopUpdateChangesDirection",
+   "target": "LoopUpdateChangesDirection",
+   "kind": "misconception",
+   "label": "correct",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.7,
+   "prune_score": 0.2,
+   "score": 0.14,
+   "logic": "The update of the loop variable can change from pass to pass (e.g. switch direction) although the code is the same.",
+   "twin_logic": "The update expression is the same on every pass; the loop variable changes by the rule written in the update.",
+   "role": "primary"
+  },
+  {
+   "depth": 1,
+   "source": "loop_variable",
+   "edge": "lvl:loop_variable@L2#1",
+   "target": "loop_variable@L2",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.9,
+   "prune_score": 0.5,
+   "score": 0.45,
+   "logic": "Across passes the loop variable takes a predictable sequence of values, e.g. 4, 5, ..., 10 in TenHellos, and after a while loop it holds the first value that failed the test (11).",
+   "twin_logic": null,
+   "level": "L2",
+   "way": "output_prediction"
+  },
+  {
+   "depth": 1,
+   "source": "loop_variable",
+   "edge": "lvl:loop_variable@L2#0",
+   "target": "loop_variable@L2",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.6,
+   "prune_score": 0.3,
+   "score": 0.18,
+   "logic": "Its value is set by the init, read by the test, read by the body, then changed by the update, and the cycle repeats; the body sees the value set by the previous update.",
+   "twin_logic": null,
+   "level": "L2",
+   "way": "line_by_line_trace"
+  },
+  {
+   "depth": 1,
+   "source": "loop_variable",
+   "edge": "lvl:loop_variable@L1#1",
+   "target": "loop_variable@L1",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.7,
+   "prune_score": 0.2,
+   "score": 0.14,
+   "logic": "The loop variable is set once by the initialization, tested by the continuation condition before each pass and updated (usually incremented) at the end of each pass; declared in a for header, it is not available after the loop.",
+   "twin_logic": null,
+   "level": "L1",
+   "way": "states_the_rule"
+  },
+  {
+   "depth": 2,
+   "source": "for_loop",
+   "edge": "pre:for_loop->loop_body",
+   "target": "loop_body",
+   "kind": "prerequisite",
+   "label": "confirmed",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.85,
+   "prune_score": 0.5,
+   "score": 0.425,
+   "logic": "The statements in braces after the for header are the loop body; they run once on every pass, between the test and the increment, exactly as in a while loop.",
+   "twin_logic": null
+  },
+  {
+   "depth": 2,
+   "source": "for_loop",
+   "edge": "pre:loop_control->for_loop",
+   "target": "loop_control",
+   "kind": "prerequisite",
+   "label": "confirmed",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.75,
+   "prune_score": 0.45,
+   "score": 0.3375,
+   "logic": "The for header is exactly the three control slots, and the body runs after the test and before the update on each pass.",
+   "twin_logic": null
+  },
+  {
+   "depth": 2,
+   "source": "loop_variable",
+   "edge": "pre:loop_variable->loop_control",
+   "target": "loop_control",
+   "kind": "prerequisite",
+   "label": "confirmed",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.75,
+   "prune_score": 1.0,
+   "score": 0.75,
+   "logic": "The init, condition and update all act on the loop variable: the init sets it, the condition tests it, the update changes it.",
+   "twin_logic": null
+  },
+  {
+   "depth": 3,
+   "source": "loop_control",
+   "edge": "mis:loop_control->OffByOneBound",
+   "target": "OffByOneBound",
+   "kind": "misconception",
+   "label": "correct",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.9,
+   "prune_score": 0.4,
+   "score": 0.36,
+   "logic": "i < n and i <= n mean the same, so the loop runs until i equals n and the last pass can use a[n].",
+   "twin_logic": "for (i = 0; i < n; i++) runs n times with i going up to n - 1; with <= it runs n + 1 times and reaches i = n.",
+   "role": "primary"
+  },
+  {
+   "depth": 3,
+   "source": "loop_control",
+   "edge": "mis:loop_control->ForUpdateBeforeBody",
+   "target": "ForUpdateBeforeBody",
+   "kind": "misconception",
+   "label": "correct",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.85,
+   "prune_score": 0.3,
+   "score": 0.255,
+   "logic": "The update part of a for header (e.g. i = i - 4) runs before the body on each pass, so the first pass already sees the updated value.",
+   "twin_logic": "The update runs after the body, before the next condition test; the first pass uses the initial value.",
+   "role": "context"
+  },
+  {
+   "depth": 3,
+   "source": "loop_control",
+   "edge": "err:loop_control->WrongIterationCount",
+   "target": "WrongIterationCount",
+   "kind": "error",
+   "label": "correct",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.85,
+   "prune_score": 0.3,
+   "score": 0.255,
+   "logic": "Updates the loop counter so that the loop runs the wrong number of times.",
+   "twin_logic": "The init, test and update together decide the number of passes; trace them to check the count.",
+   "role": "context"
+  },
+  {
+   "depth": 3,
+   "source": "loop_control",
+   "edge": "lvl:loop_control@L2#1",
+   "target": "loop_control@L2",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.85,
+   "prune_score": 0.5,
+   "score": 0.425,
+   "logic": "The number of passes and the values seen follow from the three parts: for (int i = 0; i <= N; i++) makes N+1 passes with i = 0..N; with i < N it makes N passes; i += 2 visits every second value.",
+   "twin_logic": null,
+   "level": "L2",
+   "way": "output_prediction"
+  },
+  {
+   "depth": 3,
+   "source": "loop_control",
+   "edge": "lvl:loop_control@L2#0",
+   "target": "loop_control@L2",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    1
+   ],
+   "quote": "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends",
+   "confidence": 0.6,
+   "prune_score": 0.3,
+   "score": 0.18,
+   "logic": "init (once) -> test -> body -> update -> test -> body -> update ... -> test false -> exit.",
+   "twin_logic": null,
+   "level": "L2",
+   "way": "line_by_line_trace"
+  }
+ ],
+ "clause_coverage": {
+  "The first pass prints 0, the second prints 1, the third prints 2, and then the loop ends": "err:for_loop->WrongIterationCount"
+ },
+ "unexplained_clauses": [],
+ "stop_reason": "max depth",
+ "depth_reached": 3,
+ "llm_calls": 1,
+ "llm_cache_hits": 31,
+ "llm_calls_by_step": {
+  "prune": 11,
+  "label": 21
+ },
+ "level_v2": {
+  "wrong_ways": [],
+  "not_counted": []
+ },
+ "overall_level_stage7": "L2",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "for_loop": "L2",
+   "loop_body": "L2",
+   "loop_control": "L2",
+   "loop_variable": "L2"
+  },
+  "shares": {
+   "L2": 1.0
+  },
+  "coherent": true,
+  "largest_share": "L2",
+  "base_level": "L2",
+  "decided_by": "largest share",
+  "l4_check": "not run"
+ }
+}
+```

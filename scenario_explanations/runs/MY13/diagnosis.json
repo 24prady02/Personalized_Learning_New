@@ -6,7 +6,10 @@
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "In double avg = (double)",
@@ -561,5 +564,21 @@
    }
   ],
   "not_counted": []
+ },
+ "overall_level_stage7": "L0",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "explicit_cast": "L0",
+   "integer_division": "L0"
+  },
+  "shares": {
+   "L0": 1.0
+  },
+  "coherent": true,
+  "largest_share": "L0",
+  "base_level": "L0",
+  "decided_by": "held mistake",
+  "l4_check": "not run"
  }
 }

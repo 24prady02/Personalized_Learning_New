@@ -767,6 +767,14 @@ Ways above L2 the model answered "wrong" (the kind of thing is done, but what is
 
 ### Overall level: L0
 
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L0**
+
+The L4 check was not run: the overall level is not L3. No model question was asked.
+
+**Final overall level: L0** (decided by: held mistake)
+
 Clause coverage (final):
 | clause | covered by |
 |---|---|
@@ -889,7 +897,10 @@ start concepts (3): arithmetic_operators, overflow, println
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "It prints 2147483648",
@@ -1426,6 +1437,24 @@ start concepts (3): arithmetic_operators, overflow, println
    }
   ],
   "not_counted": []
+ },
+ "overall_level_stage7": "L0",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "arithmetic_operators": "L2",
+   "overflow": "L0",
+   "println": "L2"
+  },
+  "shares": {
+   "L0": 0.33,
+   "L2": 0.67
+  },
+  "coherent": false,
+  "largest_share": "L2",
+  "base_level": "L0",
+  "decided_by": "held mistake",
+  "l4_check": "not run"
  }
 }
 ```

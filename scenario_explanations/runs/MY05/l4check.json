@@ -1,0 +1,22 @@
+{
+ "scenario": "MY05",
+ "base": "L0",
+ "run": false,
+ "why": "the overall level is not L3",
+ "final": "L0",
+ "by": "held mistake",
+ "components": {
+  "char": "L0",
+  "char_arithmetic": "L0"
+ },
+ "shares": {
+  "L0": 1.0
+ },
+ "coherent": true,
+ "settings": {
+  "l4_after_l3": true,
+  "l4_check": "clause",
+  "model": "claude-opus-5-5",
+  "backend": "claude-cli"
+ }
+}

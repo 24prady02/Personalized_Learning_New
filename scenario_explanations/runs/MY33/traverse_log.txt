@@ -1,12 +1,12 @@
 clauses: Im not sure what number, but break is the statement that ends the loop early
-start: BM25 of the answer against each tagged concept: for_loop 10.44 (hits 1), break_statement 9.21 (hits 1), loop_variable 7.56 (hits 1), loop_control 6.78 (hits 1), if_statement 6.48 (hits 1), loop_body 6.03 (hits 1), control_flow 5.83 (hits 2), increment_operators 5.60 (hits 1), println 3.97 (hits 1), naming_convention 3.71 (hits 1), loop_performance 3.45 (hits 1), comparison_operators 3.05 (hits 1), arithmetic_operators 2.55 (hits 1), boolean_expression 2.25 (hits 2), remainder_operator 2.08 (hits 1), integer_division 1.99 (hits 1)
+start: BM25 of the answer against each tagged concept: for_loop 10.15 (hits 1), break_statement 9.20 (hits 1), loop_variable 7.71 (hits 1), loop_control 6.88 (hits 1), loop_body 6.01 (hits 1), if_statement 5.90 (hits 1), control_flow 5.81 (hits 2), increment_operators 5.79 (hits 1), println 3.96 (hits 1), naming_convention 3.70 (hits 1), loop_performance 3.45 (hits 1), comparison_operators 3.04 (hits 1), arithmetic_operators 2.55 (hits 1), boolean_expression 2.41 (hits 2), remainder_operator 2.08 (hits 1), integer_division 1.98 (hits 1)
 start: chosen for_loop, break_statement, loop_variable
 start concepts (3): for_loop, break_statement, loop_variable
 --- depth 1: current concepts ['for_loop', 'break_statement', 'loop_variable']
-  for_loop (misconceptions): 21 candidates -> kept mis:for_loop->ReturnDoesNotExitLoop (0.50), err:for_loop->WrongIterationCount (0.30), mis:for_loop->ProgramEndsAfterLoop (0.20)
+  for_loop (misconceptions): 20 candidates -> kept mis:for_loop->ReturnDoesNotExitLoop (0.50), mis:for_loop->ProgramEndsAfterLoop (0.30), err:for_loop->WrongIterationCount (0.20)
     mis:for_loop->ReturnDoesNotExitLoop -> not applied (0.00) ""
-    err:for_loop->WrongIterationCount -> not applied (0.00) ""
     mis:for_loop->ProgramEndsAfterLoop -> not applied (0.00) ""
+    err:for_loop->WrongIterationCount -> not applied (0.00) ""
   for_loop (level ways): 24 candidates -> kept lvl:for_loop@L1#0 (0.50), lvl:for_loop@L2#1 (0.30), lvl:for_loop@L2#0 (0.20)
     lvl:for_loop@L1#0 -> not applied (0.00) ""
     lvl:for_loop@L2#1 -> not applied (0.00) ""

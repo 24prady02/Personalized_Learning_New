@@ -1,5 +1,5 @@
 clauses: It prints 0, then 5, 10 and 15 | Arrays start at a[1] | so a[0] is before the first element and just gives 0 | Then a[1], a[2] and a[3] are 5, 10 and 15
-start: BM25 of the answer against each tagged concept: indexing 32.62 (hits 1), array_traversal 30.37 (hits 2), array_initializer 26.80 (hits 1), run_time_error 26.08 (hits 1), array_declaration 25.47 (hits 1), loop_control 22.08 (hits 1), off_by_one_error 21.39 (hits 1), array_bounds 20.81 (hits 1), length_field 18.81 (hits 1), loop_body 18.48 (hits 1), for_loop 17.37 (hits 1), println 17.21 (hits 1), increment_operators 13.71 (hits 1), loop_variable 10.85 (hits 1), control_flow 9.00 (hits 1), boolean_expression 7.15 (hits 1), loop_scope 4.40 (hits 1), comparison_operators 4.35 (hits 1), data_structure 1.76 (hits 1)
+start: BM25 of the answer against each tagged concept: indexing 32.58 (hits 1), array_traversal 30.34 (hits 2), array_initializer 26.78 (hits 1), run_time_error 26.04 (hits 1), array_declaration 25.44 (hits 1), loop_control 22.04 (hits 1), off_by_one_error 21.36 (hits 1), array_bounds 20.78 (hits 1), length_field 18.80 (hits 1), loop_body 18.44 (hits 1), for_loop 17.54 (hits 1), println 17.19 (hits 1), increment_operators 13.69 (hits 1), loop_variable 10.83 (hits 1), control_flow 8.98 (hits 1), boolean_expression 7.13 (hits 1), loop_scope 4.39 (hits 1), comparison_operators 4.34 (hits 1), data_structure 1.75 (hits 1)
 start: chosen indexing, array_traversal, array_initializer
 start concepts (3): indexing, array_traversal, array_initializer
 --- depth 1: current concepts ['indexing', 'array_traversal', 'array_initializer']
@@ -51,9 +51,9 @@ start concepts (3): indexing, array_traversal, array_initializer
   clause coverage: c1 <- mis:indexing->ElementBoundToOldIndex; c2 <- mis:indexing->ArrayIndexStartsAtOne; c3 <- mis:indexing->ArrayIndexStartsAtOne; c4 <- mis:indexing->ArrayIndexStartsAtOne
   not yet read: own edges of array_bounds, own edges of for_loop, own edges of length_field, own edges of off_by_one_error
 --- depth 3: current concepts ['for_loop', 'array_traversal', 'length_field', 'array_initializer', 'indexing', 'off_by_one_error', 'array_bounds']
-  for_loop (misconceptions): 21 candidates -> kept mis:for_loop->IdiomOverridesCode (0.45), err:for_loop->WrongIterationCount (0.35), mis:for_loop->ForLoopPartSkipped (0.20)
-    mis:for_loop->IdiomOverridesCode -> correct (0.32) "It prints 0, then 5, 10 and 15; so a[0] is before the first element and just gives 0; Then a[1], a[2] and a[3] are 5, 10 and 15"
-    err:for_loop->WrongIterationCount -> correct (0.21) "It prints 0, then 5, 10 and 15; Then a[1], a[2] and a[3] are 5, 10 and 15"
+  for_loop (misconceptions): 20 candidates -> kept mis:for_loop->IdiomOverridesCode (0.50), err:for_loop->WrongIterationCount (0.30), mis:for_loop->ForLoopPartSkipped (0.20)
+    mis:for_loop->IdiomOverridesCode -> correct (0.35) "It prints 0, then 5, 10 and 15; so a[0] is before the first element and just gives 0; Then a[1], a[2] and a[3] are 5, 10 and 15"
+    err:for_loop->WrongIterationCount -> correct (0.18) "It prints 0, then 5, 10 and 15; Then a[1], a[2] and a[3] are 5, 10 and 15"
     mis:for_loop->ForLoopPartSkipped -> not applied (0.00) ""
   for_loop (level ways): 24 candidates -> kept lvl:for_loop@L2#1 (0.40), lvl:for_loop@L3#2 (0.35), lvl:for_loop@L2#0 (0.25)
     lvl:for_loop@L2#1 -> shown (0.24) "It prints 0, then 5, 10 and 15; so a[0] is before the first element and just gives 0; Then a[1], a[2] and a[3] are 5, 10 and 15"

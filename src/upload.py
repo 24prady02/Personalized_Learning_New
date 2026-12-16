@@ -49,7 +49,10 @@ def _report(sid: str) -> str:
     return _figure_lines((ROOT / "results/viewer" / f"{sid}_steps.md").read_text(encoding="utf-8"))
 
 
-def run_notebook(sid: str) -> Path:
+RUNS = "scenario_explanations/runs"     # the folder of the MY runs; the LP runs go to LP_level_classified/runs
+
+
+def run_notebook(sid: str, runs: str = RUNS) -> Path:
     """scenario_explanations/runs/<sid>/<sid>.ipynb: the step report as markdown cells, one per section, figures as relative image links
     (figureNN.png beside it), so the file stays small enough for GitHub to show."""
     import nbformat
@@ -57,20 +60,20 @@ def run_notebook(sid: str) -> Path:
     cells = [nbformat.v4.new_markdown_cell(p.rstrip() + NL) for p in parts if p.strip()]
     nb = nbformat.v4.new_notebook(cells=cells, metadata={"kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"},
                                                          "language_info": {"name": "python"}})
-    out = ROOT / "scenario_explanations/runs" / sid / f"{sid}.ipynb"
+    out = ROOT / runs / sid / f"{sid}.ipynb"
     out.parent.mkdir(parents=True, exist_ok=True)
     nbformat.validate(nb)
     nbformat.write(nb, out)
     return out
 
 
-def scenario_folder(sid: str) -> Path:
+def scenario_folder(sid: str, runs: str = RUNS, readme: bool = True) -> Path:
     """scenario_explanations/runs/<sid>/: everything of one scenario in one folder, with README.md (the step report with its figures),
     which GitHub shows as soon as the folder is opened."""
-    folder = ROOT / "scenario_explanations/runs" / sid
+    folder = ROOT / runs / sid
     folder.mkdir(parents=True, exist_ok=True)
     pairs = [(PROCESSED_DIR / f"{sid}_input.json", "input.json"), (PROCESSED_DIR / f"{sid}_subgraph.json", "subgraph.json"),
-             (PROCESSED_DIR / f"{sid}_diagnosis.json", "diagnosis.json"), (ROOT / "experiments/logs" / f"traverse_{sid}.txt", "traverse_log.txt"),
+             (PROCESSED_DIR / f"{sid}_diagnosis.json", "diagnosis.json"), (PROCESSED_DIR / f"{sid}_l4check.json", "l4check.json"), (ROOT / "experiments/logs" / f"traverse_{sid}.txt", "traverse_log.txt"),
              (ROOT / "results/viewer" / f"{sid}_demo.html", "report.html"), (ROOT / "results/viewer" / f"{sid}_G.html", f"{sid}_G.html")]
     pairs += [(f, f.name.replace(f"{sid}_", "")) for f in sorted((ROOT / "results/viewer").glob(f"{sid}_figure*.png"))]
     for src, name in pairs:
@@ -79,8 +82,10 @@ def scenario_folder(sid: str) -> Path:
     old = folder / "steps.md"                       # earlier layout; README.md replaces it
     if old.exists():
         old.unlink()
-    if (ROOT / "results/viewer" / f"{sid}_steps.md").exists():
-        head = (f"Files of this scenario: `input.json` (program, question, answer), `diagnosis.json`, `subgraph.json`, `traverse_log.txt`, "
+    if not (PROCESSED_DIR / f"{sid}_l4check.json").exists() and (folder / "l4check.json").exists():
+        (folder / "l4check.json").unlink()
+    if readme and (ROOT / "results/viewer" / f"{sid}_steps.md").exists():
+        head = (f"Files of this scenario: `input.json` (program, question, answer), `diagnosis.json`, `l4check.json` (the overall level and the L4 check), `subgraph.json`, `traverse_log.txt`, "
                 f"`report.html` (this report as one full-page file, with the interactive graph `{sid}_G.html`), `{sid}.ipynb` (this report as a notebook)."
                 + NL + NL)
         text = _report(sid)
@@ -90,7 +95,7 @@ def scenario_folder(sid: str) -> Path:
 
 
 def run_files(sid: str) -> list[str]:
-    files = [f"scenario_explanations/runs/{sid}", f"data/processed/{sid}_subgraph.json", f"data/processed/{sid}_input.json", f"data/processed/{sid}_diagnosis.json",
+    files = [f"scenario_explanations/runs/{sid}", f"data/processed/{sid}_subgraph.json", f"data/processed/{sid}_input.json", f"data/processed/{sid}_diagnosis.json", f"data/processed/{sid}_l4check.json",
              f"experiments/logs/traverse_{sid}.txt", f"results/viewer/{sid}_steps.md", f"results/viewer/{sid}_demo.html",
              f"results/viewer/{sid}_G.html", "experiments/llm_cache"]
     files += [str(p.relative_to(ROOT)).replace("\\", "/") for p in sorted((ROOT / "results/viewer").glob(f"{sid}_figure*.png"))]
@@ -104,6 +109,9 @@ def upload_run(sid: str, build_page: bool = True, extra: tuple[str, ...] = ()) -
         sc = json.loads((PROCESSED_DIR / f"{sid}_input.json").read_text(encoding="utf-8"))
         demo.run(sid, sc, open_browser=False, verbose=False)        # the whole pipeline again (prompts cached: no new Claude call)
     diag = json.loads((PROCESSED_DIR / f"{sid}_diagnosis.json").read_text(encoding="utf-8"))
+    l4f = PROCESSED_DIR / f"{sid}_l4check.json"
+    if l4f.exists():                                 # the final overall level: the share rule, then the L4 check
+        diag = {**diag, "overall_level": json.loads(l4f.read_text(encoding="utf-8"))["final"]}
     run_notebook(sid)
     scenario_folder(sid)
     held = ", ".join(h["misconception"] for h in diag.get("held_misconceptions", [])) or "none"

@@ -87,7 +87,7 @@ start concepts (3): loop_control, for_loop, increment_operators
   level way lvl:loop_body@L4#2 not counted: confidence 0.60 is not above 0.60
   level way lvl:assignment@L3#6 not counted: confidence 0.60 is not above 0.60
   level assignment: L3 via relation_to_neighbour "i += 2) System.out.println(i); This does on purpose what the given loop does by accident: the given loop also steps i by 2; because i++ is in both the body and the header"
-  level increment_operators: L4 via transfer_to_a_new_program "for (int i = 1; i < n; i += 2) System.out.println(i); This does on purpose what the given loop does by accident: the given loop also steps i by 2; because i++ is in both the body and the header"
+  level increment_operators: L3 via transfer_to_a_new_program "for (int i = 1; i < n; i += 2) System.out.println(i); This does on purpose what the given loop does by accident: the given loop also steps i by 2; because i++ is in both the body and the header"
   level loop_body: L2 via one_step_execution "This does on purpose what the given loop does by accident: the given loop also steps i by 2; because i++ is in both the body and the header"
-  level loop_control: L4 via diagnose_an_error "This does on purpose what the given loop does by accident: the given loop also steps i by 2; because i++ is in both the body and the header"
-  level loop_variable: L4 via diagnose_an_error "This does on purpose what the given loop does by accident: the given loop also steps i by 2; because i++ is in both the body and the header"
+  level loop_control: L3 via diagnose_an_error "This does on purpose what the given loop does by accident: the given loop also steps i by 2; because i++ is in both the body and the header"
+  level loop_variable: L3 via diagnose_an_error "This does on purpose what the given loop does by accident: the given loop also steps i by 2; because i++ is in both the body and the header"

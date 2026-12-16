@@ -569,12 +569,6 @@
    "correct_rule": "ok = (x > y); stores the result of the comparison directly."
   },
   {
-   "id": "MissingBraces",
-   "kind": "misconception",
-   "wrong_belief": "Omits braces around a single-statement body of if, for or while.",
-   "correct_rule": "Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later."
-  },
-  {
    "id": "NestedIfsInsteadOfLogicalOperators",
    "kind": "misconception",
    "wrong_belief": "A condition on several values has to be written as nested if statements, one value per if.",
@@ -1514,15 +1508,6 @@
    "role": "context",
    "logic": "you need an if to turn a boolean expression into a boolean",
    "twin_logic": "ok = (x > y); stores the result of the comparison directly."
-  },
-  {
-   "id": "mis:if_statement->MissingBraces",
-   "type": "misconception",
-   "source": "if_statement",
-   "target": "MissingBraces",
-   "role": "primary",
-   "logic": "Omits braces around a single-statement body of if, for or while.",
-   "twin_logic": "Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later."
   },
   {
    "id": "mis:if_statement->NextStatementIsElse",
@@ -20337,8 +20322,8 @@
   "generic": 5,
   "from_hop": 0,
   "concept_edges": 11,
-  "misconceptions": 76,
-  "mis_edges": 99,
+  "misconceptions": 75,
+  "mis_edges": 98,
   "levels": 65,
   "level_edges": 65,
   "level_mis_links": 102,

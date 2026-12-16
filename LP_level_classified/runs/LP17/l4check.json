@@ -1,0 +1,83 @@
+{
+ "scenario": "LP17",
+ "base": "L3",
+ "run": true,
+ "scope": {
+  "concepts": [
+   "assignment",
+   "boolean_expression",
+   "comparison_operators",
+   "compile",
+   "compile_time_error",
+   "control_flow",
+   "data_type",
+   "declaration",
+   "expression",
+   "for_loop",
+   "identifier",
+   "increment_operators",
+   "int",
+   "literal",
+   "loop_body",
+   "loop_control",
+   "loop_variable",
+   "primitive_type",
+   "println",
+   "run",
+   "standard_output",
+   "statement",
+   "variable"
+  ],
+  "elements": [
+   "(",
+   ")",
+   "++",
+   ",",
+   ".",
+   ";",
+   "<",
+   "=",
+   "System",
+   "for",
+   "i",
+   "int",
+   "n",
+   "out",
+   "println",
+   "system"
+  ]
+ },
+ "mode": "clause",
+ "clauses": [
+  {
+   "clause": 8,
+   "text": "Even then the indentation is misleading: without braces only i++ is in the loop, a silent logic error whenever a braceless loop is followed by indented lines",
+   "new_kinds": [
+    "generalization whenever"
+   ],
+   "label": "beyond",
+   "new_thing": "a general rule that any braceless loop followed by indented lines is a silent logic error",
+   "counts": true,
+   "why": "beyond, new: generalization whenever"
+  }
+ ],
+ "final": "L4",
+ "by": "L4 check",
+ "components": {
+  "compile_time_error": "L3",
+  "control_flow": "L3",
+  "for_loop": "L3",
+  "loop_body": "L3",
+  "println": "L3"
+ },
+ "shares": {
+  "L3": 1.0
+ },
+ "coherent": true,
+ "settings": {
+  "l4_after_l3": true,
+  "l4_check": "clause",
+  "model": "claude-opus-5-5",
+  "backend": "claude-cli"
+ }
+}

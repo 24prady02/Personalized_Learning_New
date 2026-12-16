@@ -1,0 +1,27 @@
+{
+ "scenario": "LP13",
+ "base": "L2",
+ "run": false,
+ "why": "the overall level is not L3",
+ "final": "L2",
+ "by": "largest share",
+ "components": {
+  "for_loop": "L2",
+  "increment_operators": "L2",
+  "loop_body": "L2",
+  "loop_control": "L3",
+  "loop_variable": "L2",
+  "println": "L2"
+ },
+ "shares": {
+  "L2": 0.83,
+  "L3": 0.17
+ },
+ "coherent": true,
+ "settings": {
+  "l4_after_l3": true,
+  "l4_check": "clause",
+  "model": "claude-opus-5-5",
+  "backend": "claude-cli"
+ }
+}

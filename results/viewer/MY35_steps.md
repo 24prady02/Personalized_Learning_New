@@ -62,7 +62,7 @@ Which code text tagged which concept (a generic concept fires on almost any Java
 | stream_model | False | pattern | 'StdIn.' | 3 |
 | while_loop | False | pattern | 'while (' | 4 |
 
-G: 28 concept nodes (5 generic), 32 concept edges, 170 misconception / error edges, 132 misconception / error nodes, 140 level nodes, 177 level-misconception links, 3 connected piece(s).
+G: 28 concept nodes (5 generic), 32 concept edges, 169 misconception / error edges, 131 misconception / error nodes, 140 level nodes, 177 level-misconception links, 3 connected piece(s).
 Note: concept nodes form 3 pieces (the KG has no edge between them): accumulator_pattern,api,arithmetic_operators,assignment,boolean_expression,comparison_operators,compound_assignment,counter_pattern,declaration,division_by_zero,expression,increment_operators,integer_division,loop_body,loop_control,method_call,named_constants,run_time_error,sentinel_loop,while_loop | control_flow,println,statement | filter,input_format,standard_input,standard_output,stream_model
 
 Concept edges of G (the links the walk can read; `pre:` = prerequisite A -> B, `par:` = parallel):
@@ -131,7 +131,7 @@ Misconception / error edges per concept (count), and level ways per concept (cou
 | standard_output | 3 | 18 |
 | statement | 5 | 19 |
 | stream_model | 1 | 14 |
-| while_loop | 19 | 24 |
+| while_loop | 18 | 24 |
 
 Figure 1: C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalized_Learning\results\viewer\MY35_figure01.png
 
@@ -145,7 +145,7 @@ The answer split into clauses (at sentence ends, ';', and before 'because' / 'so
 | c2 | Nothing was added |
 | c3 | so sum and count are both 0, and 0 divided by 0 is just 0 |
 
-start: BM25 of the answer against each tagged concept: sentinel_loop 18.56 (hits 1), division_by_zero 17.29 (hits 1), compound_assignment 10.91 (hits 1), loop_control 10.71 (hits 1), increment_operators 10.12 (hits 1), while_loop 10.09 (hits 1), integer_division 9.85 (hits 1), arithmetic_operators 9.73 (hits 1), run_time_error 8.85 (hits 1), boolean_expression 8.85 (hits 1), accumulator_pattern 7.23 (hits 1), named_constants 6.20 (hits 1), counter_pattern 5.94 (hits 1), loop_body 5.10 (hits 1), filter 5.02 (hits 1), println 3.63 (hits 1), control_flow 3.55 (hits 1), comparison_operators 3.23 (hits 1), method_call 3.12 (hits 1), standard_input 1.80 (hits 1), stream_model 1.22 (hits 1), api 0.57 (hits 1), input_format 0.53 (hits 1)
+start: BM25 of the answer against each tagged concept: sentinel_loop 19.16 (hits 1), division_by_zero 17.28 (hits 1), compound_assignment 10.90 (hits 1), loop_control 10.69 (hits 1), increment_operators 10.10 (hits 1), integer_division 9.84 (hits 1), arithmetic_operators 9.72 (hits 1), run_time_error 8.84 (hits 1), boolean_expression 8.84 (hits 1), while_loop 8.77 (hits 1), accumulator_pattern 7.22 (hits 1), named_constants 6.20 (hits 1), counter_pattern 5.94 (hits 1), loop_body 5.09 (hits 1), filter 5.02 (hits 1), println 3.62 (hits 1), control_flow 3.55 (hits 1), comparison_operators 3.23 (hits 1), method_call 3.12 (hits 1), standard_input 1.80 (hits 1), stream_model 1.22 (hits 1), api 0.57 (hits 1), input_format 0.53 (hits 1)
 
 start: chosen sentinel_loop, division_by_zero, compound_assignment
 
@@ -990,7 +990,7 @@ Figure 6 (the graph after depth 3): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_P
 
 ### Depth 4: current concepts 'while_loop'
 
-#### while_loop, misconceptions: 19 edges offered
+#### while_loop, misconceptions: 18 edges offered
 Edges offered:
 | edge |
 |---|
@@ -1009,16 +1009,15 @@ Edges offered:
 | mis:while_loop->LoopImpliedByOneTest \| wrong rule: Testing one case is enough; Java will repeat the test for the other values by itself. \| right rule: A statement runs once each time control reaches it; repeating a test for many values needs a loop. |
 | mis:while_loop->LoopTerminatingCondition \| wrong rule: For and while loops end when the condition becomes true. \| right rule: A for or while loop ends when its condition becomes false. |
 | mis:while_loop->LoopVariableNotUpdated \| wrong rule: A while loop ends by itself even if nothing in the body changes the variable tested in the condition. \| right rule: If no statement in the body changes a variable in the condition, a condition that was true stays true and the loop never ends. |
-| mis:while_loop->MissingBraces \| wrong rule: Omits braces around a single-statement body of if, for or while. \| right rule: Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later. |
 | mis:while_loop->ProgramEndsAfterLoop \| wrong rule: When a loop finishes the program ends, so code after the loop never runs. \| right rule: When the loop condition becomes false, control continues with the first statement after the loop. |
 | mis:while_loop->SingleIterationInsteadOfLoop \| wrong rule: A task that must be repeated is written once, without a loop, as if one pass were enough. \| right rule: A step that must happen several times (or an unknown number of times) needs a loop such as while or for; code without a loop runs once. |
 | mis:while_loop->WhileStopsMidBody \| wrong rule: The loop stops the moment the condition becomes false, even in the middle of the body. \| right rule: The condition is tested only before each pass, so the whole body finishes before the loop can stop. |
 
 Prune: the model's reply (edge id and score; the kept edges sum to 1):
 ```
-mis:while_loop->LoopBodyAlwaysOnce (0.45), err:while_loop->LoopIgnoresCodeBefore (0.30), mis:while_loop->ProgramEndsAfterLoop (0.25)
+mis:while_loop->LoopBodyAlwaysOnce (0.45), err:while_loop->LoopIgnoresCodeBefore (0.35), mis:while_loop->ProgramEndsAfterLoop (0.20)
 ```
-Kept by pruning: mis:while_loop->LoopBodyAlwaysOnce (0.45), err:while_loop->LoopIgnoresCodeBefore (0.30), mis:while_loop->ProgramEndsAfterLoop (0.25)
+Kept by pruning: mis:while_loop->LoopBodyAlwaysOnce (0.45), err:while_loop->LoopIgnoresCodeBefore (0.35), mis:while_loop->ProgramEndsAfterLoop (0.20)
 
 Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
 | edge |
@@ -1037,8 +1036,8 @@ Parsed labels:
 | edge | label | prune score | confidence | score | clauses | words |
 |---|---|---|---|---|---|---|
 | mis:while_loop->LoopBodyAlwaysOnce | correct | 0.45 | 0.9 | 0.41 | c2, c3 | Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0 |
-| err:while_loop->LoopIgnoresCodeBefore | correct | 0.3 | 0.7 | 0.21 | c2, c3 | Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0 |
-| mis:while_loop->ProgramEndsAfterLoop | correct | 0.25 | 0.8 | 0.2 | c1, c3 | 0; so sum and count are both 0, and 0 divided by 0 is just 0 |
+| err:while_loop->LoopIgnoresCodeBefore | correct | 0.35 | 0.7 | 0.24 | c2, c3 | Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0 |
+| mis:while_loop->ProgramEndsAfterLoop | correct | 0.2 | 0.8 | 0.16 | c1, c3 | 0; so sum and count are both 0, and 0 divided by 0 is just 0 |
 
 #### while_loop, level ways: 24 edges offered
 Edges offered:
@@ -1116,7 +1115,7 @@ Parsed labels:
 
 **Kept on a path at this depth** (best N in tiers: held misconception / broken edge, then held error, then correct / confirmed / shown):
 
-mis:while_loop->LoopBodyAlwaysOnce [correct, tier 2, 0.41], lvl:while_loop@L2#2 [shown, tier 2, 0.30], err:while_loop->LoopIgnoresCodeBefore [correct, tier 2, 0.21]
+mis:while_loop->LoopBodyAlwaysOnce [correct, tier 2, 0.41], lvl:while_loop@L2#2 [shown, tier 2, 0.30], err:while_loop->LoopIgnoresCodeBefore [correct, tier 2, 0.24]
 
 **Clause coverage after this depth:**
 | clause | text | covered by |
@@ -1135,8 +1134,9 @@ Root-cause walk: held on ['division_by_zero', 'sentinel_loop'], broken at ['divi
 - accumulator_pattern: L2 via line_by_line_trace "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
 - sentinel_loop: L2 via one_step_execution "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
 - while_loop: L2 via one_step_execution "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
+- division_by_zero: L0 via error "0; so sum and count are both 0, and 0 divided by 0 is just 0" (root cause carries a held error)
 
-**Stop:** max depth at depth 4; prompts {'prune': 18, 'label': 36}, fresh model calls 0, cache hits 54
+**Stop:** max depth at depth 4; prompts {'prune': 18, 'label': 36}, fresh model calls 1, cache hits 53
 
 ### Held misconceptions
 | concept | misconception | kind | quote | score | shares_evidence_with |
@@ -1158,6 +1158,7 @@ Root-cause walk: held on ['division_by_zero', 'sentinel_loop'], broken at ['divi
 | accumulator_pattern | L2 | line_by_line_trace |  | level_way | Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0 |  | L2 output_prediction |  |
 | sentinel_loop | L2 | one_step_execution |  | level_way | Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0 |  |  |  |
 | while_loop | L2 | one_step_execution |  | level_way | Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0 |  | L2 line_by_line_trace |  |
+| division_by_zero | L0 | error |  | held_error | 0; so sum and count are both 0, and 0 divided by 0 is just 0 | Computes sum / count without checking that count is above 0. |  |  |
 
 Shown ways above L2 that do not count for the level:
 | concept | edge | level | way | confidence | reason | quote |
@@ -1175,7 +1176,15 @@ Ways above L2 the model answered "wrong" (the kind of thing is done, but what is
 | arithmetic_operators | lvl:arithmetic_operators@L3#2 | L3 | relation_to_neighbour | 0.6 | [3] | so sum and count are both 0, and 0 divided by 0 is just 0 |
 | run_time_error | lvl:run_time_error@L4#6 | L4 | diagnose_an_error | 0.85 | [1, 3] | 0; so sum and count are both 0, and 0 divided by 0 is just 0 |
 
-### Overall level: None
+### Overall level: L0
+
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L0**
+
+The L4 check was not run: the overall level is not L3. No model question was asked.
+
+**Final overall level: L0** (decided by: held mistake)
 
 Clause coverage (final):
 | clause | covered by |
@@ -1203,8 +1212,8 @@ Figure 8 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 | 3 | accumulator_pattern | lvl:accumulator_pattern@L2#1 | level | shown | 0.2 | 0.7 | 0.14 | [2, 3] | Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0 |
 | 3 | sentinel_loop | pre:while_loop->sentinel_loop | prerequisite | confirmed | 1.0 | 0.75 | 0.75 | [2] | Nothing was added |
 | 4 | while_loop | mis:while_loop->LoopBodyAlwaysOnce | misconception | correct | 0.45 | 0.9 | 0.405 | [2, 3] | Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0 |
-| 4 | while_loop | err:while_loop->LoopIgnoresCodeBefore | error | correct | 0.3 | 0.7 | 0.21 | [2, 3] | Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0 |
-| 4 | while_loop | mis:while_loop->ProgramEndsAfterLoop | misconception | correct | 0.25 | 0.8 | 0.2 | [1, 3] | 0; so sum and count are both 0, and 0 divided by 0 is just 0 |
+| 4 | while_loop | err:while_loop->LoopIgnoresCodeBefore | error | correct | 0.35 | 0.7 | 0.245 | [2, 3] | Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0 |
+| 4 | while_loop | mis:while_loop->ProgramEndsAfterLoop | misconception | correct | 0.2 | 0.8 | 0.16 | [1, 3] | 0; so sum and count are both 0, and 0 divided by 0 is just 0 |
 | 4 | while_loop | lvl:while_loop@L2#2 | level | shown | 0.4 | 0.75 | 0.3 | [2, 3] | Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0 |
 | 4 | while_loop | lvl:while_loop@L2#0 | level | shown | 0.25 | 0.7 | 0.175 | [2, 3] | Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0 |
 
@@ -1222,12 +1231,12 @@ Figure 8 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 | 3 | accumulator_pattern | lvl:accumulator_pattern@L2#0 | level | shown | 0.21 | [2, 3] |
 | 4 | while_loop | mis:while_loop->LoopBodyAlwaysOnce | misconception | correct | 0.405 | [2, 3] |
 | 4 | while_loop | lvl:while_loop@L2#2 | level | shown | 0.3 | [2, 3] |
-| 4 | while_loop | err:while_loop->LoopIgnoresCodeBefore | error | correct | 0.21 | [2, 3] |
+| 4 | while_loop | err:while_loop->LoopIgnoresCodeBefore | error | correct | 0.245 | [2, 3] |
 
 ## 7. Raw traversal log
 ```
 clauses: 0 | Nothing was added | so sum and count are both 0, and 0 divided by 0 is just 0
-start: BM25 of the answer against each tagged concept: sentinel_loop 18.56 (hits 1), division_by_zero 17.29 (hits 1), compound_assignment 10.91 (hits 1), loop_control 10.71 (hits 1), increment_operators 10.12 (hits 1), while_loop 10.09 (hits 1), integer_division 9.85 (hits 1), arithmetic_operators 9.73 (hits 1), run_time_error 8.85 (hits 1), boolean_expression 8.85 (hits 1), accumulator_pattern 7.23 (hits 1), named_constants 6.20 (hits 1), counter_pattern 5.94 (hits 1), loop_body 5.10 (hits 1), filter 5.02 (hits 1), println 3.63 (hits 1), control_flow 3.55 (hits 1), comparison_operators 3.23 (hits 1), method_call 3.12 (hits 1), standard_input 1.80 (hits 1), stream_model 1.22 (hits 1), api 0.57 (hits 1), input_format 0.53 (hits 1)
+start: BM25 of the answer against each tagged concept: sentinel_loop 19.16 (hits 1), division_by_zero 17.28 (hits 1), compound_assignment 10.90 (hits 1), loop_control 10.69 (hits 1), increment_operators 10.10 (hits 1), integer_division 9.84 (hits 1), arithmetic_operators 9.72 (hits 1), run_time_error 8.84 (hits 1), boolean_expression 8.84 (hits 1), while_loop 8.77 (hits 1), accumulator_pattern 7.22 (hits 1), named_constants 6.20 (hits 1), counter_pattern 5.94 (hits 1), loop_body 5.09 (hits 1), filter 5.02 (hits 1), println 3.62 (hits 1), control_flow 3.55 (hits 1), comparison_operators 3.23 (hits 1), method_call 3.12 (hits 1), standard_input 1.80 (hits 1), stream_model 1.22 (hits 1), api 0.57 (hits 1), input_format 0.53 (hits 1)
 start: chosen sentinel_loop, division_by_zero, compound_assignment
 start concepts (3): sentinel_loop, division_by_zero, compound_assignment
 --- depth 1: current concepts ['sentinel_loop', 'division_by_zero', 'compound_assignment']
@@ -1311,15 +1320,15 @@ start concepts (3): sentinel_loop, division_by_zero, compound_assignment
   clause coverage: c1 <- err:sentinel_loop->AverageWithoutZeroGuard; c2 <- mis:sentinel_loop->SentinelProcessed; c3 <- err:sentinel_loop->AverageWithoutZeroGuard
   not yet read: own edges of while_loop, par:accumulator_pattern~counter_pattern, pre:arithmetic_operators->expression, pre:arithmetic_operators->integer_division, pre:loop_body->accumulator_pattern
 --- depth 4: current concepts ['while_loop'] (closing round: own edges only)
-  while_loop (misconceptions): 19 candidates -> kept mis:while_loop->LoopBodyAlwaysOnce (0.45), err:while_loop->LoopIgnoresCodeBefore (0.30), mis:while_loop->ProgramEndsAfterLoop (0.25)
+  while_loop (misconceptions): 18 candidates -> kept mis:while_loop->LoopBodyAlwaysOnce (0.45), err:while_loop->LoopIgnoresCodeBefore (0.35), mis:while_loop->ProgramEndsAfterLoop (0.20)
     mis:while_loop->LoopBodyAlwaysOnce -> correct (0.41) "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
-    err:while_loop->LoopIgnoresCodeBefore -> correct (0.21) "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
-    mis:while_loop->ProgramEndsAfterLoop -> correct (0.20) "0; so sum and count are both 0, and 0 divided by 0 is just 0"
+    err:while_loop->LoopIgnoresCodeBefore -> correct (0.24) "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
+    mis:while_loop->ProgramEndsAfterLoop -> correct (0.16) "0; so sum and count are both 0, and 0 divided by 0 is just 0"
   while_loop (level ways): 24 candidates -> kept lvl:while_loop@L2#2 (0.40), lvl:while_loop@L4#0 (0.35), lvl:while_loop@L2#0 (0.25)
     lvl:while_loop@L2#2 -> shown (0.30) "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
     lvl:while_loop@L4#0 -> not applied (0.00) ""
     lvl:while_loop@L2#0 -> shown (0.17) "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
-  kept: mis:while_loop->LoopBodyAlwaysOnce [correct, tier 2, 0.41], lvl:while_loop@L2#2 [shown, tier 2, 0.30], err:while_loop->LoopIgnoresCodeBefore [correct, tier 2, 0.21]
+  kept: mis:while_loop->LoopBodyAlwaysOnce [correct, tier 2, 0.41], lvl:while_loop@L2#2 [shown, tier 2, 0.30], err:while_loop->LoopIgnoresCodeBefore [correct, tier 2, 0.24]
   clause coverage: c1 <- err:sentinel_loop->AverageWithoutZeroGuard; c2 <- mis:sentinel_loop->SentinelProcessed; c3 <- err:sentinel_loop->AverageWithoutZeroGuard
   not yet read: par:accumulator_pattern~counter_pattern, pre:arithmetic_operators->expression, pre:arithmetic_operators->integer_division, pre:boolean_expression->while_loop, pre:loop_body->accumulator_pattern, pre:while_loop->loop_body, pre:while_loop->loop_control
   root-cause walk: held on ['division_by_zero', 'sentinel_loop'], broken at ['division_by_zero', 'run_time_error'], prerequisites {'sentinel_loop': ['accumulator_pattern', 'while_loop'], 'division_by_zero': ['arithmetic_operators'], 'expression': ['arithmetic_operators'], 'integer_division': ['arithmetic_operators'], 'compound_assignment': ['assignment'], 'increment_operators': ['assignment', 'loop_control'], 'while_loop': ['boolean_expression'], 'boolean_expression': ['comparison_operators'], 'accumulator_pattern': ['compound_assignment', 'loop_body'], 'assignment': ['declaration'], 'named_constants': ['declaration'], 'run_time_error': ['division_by_zero'], 'comparison_operators': ['expression'], 'method_call': ['expression'], 'counter_pattern': ['increment_operators', 'loop_body'], 'api': ['method_call'], 'filter': ['standard_input'], 'input_format': ['standard_input'], 'control_flow': ['statement'], 'println': ['statement'], 'standard_input': ['stream_model'], 'standard_output': ['stream_model'], 'loop_body': ['while_loop'], 'loop_control': ['while_loop']}
@@ -1327,6 +1336,7 @@ start concepts (3): sentinel_loop, division_by_zero, compound_assignment
   level accumulator_pattern: L2 via line_by_line_trace "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
   level sentinel_loop: L2 via one_step_execution "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
   level while_loop: L2 via one_step_execution "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0"
+  level division_by_zero: L0 via error "0; so sum and count are both 0, and 0 divided by 0 is just 0" (root cause carries a held error)
 ```
 
 ## 8. Full diagnosis JSON
@@ -1339,7 +1349,10 @@ start concepts (3): sentinel_loop, division_by_zero, compound_assignment
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "0",
@@ -1413,9 +1426,18 @@ start concepts (3): sentinel_loop, division_by_zero, compound_assignment
    "also_shown": [
     "L2 line_by_line_trace"
    ]
+  },
+  "division_by_zero": {
+   "level": "L0",
+   "way": "error",
+   "error": "AverageWithoutZeroGuard",
+   "quote": "0; so sum and count are both 0, and 0 divided by 0 is just 0",
+   "edge": "err:division_by_zero->AverageWithoutZeroGuard",
+   "rule": "Computes sum / count without checking that count is above 0.",
+   "source": "held_error"
   }
  },
- "overall_level": null,
+ "overall_level": "L0",
  "paths": [
   {
    "depth": 1,
@@ -1638,8 +1660,8 @@ start concepts (3): sentinel_loop, division_by_zero, compound_assignment
    ],
    "quote": "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0",
    "confidence": 0.7,
-   "prune_score": 0.3,
-   "score": 0.21,
+   "prune_score": 0.35,
+   "score": 0.245,
    "logic": "Initializes the flag before the loop so that the loop condition is already false, and the loop body never runs.",
    "twin_logic": "A while loop tests its condition before the first pass: if the values set before the loop make the condition false, the body never runs.",
    "role": "primary"
@@ -1920,8 +1942,8 @@ start concepts (3): sentinel_loop, division_by_zero, compound_assignment
    ],
    "quote": "Nothing was added; so sum and count are both 0, and 0 divided by 0 is just 0",
    "confidence": 0.7,
-   "prune_score": 0.3,
-   "score": 0.21,
+   "prune_score": 0.35,
+   "score": 0.245,
    "logic": "Initializes the flag before the loop so that the loop condition is already false, and the loop body never runs.",
    "twin_logic": "A while loop tests its condition before the first pass: if the values set before the loop make the condition false, the body never runs.",
    "role": "primary"
@@ -1939,8 +1961,8 @@ start concepts (3): sentinel_loop, division_by_zero, compound_assignment
    ],
    "quote": "0; so sum and count are both 0, and 0 divided by 0 is just 0",
    "confidence": 0.8,
-   "prune_score": 0.25,
-   "score": 0.2,
+   "prune_score": 0.2,
+   "score": 0.16,
    "logic": "When a loop finishes the program ends, so code after the loop never runs.",
    "twin_logic": "When the loop condition becomes false, control continues with the first statement after the loop.",
    "role": "primary"
@@ -1994,8 +2016,8 @@ start concepts (3): sentinel_loop, division_by_zero, compound_assignment
  "unexplained_clauses": [],
  "stop_reason": "max depth",
  "depth_reached": 4,
- "llm_calls": 0,
- "llm_cache_hits": 54,
+ "llm_calls": 1,
+ "llm_cache_hits": 53,
  "llm_calls_by_step": {
   "prune": 18,
   "label": 36
@@ -2097,6 +2119,25 @@ start concepts (3): sentinel_loop, division_by_zero, compound_assignment
     "reason": "confidence 0.60 is not above 0.60"
    }
   ]
+ },
+ "overall_level_stage7": "L0",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "accumulator_pattern": "L2",
+   "division_by_zero": "L0",
+   "sentinel_loop": "L2",
+   "while_loop": "L2"
+  },
+  "shares": {
+   "L0": 0.25,
+   "L2": 0.75
+  },
+  "coherent": false,
+  "largest_share": "L2",
+  "base_level": "L0",
+  "decided_by": "held mistake",
+  "l4_check": "not run"
  }
 }
 ```

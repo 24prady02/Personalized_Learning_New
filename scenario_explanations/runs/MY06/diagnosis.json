@@ -6,7 +6,10 @@
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "It prints 1, then 3, then 6",
@@ -48,7 +51,7 @@
    "misconception": "ForLoopPartSkipped",
    "shadow_of": "mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime",
    "quote": "sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
-   "score": 0.18
+   "score": 0.21
   }
  ],
  "broken_edges": [
@@ -61,13 +64,13 @@
   {
    "edge": "pre:for_loop->loop_body",
    "quote": "It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
-   "score": 0.68,
+   "score": 0.51,
    "consequence_of": "mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime"
   },
   {
    "edge": "pre:loop_control->for_loop",
    "quote": "sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
-   "score": 0.36,
+   "score": 0.06,
    "consequence_of": "mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime"
   }
  ],
@@ -136,6 +139,25 @@
   },
   {
    "depth": 1,
+   "source": "for_loop",
+   "edge": "mis:for_loop->ForLoopPartSkipped",
+   "target": "ForLoopPartSkipped",
+   "kind": "misconception",
+   "label": "held",
+   "clauses": [
+    2,
+    3
+   ],
+   "quote": "sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
+   "confidence": 0.6,
+   "prune_score": 0.35,
+   "score": 0.21,
+   "logic": "A pass of a loop may leave out one of its parts (the condition test, the body, the update, or the initialization).",
+   "twin_logic": "Each pass of a for loop runs test, then body, then update, every time; the initialization runs once, at the start.",
+   "role": "primary"
+  },
+  {
+   "depth": 1,
    "source": "loop_control",
    "edge": "mis:loop_control->ForLoopPartSkipped",
    "target": "ForLoopPartSkipped",
@@ -152,25 +174,6 @@
    "logic": "A pass of a loop may leave out one of its parts (the condition test, the body, the update, or the initialization).",
    "twin_logic": "Each pass of a for loop runs test, then body, then update, every time; the initialization runs once, at the start.",
    "role": "context"
-  },
-  {
-   "depth": 1,
-   "source": "for_loop",
-   "edge": "mis:for_loop->ForLoopPartSkipped",
-   "target": "ForLoopPartSkipped",
-   "kind": "misconception",
-   "label": "held",
-   "clauses": [
-    2,
-    3
-   ],
-   "quote": "sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
-   "confidence": 0.6,
-   "prune_score": 0.3,
-   "score": 0.18,
-   "logic": "A pass of a loop may leave out one of its parts (the condition test, the body, the update, or the initialization).",
-   "twin_logic": "Each pass of a for loop runs test, then body, then update, every time; the initialization runs once, at the start.",
-   "role": "primary"
   },
   {
    "depth": 2,
@@ -206,17 +209,17 @@
    ],
    "quote": "It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
    "confidence": 0.85,
-   "prune_score": 0.8,
-   "score": 0.68,
+   "prune_score": 0.6000000000000001,
+   "score": 0.51,
    "logic": "The statements in braces after the for header are the loop body; they run once on every pass, between the test and the increment, exactly as in a while loop.",
    "twin_logic": null,
    "consequence_of": "mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime"
   },
   {
    "depth": 2,
-   "source": "loop_control",
+   "source": "for_loop",
    "edge": "pre:loop_control->for_loop",
-   "target": "for_loop",
+   "target": "loop_control",
    "kind": "prerequisite",
    "label": "broken",
    "clauses": [
@@ -225,8 +228,8 @@
    ],
    "quote": "sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
    "confidence": 0.6,
-   "prune_score": 0.6,
-   "score": 0.36,
+   "prune_score": 0.10000000000000002,
+   "score": 0.06,
    "logic": "The for header is exactly the three control slots, and the body runs after the test and before the update on each pass.",
    "twin_logic": null,
    "consequence_of": "mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime"
@@ -479,8 +482,8 @@
    ],
    "quote": "sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
    "confidence": 0.6,
-   "prune_score": 0.3,
-   "score": 0.18,
+   "prune_score": 0.35,
+   "score": 0.21,
    "logic": "A pass of a loop may leave out one of its parts (the condition test, the body, the update, or the initialization).",
    "twin_logic": "Each pass of a for loop runs test, then body, then update, every time; the initialization runs once, at the start.",
    "role": "primary"
@@ -507,9 +510,29 @@
   },
   {
    "depth": 2,
-   "source": "loop_control",
+   "source": "for_loop",
+   "edge": "pre:for_loop->loop_body",
+   "target": "loop_body",
+   "kind": "prerequisite",
+   "label": "broken",
+   "clauses": [
+    1,
+    2,
+    3
+   ],
+   "quote": "It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
+   "confidence": 0.85,
+   "prune_score": 0.6000000000000001,
+   "score": 0.51,
+   "logic": "The statements in braces after the for header are the loop body; they run once on every pass, between the test and the increment, exactly as in a while loop.",
+   "twin_logic": null,
+   "consequence_of": "mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime"
+  },
+  {
+   "depth": 2,
+   "source": "for_loop",
    "edge": "pre:loop_control->for_loop",
-   "target": "for_loop",
+   "target": "loop_control",
    "kind": "prerequisite",
    "label": "broken",
    "clauses": [
@@ -518,8 +541,8 @@
    ],
    "quote": "sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
    "confidence": 0.6,
-   "prune_score": 0.6,
-   "score": 0.36,
+   "prune_score": 0.10000000000000002,
+   "score": 0.06,
    "logic": "The for header is exactly the three control slots, and the body runs after the test and before the update on each pass.",
    "twin_logic": null,
    "consequence_of": "mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime"
@@ -537,8 +560,8 @@
    ],
    "quote": "It prints 1, then 3, then 6; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
    "confidence": 0.6,
-   "prune_score": 0.25,
-   "score": 0.15,
+   "prune_score": 0.7,
+   "score": 0.42,
    "logic": "The init, condition and update all act on the loop variable: the init sets it, the condition tests it, the update changes it.",
    "twin_logic": null
   },
@@ -554,30 +577,10 @@
    ],
    "quote": "so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
    "confidence": 0.55,
-   "prune_score": 0.15,
-   "score": 0.0825,
+   "prune_score": 0.3,
+   "score": 0.165,
    "logic": "The loop update i = i + 1 comes first; ++ (and +=) are then introduced as shorthand for that update.",
    "twin_logic": null
-  },
-  {
-   "depth": 2,
-   "source": "for_loop",
-   "edge": "pre:for_loop->loop_body",
-   "target": "loop_body",
-   "kind": "prerequisite",
-   "label": "broken",
-   "clauses": [
-    1,
-    2,
-    3
-   ],
-   "quote": "It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
-   "confidence": 0.85,
-   "prune_score": 0.8,
-   "score": 0.68,
-   "logic": "The statements in braces after the for header are the loop body; they run once on every pass, between the test and the increment, exactly as in a while loop.",
-   "twin_logic": null,
-   "consequence_of": "mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime"
   },
   {
    "depth": 3,
@@ -758,8 +761,8 @@
  "unexplained_clauses": [],
  "stop_reason": "sufficient",
  "depth_reached": 4,
- "llm_calls": 0,
- "llm_cache_hits": 44,
+ "llm_calls": 2,
+ "llm_cache_hits": 42,
  "llm_calls_by_step": {
   "prune": 15,
   "label": 29
@@ -792,5 +795,24 @@
    }
   ],
   "not_counted": []
+ },
+ "overall_level_stage7": "L0",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "accumulator_pattern": "L0",
+   "loop_body": "L0",
+   "loop_control": "L2",
+   "loop_variable": "L2"
+  },
+  "shares": {
+   "L0": 0.5,
+   "L2": 0.5
+  },
+  "coherent": false,
+  "largest_share": "L0",
+  "base_level": "L0",
+  "decided_by": "held mistake",
+  "l4_check": "not run"
  }
 }

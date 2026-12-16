@@ -9,7 +9,8 @@ Output: data/processed/<sid>_diagnosis.json.
     python src/traverse.py --all                      # every scenario in the file
 
 The LLM is used in two places only: edge pruning (replaceable by BM25 / sentence-BERT) and edge labelling. Start
-concepts, the stop decision and the levels are read from the graph by rule.
+concepts, the stop decision and the levels are read from the graph by rule. (The trial setting --l4-after-l3 takes the
+L4 ways out of the walk; L4 is then one more question, asked once per answer after the overall level: l4_check.py.)
 
 Part 1 builds lookups from G (ToG's SPARQL server); each way of a has_level edge becomes an edge of its own
 (lvl:<concept>@<L>#i, logic = the way's exact rule), so levels are searched like everything else. Part 2 splits the
@@ -56,9 +57,13 @@ DEFAULT_TRAVERSAL = {
     "rule_fixes": False,  # trial: two corrections to the rules of Stages 4 and 6 (see traverse())
     "label_v3": False,    # trial: stricter Stage 3 questions (see traverse())
     "level_min_conf": 0.60,   # level_v2: a way above L2 counts only with a confidence above this
+    "l4_after_l3": False,     # trial: no L4 way in the walk; L4 is a check after the overall level is L3 (see l4_check.py)
+    "l4_as_l3": False,        # l4_after_l3, variant: the L4 ways stay in the walk, but a shown L4 way counts as a way at L3
+    "l4_check": "way",        # l4_after_l3: the form of the check, "way" (one question per answer) or "clause" (one per candidate clause)
 }
 
 STEPS = ("prune", "label")   # the only places the model is asked
+STEPS_L4 = STEPS + ("l4_check",)   # setting l4_after_l3: a third place, asked once per answer after the overall level (l4_check.py)
 
 
 # ====================================================================== LLM client
@@ -167,7 +172,7 @@ def sbert_scores(query: str, docs: list[str]) -> list[float]:
 # ====================================================================== Part 1: lookups from G
 
 class Graph:
-    def __init__(self, sg: dict[str, Any]):
+    def __init__(self, sg: dict[str, Any], skip_l4: bool = False):
         self.sg = sg
         self.concepts = {c["id"]: c for c in sg["concepts"]}
         self.mis_by_concept: dict[str, list[dict]] = defaultdict(list)       # lookup 1
@@ -196,6 +201,8 @@ class Graph:
         self.ways_by_concept: dict[str, list[dict]] = defaultdict(list)
         for le in sorted(sg["level_edges"], key=lambda x: (x["source"], x["level"])):
             rec = self.levels.get(le["target"], {})
+            if skip_l4 and le["level"] == "L4":
+                continue   # setting l4_after_l3: the walk labels L0-L3 only; L4 is checked after the overall level
             for i, w in enumerate(le.get("ways") or []):
                 if (w.get("way") or "") == "misconception":
                     continue
@@ -499,7 +506,15 @@ def parse_label_set(reply: str, valid: set[str], allowed: tuple[str, ...], n_cla
 # ====================================================================== the traversal
 
 def traverse(sg: dict[str, Any], sc: dict[str, Any], cfg: dict[str, Any], llm: LLM | None = None, log: list[str] | None = None) -> dict[str, Any]:
-    g = Graph(sg)
+    # Trial setting l4_after_l3 (default off). When on, no L4 way is offered in the walk, so every concept ends at none,
+    # L0, L1, L2 or L3 (and the L4 ways no longer take places in the prune). L4 is then a check made once per answer,
+    # after the overall level and only when that level is L3: overall_level.py --l4-after-l3 and l4_check.py.
+    # Variant l4_as_l3 (needs l4_after_l3): the L4 ways stay in the walk and are labelled as before, but a shown L4 way
+    # counts as a way at L3. The graph has "predict a change", "diagnose an error" and "transfer" only at L4; without them
+    # a good prediction or diagnosis has no way at L3 that describes it. No concept goes above L3 in either variant.
+    after_l3 = bool(cfg.get("l4_after_l3", False))
+    as_l3 = after_l3 and bool(cfg.get("l4_as_l3", False))
+    g = Graph(sg, skip_l4=after_l3 and not as_l3)
     N, D = int(cfg.get("width", 3)), int(cfg.get("depth", 3))
     prune_tool = cfg.get("prune_tools", "llm")
     llm = llm or LLM(cfg)
@@ -541,6 +556,10 @@ def traverse(sg: dict[str, Any], sc: dict[str, Any], cfg: dict[str, Any], llm: L
     min_conf = float(cfg.get("level_min_conf", 0.60))
     if lv2:
         settings["level_v2"] = True
+    if after_l3:
+        settings["l4_after_l3"] = True
+    if as_l3:
+        settings["l4_as_l3"] = True
     wrong_ways: list[dict[str, Any]] = []     # level_v2: ways the model answered "wrong"
     not_counted: list[dict[str, Any]] = []    # level_v2: shown ways left out of the level, with the reason
 
@@ -929,6 +948,9 @@ def traverse(sg: dict[str, Any], sc: dict[str, Any], cfg: dict[str, Any], llm: L
                                         "quote": c["quote"], "confidence": c["confidence"], "reason": why})
                     log.append(f"  level way {c['edge']} not counted: {why}")
                     continue
+            if as_l3 and c["level"] == "L4":
+                # l4_as_l3: the evidence record keeps the way as the graph has it; the copy counted for the level is at L3
+                c = {**c, "level": "L3", "graph_level": "L4"}
             shown_ev[c["source"]].append(c)
     touched = sorted({c["source"] for c in evidence} | {c["target"] for c in evidence if c["kind"] not in ("misconception", "error", "level")})
     levels: dict[str, dict[str, Any]] = {}
@@ -1034,9 +1056,13 @@ def main(argv=None) -> None:
     ap.add_argument("--level-v2", action="store_true", default=bool(tcfg.get("level_v2")), help="trial: the changed per-concept levels")
     ap.add_argument("--label-v3", action="store_true", default=bool(tcfg.get("label_v3")), help="trial: stricter Stage 3 questions")
     ap.add_argument("--rule-fixes", action="store_true", default=bool(tcfg.get("rule_fixes")), help="trial: two corrections to the rules of Stages 4 and 6")
+    ap.add_argument("--l4-after-l3", action=argparse.BooleanOptionalAction, default=bool(tcfg.get("l4_after_l3")),
+                    help="no concept above L3 in the walk; L4 is checked after the overall level (overall_level.py, l4_check.py)")
+    ap.add_argument("--l4-as-l3", action=argparse.BooleanOptionalAction, default=bool(tcfg.get("l4_as_l3")),
+                    help="with --l4-after-l3: the L4 ways stay in the walk and a shown L4 way counts as L3")
     a = ap.parse_args(argv)
-    tcfg.update(prune_tools=a.prune_tools, backend=a.backend, model=a.model, width=a.width, depth=a.depth, stage3_v2=a.stage3_v2, level_v2=a.level_v2,
-                rule_fixes=a.rule_fixes, label_v3=a.label_v3)
+    tcfg.update(l4_as_l3=a.l4_as_l3, prune_tools=a.prune_tools, backend=a.backend, model=a.model, width=a.width, depth=a.depth, stage3_v2=a.stage3_v2, level_v2=a.level_v2,
+                rule_fixes=a.rule_fixes, label_v3=a.label_v3, l4_after_l3=a.l4_after_l3)
     tag = f".{a.tag}" if a.tag else ""
 
     scenarios = {s["id"]: s for s in load_scenarios(a.scenarios)}

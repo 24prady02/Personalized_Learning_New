@@ -56,6 +56,6 @@ start concepts (3): for_loop, loop_body, control_flow
   not yet read: pre:statement->println
   root-cause walk: held on [], broken at [], prerequisites {'increment_operators': ['assignment', 'loop_control'], 'boolean_expression': ['comparison_operators'], 'comparison_operators': ['expression'], 'loop_body': ['for_loop'], 'for_loop': ['loop_control'], 'loop_control': ['loop_variable'], 'control_flow': ['statement'], 'println': ['statement']}
   level control_flow: L3 via relation_to_neighbour "Without braces a for loop repeats only the one statement right after its header; The indentation does not matter; so the println lines are not part of the loop"
-  level for_loop: L4 via diagnose_an_error "Without braces a for loop repeats only the one statement right after its header; The indentation does not matter; so the println lines are not part of the loop"
-  level loop_body: L4 via diagnose_an_error "Without braces a for loop repeats only the one statement right after its header; The indentation does not matter; so the println lines are not part of the loop"
+  level for_loop: L3 via diagnose_an_error "Without braces a for loop repeats only the one statement right after its header; The indentation does not matter; so the println lines are not part of the loop"
+  level loop_body: L3 via diagnose_an_error "Without braces a for loop repeats only the one statement right after its header; The indentation does not matter; so the println lines are not part of the loop"
   level statement: L3 via relation_to_neighbour "Without braces a for loop repeats only the one statement right after its header; The indentation does not matter; so the println lines are not part of the loop"

@@ -58,7 +58,7 @@ Which code text tagged which concept (a generic concept fires on almost any Java
 | running_extreme | False | pattern | 'max = a[0];' | 2 |
 | statement | True | pattern | ';' | 1 |
 
-G: 23 concept nodes (4 generic), 23 concept edges, 171 misconception / error edges, 119 misconception / error nodes, 115 level nodes, 188 level-misconception links, 1 connected piece(s).
+G: 23 concept nodes (4 generic), 23 concept edges, 169 misconception / error edges, 118 misconception / error nodes, 115 level nodes, 188 level-misconception links, 1 connected piece(s).
 
 Concept edges of G (the links the walk can read; `pre:` = prerequisite A -> B, `par:` = parallel):
 | edge | type | rule (logic) |
@@ -101,8 +101,8 @@ Misconception / error edges per concept (count), and level ways per concept (cou
 | data_structure | 0 | 11 |
 | data_type | 2 | 14 |
 | expression | 8 | 19 |
-| for_loop | 21 | 24 |
-| if_statement | 22 | 19 |
+| for_loop | 20 | 24 |
+| if_statement | 21 | 19 |
 | increment_operators | 5 | 16 |
 | indexing | 8 | 21 |
 | length_field | 2 | 15 |
@@ -132,7 +132,7 @@ The answer split into clauses (at sentence ends, ';', and before 'because' / 'so
 
 start: generic concepts whose tagging text occurs in the answer: assignment, expression
 
-start: BM25 of the answer against each tagged concept: array_traversal 46.70 (hits 2), loop_control 38.22 (hits 1), indexing 37.85 (hits 1), for_loop 36.44 (hits 1), array_declaration 33.48 (hits 1), loop_body 32.73 (hits 1), control_flow 31.56 (hits 1), if_statement 27.80 (hits 1), loop_variable 26.16 (hits 1), length_field 25.73 (hits 1), increment_operators 24.24 (hits 1), array_initializer 22.61 (hits 1), array_bounds 22.58 (hits 1), assignment 22.41 (hits 1), loop_scope 20.42 (hits 1), println 17.47 (hits 1), boolean_expression 16.88 (hits 2), expression 15.02 (hits 2), comparison_operators 13.70 (hits 1), running_extreme 12.95 (hits 2), data_structure 5.63 (hits 1)
+start: BM25 of the answer against each tagged concept: array_traversal 46.61 (hits 2), loop_control 38.11 (hits 1), indexing 37.79 (hits 1), for_loop 36.11 (hits 1), array_declaration 33.42 (hits 1), loop_body 32.77 (hits 1), control_flow 31.77 (hits 1), if_statement 28.17 (hits 1), loop_variable 26.10 (hits 1), length_field 25.69 (hits 1), increment_operators 24.19 (hits 1), array_initializer 22.58 (hits 1), assignment 22.57 (hits 1), array_bounds 22.56 (hits 1), loop_scope 20.39 (hits 1), println 17.42 (hits 1), boolean_expression 16.83 (hits 2), expression 15.15 (hits 2), comparison_operators 13.67 (hits 1), running_extreme 12.94 (hits 2), data_structure 5.62 (hits 1)
 
 start: chosen array_traversal, loop_control, indexing
 
@@ -506,7 +506,7 @@ mis:loop_control->OffByOneBound [correct, tier 2, 0.41], mis:indexing->ArrayInde
 | c6 | because a[0] is already in max, and i < a.length stops at the last index without going past the end | mis:array_traversal->IdiomOverridesCode |
 | c7 | For any array, this code prints its largest element | err:array_traversal->EarlyReturnInLoop |
 
-**Uncovered clauses bring in (BM25 of the uncovered clauses against unvisited concepts):** control_flow (6.15), loop_variable (5.32), for_loop (5.22)
+**Uncovered clauses bring in (BM25 of the uncovered clauses against unvisited concepts):** control_flow (6.13), loop_variable (5.30), for_loop (5.28)
 
 **Graph check, not yet read (the walk may not stop while these remain):** own edges of control_flow, own edges of for_loop, own edges of loop_variable, pre:array_initializer->indexing, pre:array_traversal->running_extreme, pre:for_loop->array_traversal, pre:indexing->array_bounds, pre:indexing->array_traversal, pre:length_field->array_traversal, pre:loop_control->for_loop, pre:loop_control->increment_operators, pre:loop_variable->loop_control
 
@@ -876,7 +876,7 @@ Parsed labels:
 | lvl:loop_variable@L3#2 | shown | 0.35 | 0.7 | 0.24 | c3, c5, c6 | The loop then looks at every later element and, whenever one is bigger than max, max takes its value; The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end |
 | lvl:loop_variable@L2#1 | shown | 0.25 | 0.7 | 0.17 | c5, c6 | The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end |
 
-#### for_loop, misconceptions: 21 edges offered
+#### for_loop, misconceptions: 20 edges offered
 Edges offered:
 | edge |
 |---|
@@ -897,36 +897,35 @@ Edges offered:
 | mis:for_loop->LoopHeaderIsEquations \| wrong rule: The initialization, condition and update of a for header are equations that all hold at the same time. \| right rule: The three header parts are statements run at different moments: init once, then condition test, body, update, repeated. |
 | mis:for_loop->LoopImpliedByOneTest \| wrong rule: Testing one case is enough; Java will repeat the test for the other values by itself. \| right rule: A statement runs once each time control reaches it; repeating a test for many values needs a loop. |
 | mis:for_loop->LoopStepAlwaysOne \| wrong rule: A loop variable always goes up or down by 1, whatever the update says (so i = i - 4 is read as i--). \| right rule: The loop variable changes exactly as the update expression says (i += 2, i = i - 4, i *= 2, ...). |
-| mis:for_loop->MissingBraces \| wrong rule: Omits braces around a single-statement body of if, for or while. \| right rule: Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later. |
 | mis:for_loop->ProgramEndsAfterLoop \| wrong rule: When a loop finishes the program ends, so code after the loop never runs. \| right rule: When the loop condition becomes false, control continues with the first statement after the loop. |
 | mis:for_loop->ReturnDoesNotExitLoop \| wrong rule: A return inside a loop does not end the loop; it sets a value each pass (the last one is returned) or returns several values. \| right rule: When return executes, the method ends at once, so the loop stops on that pass. |
 | mis:for_loop->SingleIterationInsteadOfLoop \| wrong rule: A task that must be repeated is written once, without a loop, as if one pass were enough. \| right rule: A step that must happen several times (or an unknown number of times) needs a loop such as while or for; code without a loop runs once. |
 
 Prune: the model's reply (edge id and score; the kept edges sum to 1):
 ```
-err:for_loop->WrongIterationCount (0.40), mis:for_loop->IdiomOverridesCode (0.35), mis:for_loop->ForIsConditional (0.25)
+mis:for_loop->IdiomOverridesCode (0.45), err:for_loop->WrongIterationCount (0.35), mis:for_loop->ForIsConditional (0.20)
 ```
-Kept by pruning: err:for_loop->WrongIterationCount (0.40), mis:for_loop->IdiomOverridesCode (0.35), mis:for_loop->ForIsConditional (0.25)
+Kept by pruning: mis:for_loop->IdiomOverridesCode (0.45), err:for_loop->WrongIterationCount (0.35), mis:for_loop->ForIsConditional (0.20)
 
 Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
 | edge |
 |---|
-| err:for_loop->WrongIterationCount \| wrong rule: Updates the loop counter so that the loop runs the wrong number of times. \| right rule: The init, test and update together decide the number of passes; trace them to check the count. |
 | mis:for_loop->IdiomOverridesCode \| wrong rule: An array loop processes the whole array from index 0 to length-1 and increments its index at the end of the body, whatever the code says. \| right rule: The loop visits exactly the indices that its initialisation, guard and update produce, in the order in which its statements are written. |
+| err:for_loop->WrongIterationCount \| wrong rule: Updates the loop counter so that the loop runs the wrong number of times. \| right rule: The init, test and update together decide the number of passes; trace them to check the count. |
 | mis:for_loop->ForIsConditional \| wrong rule: The body of a for statement executes at most once. \| right rule: The body of a for statement runs once for every pass on which the condition is true, which can be many times. |
 Model's reply:
 ```
-err:for_loop->WrongIterationCount | correct | clauses: 5, 6 | confidence: 0.85
 mis:for_loop->IdiomOverridesCode | correct | clauses: 5, 6 | confidence: 0.85
-mis:for_loop->ForIsConditional | correct | clauses: 3, 4 | confidence: 0.85
+err:for_loop->WrongIterationCount | correct | clauses: 3, 6 | confidence: 0.8
+mis:for_loop->ForIsConditional | correct | clauses: 3 | confidence: 0.85
 ```
 
 Parsed labels:
 | edge | label | prune score | confidence | score | clauses | words |
 |---|---|---|---|---|---|---|
-| err:for_loop->WrongIterationCount | correct | 0.4 | 0.85 | 0.34 | c5, c6 | The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end |
-| mis:for_loop->IdiomOverridesCode | correct | 0.35 | 0.85 | 0.3 | c5, c6 | The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end |
-| mis:for_loop->ForIsConditional | correct | 0.25 | 0.85 | 0.21 | c3, c4 | The loop then looks at every later element and, whenever one is bigger than max, max takes its value; so after 8 it never changes |
+| mis:for_loop->IdiomOverridesCode | correct | 0.45 | 0.85 | 0.38 | c5, c6 | The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end |
+| err:for_loop->WrongIterationCount | correct | 0.35 | 0.8 | 0.28 | c3, c6 | The loop then looks at every later element and, whenever one is bigger than max, max takes its value; because a[0] is already in max, and i < a.length stops at the last index without going past the end |
+| mis:for_loop->ForIsConditional | correct | 0.2 | 0.85 | 0.17 | c3 | The loop then looks at every later element and, whenever one is bigger than max, max takes its value |
 
 #### for_loop, level ways: 24 edges offered
 Edges offered:
@@ -1458,6 +1457,20 @@ Shown ways above L2 that do not count for the level:
 
 ### Overall level: L3
 
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L3**
+
+The base level is L3, so the answer is checked once against the question. Scope of the question (what the code and the question contain): concepts array_bounds, array_declaration, array_initializer, array_traversal, assignment, block, boolean_expression, comparison_operators, control_flow, data_structure, data_type, declaration, expression, for_loop, identifier, if_statement, increment_operators, indexing, int, length_field, literal, loop_body, loop_control, loop_scope, loop_variable, primitive_type, print, println, running_extreme, standard_output, statement, variable; code elements `( ) ++ , . ; < = > System [ ] a for i if int length max out println { }`
+
+Rules pick the clauses that hold something new to the code and the question (a code token or construct, a concept named by its exact name or a code token, an input condition, a generalization). Each such clause is put to the model once: is it the task, or does it go beyond the question and the program? One clause confirmed as beyond gives L4.
+
+| clause | text | new in it (rules) | model's reply | counts for L4 |
+|---|---|---|---|---|
+| c3 | The loop then looks at every later element and, whenever one is bigger than max, max takes its value | input condition whenever one is bigger than; generalization whenever | the task | no |
+
+**Final overall level: L3** (decided by: largest share)
+
 Clause coverage (final):
 | clause | covered by |
 |---|---|
@@ -1510,9 +1523,9 @@ Figure 7 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 | 2 | loop_variable | lvl:loop_variable@L3#0 | level | shown | 0.4 | 0.6 | 0.24 | [5, 6] | The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end |
 | 2 | loop_variable | lvl:loop_variable@L3#2 | level | shown | 0.35 | 0.7 | 0.245 | [3, 5, 6] | The loop then looks at every later element and, whenever one is bigger than max, max takes its value; The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end |
 | 2 | loop_variable | lvl:loop_variable@L2#1 | level | shown | 0.25 | 0.7 | 0.175 | [5, 6] | The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end |
-| 2 | for_loop | err:for_loop->WrongIterationCount | error | correct | 0.4 | 0.85 | 0.34 | [5, 6] | The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end |
-| 2 | for_loop | mis:for_loop->IdiomOverridesCode | misconception | correct | 0.35 | 0.85 | 0.2975 | [5, 6] | The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end |
-| 2 | for_loop | mis:for_loop->ForIsConditional | misconception | correct | 0.25 | 0.85 | 0.2125 | [3, 4] | The loop then looks at every later element and, whenever one is bigger than max, max takes its value; so after 8 it never changes |
+| 2 | for_loop | mis:for_loop->IdiomOverridesCode | misconception | correct | 0.45 | 0.85 | 0.3825 | [5, 6] | The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end |
+| 2 | for_loop | err:for_loop->WrongIterationCount | error | correct | 0.35 | 0.8 | 0.28 | [3, 6] | The loop then looks at every later element and, whenever one is bigger than max, max takes its value; because a[0] is already in max, and i < a.length stops at the last index without going past the end |
+| 2 | for_loop | mis:for_loop->ForIsConditional | misconception | correct | 0.2 | 0.85 | 0.17 | [3] | The loop then looks at every later element and, whenever one is bigger than max, max takes its value |
 | 2 | for_loop | lvl:for_loop@L3#2 | level | shown | 0.5 | 0.8 | 0.4 | [5, 6] | The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end |
 | 2 | for_loop | lvl:for_loop@L3#8 | level | shown | 0.25 | 0.8 | 0.2 | [3, 7] | The loop then looks at every later element and, whenever one is bigger than max, max takes its value; For any array, this code prints its largest element |
 | 3 | array_bounds | mis:array_bounds->OffByOneBound | misconception | correct | 0.85 | 0.85 | 0.7225 | [6] | because a[0] is already in max, and i < a.length stops at the last index without going past the end |
@@ -1543,7 +1556,7 @@ Figure 7 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 ```
 clauses: It prints 8 | max starts as the first element, 3 | The loop then looks at every later element and, whenever one is bigger than max, max takes its value | so after 8 it never changes | The loop starts at i = 1 | because a[0] is already in max, and i < a.length stops at the last index without going past the end | For any array, this code prints its largest element
 start: generic concepts whose tagging text occurs in the answer: assignment, expression
-start: BM25 of the answer against each tagged concept: array_traversal 46.70 (hits 2), loop_control 38.22 (hits 1), indexing 37.85 (hits 1), for_loop 36.44 (hits 1), array_declaration 33.48 (hits 1), loop_body 32.73 (hits 1), control_flow 31.56 (hits 1), if_statement 27.80 (hits 1), loop_variable 26.16 (hits 1), length_field 25.73 (hits 1), increment_operators 24.24 (hits 1), array_initializer 22.61 (hits 1), array_bounds 22.58 (hits 1), assignment 22.41 (hits 1), loop_scope 20.42 (hits 1), println 17.47 (hits 1), boolean_expression 16.88 (hits 2), expression 15.02 (hits 2), comparison_operators 13.70 (hits 1), running_extreme 12.95 (hits 2), data_structure 5.63 (hits 1)
+start: BM25 of the answer against each tagged concept: array_traversal 46.61 (hits 2), loop_control 38.11 (hits 1), indexing 37.79 (hits 1), for_loop 36.11 (hits 1), array_declaration 33.42 (hits 1), loop_body 32.77 (hits 1), control_flow 31.77 (hits 1), if_statement 28.17 (hits 1), loop_variable 26.10 (hits 1), length_field 25.69 (hits 1), increment_operators 24.19 (hits 1), array_initializer 22.58 (hits 1), assignment 22.57 (hits 1), array_bounds 22.56 (hits 1), loop_scope 20.39 (hits 1), println 17.42 (hits 1), boolean_expression 16.83 (hits 2), expression 15.15 (hits 2), comparison_operators 13.67 (hits 1), running_extreme 12.94 (hits 2), data_structure 5.62 (hits 1)
 start: chosen array_traversal, loop_control, indexing
 start concepts (3): array_traversal, loop_control, indexing
 --- depth 1: current concepts ['array_traversal', 'loop_control', 'indexing']
@@ -1573,7 +1586,7 @@ start concepts (3): array_traversal, loop_control, indexing
     lvl:indexing@L2#1 -> shown (0.17) "max starts as the first element, 3"
   kept: mis:loop_control->OffByOneBound [correct, tier 2, 0.41], mis:indexing->ArrayIndexStartsAtOne [correct, tier 2, 0.37], mis:array_traversal->IdiomOverridesCode [correct, tier 2, 0.36]
   clause coverage: c1 uncovered; c2 <- mis:indexing->ArrayIndexStartsAtOne; c3 <- err:array_traversal->EarlyReturnInLoop; c4 uncovered; c5 <- mis:array_traversal->IdiomOverridesCode; c6 <- mis:array_traversal->IdiomOverridesCode; c7 <- err:array_traversal->EarlyReturnInLoop
-  uncovered clauses bring in: control_flow (6.15), loop_variable (5.32), for_loop (5.22)
+  uncovered clauses bring in: control_flow (6.13), loop_variable (5.30), for_loop (5.28)
   not yet read: own edges of control_flow, own edges of for_loop, own edges of loop_variable, pre:array_initializer->indexing, pre:array_traversal->running_extreme, pre:for_loop->array_traversal, pre:indexing->array_bounds, pre:indexing->array_traversal, pre:length_field->array_traversal, pre:loop_control->for_loop, pre:loop_control->increment_operators, pre:loop_variable->loop_control
 --- depth 2: current concepts ['array_traversal', 'loop_control', 'indexing', 'control_flow', 'loop_variable', 'for_loop']
   array_traversal (concept edges): 4 candidates -> kept pre:array_traversal->running_extreme (0.45), pre:length_field->array_traversal (0.30), pre:for_loop->array_traversal (0.25)
@@ -1603,10 +1616,10 @@ start concepts (3): array_traversal, loop_control, indexing
     lvl:loop_variable@L3#0 -> shown (0.24) "The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end"
     lvl:loop_variable@L3#2 -> shown (0.24) "The loop then looks at every later element and, whenever one is bigger than max, max takes its value; The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end"
     lvl:loop_variable@L2#1 -> shown (0.17) "The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end"
-  for_loop (misconceptions): 21 candidates -> kept err:for_loop->WrongIterationCount (0.40), mis:for_loop->IdiomOverridesCode (0.35), mis:for_loop->ForIsConditional (0.25)
-    err:for_loop->WrongIterationCount -> correct (0.34) "The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end"
-    mis:for_loop->IdiomOverridesCode -> correct (0.30) "The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end"
-    mis:for_loop->ForIsConditional -> correct (0.21) "The loop then looks at every later element and, whenever one is bigger than max, max takes its value; so after 8 it never changes"
+  for_loop (misconceptions): 20 candidates -> kept mis:for_loop->IdiomOverridesCode (0.45), err:for_loop->WrongIterationCount (0.35), mis:for_loop->ForIsConditional (0.20)
+    mis:for_loop->IdiomOverridesCode -> correct (0.38) "The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end"
+    err:for_loop->WrongIterationCount -> correct (0.28) "The loop then looks at every later element and, whenever one is bigger than max, max takes its value; because a[0] is already in max, and i < a.length stops at the last index without going past the end"
+    mis:for_loop->ForIsConditional -> correct (0.17) "The loop then looks at every later element and, whenever one is bigger than max, max takes its value"
   for_loop (level ways): 24 candidates -> kept lvl:for_loop@L3#2 (0.50), lvl:for_loop@L4#5 (0.25), lvl:for_loop@L3#8 (0.25)
     lvl:for_loop@L3#2 -> shown (0.40) "The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end"
     lvl:for_loop@L4#5 -> not applied (0.00) ""
@@ -1670,7 +1683,10 @@ start concepts (3): array_traversal, loop_control, indexing
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "It prints 8",
@@ -2653,25 +2669,6 @@ start concepts (3): array_traversal, loop_control, indexing
   {
    "depth": 2,
    "source": "for_loop",
-   "edge": "err:for_loop->WrongIterationCount",
-   "target": "WrongIterationCount",
-   "kind": "error",
-   "label": "correct",
-   "clauses": [
-    5,
-    6
-   ],
-   "quote": "The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end",
-   "confidence": 0.85,
-   "prune_score": 0.4,
-   "score": 0.34,
-   "logic": "Updates the loop counter so that the loop runs the wrong number of times.",
-   "twin_logic": "The init, test and update together decide the number of passes; trace them to check the count.",
-   "role": "primary"
-  },
-  {
-   "depth": 2,
-   "source": "for_loop",
    "edge": "mis:for_loop->IdiomOverridesCode",
    "target": "IdiomOverridesCode",
    "kind": "misconception",
@@ -2682,11 +2679,30 @@ start concepts (3): array_traversal, loop_control, indexing
    ],
    "quote": "The loop starts at i = 1; because a[0] is already in max, and i < a.length stops at the last index without going past the end",
    "confidence": 0.85,
-   "prune_score": 0.35,
-   "score": 0.2975,
+   "prune_score": 0.45,
+   "score": 0.3825,
    "logic": "An array loop processes the whole array from index 0 to length-1 and increments its index at the end of the body, whatever the code says.",
    "twin_logic": "The loop visits exactly the indices that its initialisation, guard and update produce, in the order in which its statements are written.",
    "role": "context"
+  },
+  {
+   "depth": 2,
+   "source": "for_loop",
+   "edge": "err:for_loop->WrongIterationCount",
+   "target": "WrongIterationCount",
+   "kind": "error",
+   "label": "correct",
+   "clauses": [
+    3,
+    6
+   ],
+   "quote": "The loop then looks at every later element and, whenever one is bigger than max, max takes its value; because a[0] is already in max, and i < a.length stops at the last index without going past the end",
+   "confidence": 0.8,
+   "prune_score": 0.35,
+   "score": 0.28,
+   "logic": "Updates the loop counter so that the loop runs the wrong number of times.",
+   "twin_logic": "The init, test and update together decide the number of passes; trace them to check the count.",
+   "role": "primary"
   },
   {
    "depth": 2,
@@ -2696,13 +2712,12 @@ start concepts (3): array_traversal, loop_control, indexing
    "kind": "misconception",
    "label": "correct",
    "clauses": [
-    3,
-    4
+    3
    ],
-   "quote": "The loop then looks at every later element and, whenever one is bigger than max, max takes its value; so after 8 it never changes",
+   "quote": "The loop then looks at every later element and, whenever one is bigger than max, max takes its value",
    "confidence": 0.85,
-   "prune_score": 0.25,
-   "score": 0.2125,
+   "prune_score": 0.2,
+   "score": 0.17,
    "logic": "The body of a for statement executes at most once.",
    "twin_logic": "The body of a for statement runs once for every pass on which the condition is true, which can be many times.",
    "role": "primary"
@@ -2986,6 +3001,29 @@ start concepts (3): array_traversal, loop_control, indexing
     "reason": "confidence 0.60 is not above 0.60"
    }
   ]
+ },
+ "overall_level_stage7": "L3",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "array_bounds": "L3",
+   "array_initializer": "L2",
+   "array_traversal": "L3",
+   "control_flow": "L2",
+   "for_loop": "L3",
+   "indexing": "L3",
+   "loop_control": "L3",
+   "loop_variable": "L3"
+  },
+  "shares": {
+   "L2": 0.25,
+   "L3": 0.75
+  },
+  "coherent": true,
+  "largest_share": "L3",
+  "base_level": "L3",
+  "decided_by": "largest share",
+  "l4_check": "no L4"
  }
 }
 ```

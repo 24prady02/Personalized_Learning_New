@@ -2652,6 +2652,10 @@ Confidence: 0.8
 </tbody>
 </table>
 <h3>Overall level: L2</h3>
+<h3>The L4 check (after the overall level; this project's own step)</h3>
+<p>Base level (the rule of overall_level.py: a held mistake -&gt; L0, otherwise the largest share): <strong>L2</strong></p>
+<p>The L4 check was not run: the overall level is not L3. No model question was asked.</p>
+<p><strong>Final overall level: L2</strong> (decided by: largest share)</p>
 <p>Clause coverage (final):</p>
 <table>
 <thead>
@@ -3208,7 +3212,9 @@ start concepts (3): println, loop_control, for_loop
   &quot;model&quot;: &quot;claude-opus-5-5&quot;,
   &quot;backend&quot;: &quot;claude-cli&quot;,
   &quot;rule_fixes&quot;: true,
-  &quot;level_v2&quot;: true
+  &quot;level_v2&quot;: true,
+  &quot;l4_after_l3&quot;: true,
+  &quot;l4_as_l3&quot;: true
  },
  &quot;clauses&quot;: [
   &quot;i is 5&quot;,
@@ -3958,6 +3964,26 @@ start concepts (3): println, loop_control, for_loop
     &quot;reason&quot;: &quot;confidence 0.60 is not above 0.60&quot;
    }
   ]
+ },
+ &quot;overall_level_stage7&quot;: &quot;L2&quot;,
+ &quot;overall&quot;: {
+  &quot;rule&quot;: &quot;LP_level_classified&quot;,
+  &quot;components&quot;: {
+   &quot;loop_body&quot;: &quot;L1&quot;,
+   &quot;loop_control&quot;: &quot;L2&quot;,
+   &quot;loop_variable&quot;: &quot;L3&quot;,
+   &quot;println&quot;: &quot;L2&quot;
+  },
+  &quot;shares&quot;: {
+   &quot;L1&quot;: 0.25,
+   &quot;L2&quot;: 0.5,
+   &quot;L3&quot;: 0.25
+  },
+  &quot;coherent&quot;: false,
+  &quot;largest_share&quot;: &quot;L2&quot;,
+  &quot;base_level&quot;: &quot;L2&quot;,
+  &quot;decided_by&quot;: &quot;largest share&quot;,
+  &quot;l4_check&quot;: &quot;not run&quot;
  }
 }
 </code></pre></body></html>

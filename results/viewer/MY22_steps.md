@@ -517,6 +517,14 @@ Root-cause walk: held on [], broken at [], prerequisites {'increment_operators':
 
 ### Overall level: L2
 
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L2**
+
+The L4 check was not run: the overall level is not L3. No model question was asked.
+
+**Final overall level: L2** (decided by: largest share)
+
 Clause coverage (final):
 | clause | covered by |
 |---|---|
@@ -606,7 +614,10 @@ start concepts (2): increment_operators, println
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "I think i++ adds 1 to i, though it might add 2, Im not sure",
@@ -910,6 +921,21 @@ start concepts (2): increment_operators, println
  "level_v2": {
   "wrong_ways": [],
   "not_counted": []
+ },
+ "overall_level_stage7": "L2",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "increment_operators": "L2"
+  },
+  "shares": {
+   "L2": 1.0
+  },
+  "coherent": true,
+  "largest_share": "L2",
+  "base_level": "L2",
+  "decided_by": "largest share",
+  "l4_check": "not run"
  }
 }
 ```

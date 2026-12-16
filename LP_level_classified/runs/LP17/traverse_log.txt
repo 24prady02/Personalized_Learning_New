@@ -74,9 +74,9 @@ start concepts (3): statement, compile_time_error, for_loop
   kept: mis:println->IdentifierCaseInsensitive [correct, tier 2, 0.72], err:loop_body->BracelessMultiStatementBody [correct, tier 2, 0.57], lvl:loop_body@L4#1 [shown, tier 2, 0.51]
   clause coverage: c1 <- err:statement->StatementNeedsNoTerminator; c2 <- err:statement->StatementNeedsNoTerminator; c3 <- err:statement->StatementNeedsNoTerminator; c4 <- err:statement->StatementNeedsNoTerminator; c5 <- err:statement->StatementNeedsNoTerminator; c6 <- mis:statement->ComputerFillsInIntent; c7 <- mis:statement->ComputerFillsInIntent; c8 <- mis:statement->WhitespaceIsSignificant
   root-cause walk: held on [], broken at [], prerequisites {'increment_operators': ['assignment', 'loop_control'], 'boolean_expression': ['comparison_operators'], 'comparison_operators': ['expression'], 'loop_body': ['for_loop'], 'for_loop': ['loop_control'], 'loop_control': ['loop_variable'], 'control_flow': ['statement'], 'println': ['statement']}
-  level compile_time_error: L4 via diagnose_an_error "It does not compile; Line 1 and line 4 are missing the; at the end; so javac reports; expected"
+  level compile_time_error: L3 via diagnose_an_error "It does not compile; Line 1 and line 4 are missing the; at the end; so javac reports; expected"
   level control_flow: L3 via relation_to_neighbour "Even then the indentation is misleading: without braces only i++ is in the loop, a silent logic error whenever a braceless loop is followed by indented lines"
-  level for_loop: L4 via diagnose_an_error "Even then the indentation is misleading: without braces only i++ is in the loop, a silent logic error whenever a braceless loop is followed by indented lines"
-  level loop_body: L4 via diagnose_an_error "Even then the indentation is misleading: without braces only i++ is in the loop, a silent logic error whenever a braceless loop is followed by indented lines"
-  level println: L4 via diagnose_an_error "After those are fixed, system.out still fails; because Java is case-sensitive: there is no package called system, it must be System"
-  level statement: L4 via diagnose_an_error "It does not compile; Line 1 and line 4 are missing the; at the end; so javac reports; expected"
+  level for_loop: L3 via diagnose_an_error "Even then the indentation is misleading: without braces only i++ is in the loop, a silent logic error whenever a braceless loop is followed by indented lines"
+  level loop_body: L3 via diagnose_an_error "Even then the indentation is misleading: without braces only i++ is in the loop, a silent logic error whenever a braceless loop is followed by indented lines"
+  level println: L3 via diagnose_an_error "After those are fixed, system.out still fails; because Java is case-sensitive: there is no package called system, it must be System"
+  level statement: L3 via diagnose_an_error "It does not compile; Line 1 and line 4 are missing the; at the end; so javac reports; expected"

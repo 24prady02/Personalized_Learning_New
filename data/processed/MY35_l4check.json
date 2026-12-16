@@ -1,0 +1,25 @@
+{
+ "scenario": "MY35",
+ "base": "L0",
+ "run": false,
+ "why": "the overall level is not L3",
+ "final": "L0",
+ "by": "held mistake",
+ "components": {
+  "accumulator_pattern": "L2",
+  "division_by_zero": "L0",
+  "sentinel_loop": "L2",
+  "while_loop": "L2"
+ },
+ "shares": {
+  "L0": 0.25,
+  "L2": 0.75
+ },
+ "coherent": false,
+ "settings": {
+  "l4_after_l3": true,
+  "l4_check": "clause",
+  "model": "claude-opus-5-5",
+  "backend": "claude-cli"
+ }
+}

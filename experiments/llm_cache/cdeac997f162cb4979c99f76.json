@@ -1,0 +1,6 @@
+{
+ "model": "claude-opus-5-5",
+ "backend": "claude-cli",
+ "prompt": "You check whether a student's answer confirms or breaks the rule that links two Java concepts.\n\nProgram:\npublic class Counter {\n    public static void main(String[] args) {\n        int x = 5;\n        int y = x++ + 2;\n        System.out.println(\"x = \" + x);\n        System.out.println(\"y = \" + y);\n    }\n}\n\nQuestion: What does this program print? Explain how the value of y is calculated.\n\nStudent's answer, split into clauses:\nc1: It prints x = 6 and y = 8\nc2: The x++ adds 1 to x first\nc3: so x becomes 6\nc4: Then 6 + 2 is 8, and that is stored in y\nc5: The ++ always happens before anything else on the line\nc6: because it has the highest priority\n\nEdge: pre:assignment->increment_operators  (assignment -> increment_operators, prerequisite)\nRule (logic): i++ is shorthand for the assignment i = i + 1.\n\nDecide:\n- confirmed: the answer applies this rule correctly;\n- broken: the answer contradicts this rule or fails to carry it over;\n- not applied: the answer does not touch this rule.\n\nReply in exactly three lines and nothing else:\nLabel: confirmed | broken | not applied\nClauses: the numbers of the clauses that show it, e.g. 2, 4 (write none if not applied)\nConfidence: a number from 0 to 1\n",
+ "reply": "Label: confirmed\nClauses: 2, 3\nConfidence: 0.7"
+}

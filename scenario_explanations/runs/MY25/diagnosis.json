@@ -6,7 +6,10 @@
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "The program runs every line from top to bottom",
@@ -23,7 +26,7 @@
    "misconception": "ThenAlwaysExecutes",
    "kind": "misconception",
    "quote": "The program runs every line from top to bottom; so the println inside the if runs too, and then done is printed",
-   "score": 0.595
+   "score": 0.644
   }
  ],
  "error_evidence": [],
@@ -93,9 +96,9 @@
     2
    ],
    "quote": "The program runs every line from top to bottom; so the println inside the if runs too, and then done is printed",
-   "confidence": 0.85,
-   "prune_score": 0.7000000000000001,
-   "score": 0.595,
+   "confidence": 0.92,
+   "prune_score": 0.7,
+   "score": 0.644,
    "logic": "The then branch always runs.",
    "twin_logic": "The then branch runs only when the condition is true.",
    "role": "primary"
@@ -246,9 +249,9 @@
     2
    ],
    "quote": "The program runs every line from top to bottom; so the println inside the if runs too, and then done is printed",
-   "confidence": 0.85,
-   "prune_score": 0.7000000000000001,
-   "score": 0.595,
+   "confidence": 0.92,
+   "prune_score": 0.7,
+   "score": 0.644,
    "logic": "The then branch always runs.",
    "twin_logic": "The then branch runs only when the condition is true.",
    "role": "primary"
@@ -265,8 +268,8 @@
    ],
    "quote": "so the println inside the if runs too, and then done is printed",
    "confidence": 0.8,
-   "prune_score": 0.20000000000000004,
-   "score": 0.16,
+   "prune_score": 0.15,
+   "score": 0.12,
    "logic": "When the then branch runs, the code after the if is skipped.",
    "twin_logic": "After the if finishes, execution continues with the next statement either way.",
    "role": "primary"
@@ -447,8 +450,8 @@
  "unexplained_clauses": [],
  "stop_reason": "max depth",
  "depth_reached": 3,
- "llm_calls": 0,
- "llm_cache_hits": 38,
+ "llm_calls": 1,
+ "llm_cache_hits": 37,
  "llm_calls_by_step": {
   "prune": 13,
   "label": 25
@@ -516,5 +519,22 @@
    }
   ],
   "not_counted": []
+ },
+ "overall_level_stage7": "L0",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "if_statement": "L0",
+   "println": "L2"
+  },
+  "shares": {
+   "L0": 0.5,
+   "L2": 0.5
+  },
+  "coherent": false,
+  "largest_share": "L0",
+  "base_level": "L0",
+  "decided_by": "held mistake",
+  "l4_check": "not run"
  }
 }

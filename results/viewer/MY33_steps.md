@@ -50,7 +50,7 @@ Which code text tagged which concept (a generic concept fires on almost any Java
 | statement | True | pattern | ';' | 1 |
 | variable | True | pattern | 'int N =' | 1 |
 
-G: 20 concept nodes (4 generic), 21 concept edges, 174 misconception / error edges, 124 misconception / error nodes, 100 level nodes, 181 level-misconception links, 1 connected piece(s).
+G: 20 concept nodes (4 generic), 21 concept edges, 172 misconception / error edges, 123 misconception / error nodes, 100 level nodes, 181 level-misconception links, 1 connected piece(s).
 
 Concept edges of G (the links the walk can read; `pre:` = prerequisite A -> B, `par:` = parallel):
 | edge | type | rule (logic) |
@@ -87,8 +87,8 @@ Misconception / error edges per concept (count), and level ways per concept (cou
 | comparison_operators | 8 | 20 |
 | control_flow | 11 | 15 |
 | expression | 8 | 19 |
-| for_loop | 21 | 24 |
-| if_statement | 22 | 19 |
+| for_loop | 20 | 24 |
+| if_statement | 21 | 19 |
 | increment_operators | 5 | 16 |
 | integer_division | 6 | 16 |
 | loop_body | 12 | 14 |
@@ -111,7 +111,7 @@ The answer split into clauses (at sentence ends, ';', and before 'because' / 'so
 |---|---|
 | c1 | Im not sure what number, but break is the statement that ends the loop early |
 
-start: BM25 of the answer against each tagged concept: for_loop 10.44 (hits 1), break_statement 9.21 (hits 1), loop_variable 7.56 (hits 1), loop_control 6.78 (hits 1), if_statement 6.48 (hits 1), loop_body 6.03 (hits 1), control_flow 5.83 (hits 2), increment_operators 5.60 (hits 1), println 3.97 (hits 1), naming_convention 3.71 (hits 1), loop_performance 3.45 (hits 1), comparison_operators 3.05 (hits 1), arithmetic_operators 2.55 (hits 1), boolean_expression 2.25 (hits 2), remainder_operator 2.08 (hits 1), integer_division 1.99 (hits 1)
+start: BM25 of the answer against each tagged concept: for_loop 10.15 (hits 1), break_statement 9.20 (hits 1), loop_variable 7.71 (hits 1), loop_control 6.88 (hits 1), loop_body 6.01 (hits 1), if_statement 5.90 (hits 1), control_flow 5.81 (hits 2), increment_operators 5.79 (hits 1), println 3.96 (hits 1), naming_convention 3.70 (hits 1), loop_performance 3.45 (hits 1), comparison_operators 3.04 (hits 1), arithmetic_operators 2.55 (hits 1), boolean_expression 2.41 (hits 2), remainder_operator 2.08 (hits 1), integer_division 1.98 (hits 1)
 
 start: chosen for_loop, break_statement, loop_variable
 
@@ -126,7 +126,7 @@ At each depth, for each current concept: the edges offered (a concept entering a
 
 ### Depth 1: current concepts 'for_loop', 'break_statement', 'loop_variable'
 
-#### for_loop, misconceptions: 21 edges offered
+#### for_loop, misconceptions: 20 edges offered
 Edges offered:
 | edge |
 |---|
@@ -147,36 +147,35 @@ Edges offered:
 | mis:for_loop->LoopHeaderIsEquations \| wrong rule: The initialization, condition and update of a for header are equations that all hold at the same time. \| right rule: The three header parts are statements run at different moments: init once, then condition test, body, update, repeated. |
 | mis:for_loop->LoopImpliedByOneTest \| wrong rule: Testing one case is enough; Java will repeat the test for the other values by itself. \| right rule: A statement runs once each time control reaches it; repeating a test for many values needs a loop. |
 | mis:for_loop->LoopStepAlwaysOne \| wrong rule: A loop variable always goes up or down by 1, whatever the update says (so i = i - 4 is read as i--). \| right rule: The loop variable changes exactly as the update expression says (i += 2, i = i - 4, i *= 2, ...). |
-| mis:for_loop->MissingBraces \| wrong rule: Omits braces around a single-statement body of if, for or while. \| right rule: Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later. |
 | mis:for_loop->ProgramEndsAfterLoop \| wrong rule: When a loop finishes the program ends, so code after the loop never runs. \| right rule: When the loop condition becomes false, control continues with the first statement after the loop. |
 | mis:for_loop->ReturnDoesNotExitLoop \| wrong rule: A return inside a loop does not end the loop; it sets a value each pass (the last one is returned) or returns several values. \| right rule: When return executes, the method ends at once, so the loop stops on that pass. |
 | mis:for_loop->SingleIterationInsteadOfLoop \| wrong rule: A task that must be repeated is written once, without a loop, as if one pass were enough. \| right rule: A step that must happen several times (or an unknown number of times) needs a loop such as while or for; code without a loop runs once. |
 
 Prune: the model's reply (edge id and score; the kept edges sum to 1):
 ```
-mis:for_loop->ReturnDoesNotExitLoop (0.50), err:for_loop->WrongIterationCount (0.30), mis:for_loop->ProgramEndsAfterLoop (0.20)
+mis:for_loop->ReturnDoesNotExitLoop (0.50), mis:for_loop->ProgramEndsAfterLoop (0.30), err:for_loop->WrongIterationCount (0.20)
 ```
-Kept by pruning: mis:for_loop->ReturnDoesNotExitLoop (0.50), err:for_loop->WrongIterationCount (0.30), mis:for_loop->ProgramEndsAfterLoop (0.20)
+Kept by pruning: mis:for_loop->ReturnDoesNotExitLoop (0.50), mis:for_loop->ProgramEndsAfterLoop (0.30), err:for_loop->WrongIterationCount (0.20)
 
 Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
 | edge |
 |---|
 | mis:for_loop->ReturnDoesNotExitLoop \| wrong rule: A return inside a loop does not end the loop; it sets a value each pass (the last one is returned) or returns several values. \| right rule: When return executes, the method ends at once, so the loop stops on that pass. |
-| err:for_loop->WrongIterationCount \| wrong rule: Updates the loop counter so that the loop runs the wrong number of times. \| right rule: The init, test and update together decide the number of passes; trace them to check the count. |
 | mis:for_loop->ProgramEndsAfterLoop \| wrong rule: When a loop finishes the program ends, so code after the loop never runs. \| right rule: When the loop condition becomes false, control continues with the first statement after the loop. |
+| err:for_loop->WrongIterationCount \| wrong rule: Updates the loop counter so that the loop runs the wrong number of times. \| right rule: The init, test and update together decide the number of passes; trace them to check the count. |
 Model's reply:
 ```
 mis:for_loop->ReturnDoesNotExitLoop | not applied | clauses: none | confidence: 0.9
-err:for_loop->WrongIterationCount | not applied | clauses: none | confidence: 0.85
 mis:for_loop->ProgramEndsAfterLoop | not applied | clauses: none | confidence: 0.85
+err:for_loop->WrongIterationCount | not applied | clauses: none | confidence: 0.85
 ```
 
 Parsed labels:
 | edge | label | prune score | confidence | score | clauses | words |
 |---|---|---|---|---|---|---|
 | mis:for_loop->ReturnDoesNotExitLoop | not applied |  |  | 0.0 |  |  |
-| err:for_loop->WrongIterationCount | not applied |  |  | 0.0 |  |  |
 | mis:for_loop->ProgramEndsAfterLoop | not applied |  |  | 0.0 |  |  |
+| err:for_loop->WrongIterationCount | not applied |  |  | 0.0 |  |  |
 
 #### for_loop, level ways: 24 edges offered
 Edges offered:
@@ -571,7 +570,7 @@ Figure 5 (the graph after depth 2): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_P
 Root-cause walk: held on [], broken at [], prerequisites {'expression': ['arithmetic_operators', 'variable'], 'integer_division': ['arithmetic_operators'], 'remainder_operator': ['arithmetic_operators', 'integer_division'], 'increment_operators': ['assignment', 'loop_control'], 'if_statement': ['boolean_expression', 'control_flow'], 'boolean_expression': ['comparison_operators'], 'comparison_operators': ['expression'], 'break_statement': ['for_loop'], 'loop_body': ['for_loop'], 'for_loop': ['loop_control'], 'loop_performance': ['loop_control'], 'loop_control': ['loop_variable'], 'control_flow': ['statement'], 'println': ['statement'], 'assignment': ['variable'], 'naming_convention': ['variable']}
 - break_statement: L1 via names_the_element "Im not sure what number, but break is the statement that ends the loop early"
 
-**Stop:** sufficient at depth 2; prompts {'prune': 8, 'label': 16}, fresh model calls 0, cache hits 24
+**Stop:** sufficient at depth 2; prompts {'prune': 8, 'label': 16}, fresh model calls 2, cache hits 22
 
 ### Held misconceptions
 (none)
@@ -587,6 +586,14 @@ Root-cause walk: held on [], broken at [], prerequisites {'expression': ['arithm
 | break_statement | L1 | names_the_element |  | level_way | Im not sure what number, but break is the statement that ends the loop early |  | L1 states_the_rule |  |
 
 ### Overall level: L1
+
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L1**
+
+The L4 check was not run: the overall level is not L3. No model question was asked.
+
+**Final overall level: L1** (decided by: largest share)
 
 Clause coverage (final):
 | clause | covered by |
@@ -616,14 +623,14 @@ Figure 6 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 ## 7. Raw traversal log
 ```
 clauses: Im not sure what number, but break is the statement that ends the loop early
-start: BM25 of the answer against each tagged concept: for_loop 10.44 (hits 1), break_statement 9.21 (hits 1), loop_variable 7.56 (hits 1), loop_control 6.78 (hits 1), if_statement 6.48 (hits 1), loop_body 6.03 (hits 1), control_flow 5.83 (hits 2), increment_operators 5.60 (hits 1), println 3.97 (hits 1), naming_convention 3.71 (hits 1), loop_performance 3.45 (hits 1), comparison_operators 3.05 (hits 1), arithmetic_operators 2.55 (hits 1), boolean_expression 2.25 (hits 2), remainder_operator 2.08 (hits 1), integer_division 1.99 (hits 1)
+start: BM25 of the answer against each tagged concept: for_loop 10.15 (hits 1), break_statement 9.20 (hits 1), loop_variable 7.71 (hits 1), loop_control 6.88 (hits 1), loop_body 6.01 (hits 1), if_statement 5.90 (hits 1), control_flow 5.81 (hits 2), increment_operators 5.79 (hits 1), println 3.96 (hits 1), naming_convention 3.70 (hits 1), loop_performance 3.45 (hits 1), comparison_operators 3.04 (hits 1), arithmetic_operators 2.55 (hits 1), boolean_expression 2.41 (hits 2), remainder_operator 2.08 (hits 1), integer_division 1.98 (hits 1)
 start: chosen for_loop, break_statement, loop_variable
 start concepts (3): for_loop, break_statement, loop_variable
 --- depth 1: current concepts ['for_loop', 'break_statement', 'loop_variable']
-  for_loop (misconceptions): 21 candidates -> kept mis:for_loop->ReturnDoesNotExitLoop (0.50), err:for_loop->WrongIterationCount (0.30), mis:for_loop->ProgramEndsAfterLoop (0.20)
+  for_loop (misconceptions): 20 candidates -> kept mis:for_loop->ReturnDoesNotExitLoop (0.50), mis:for_loop->ProgramEndsAfterLoop (0.30), err:for_loop->WrongIterationCount (0.20)
     mis:for_loop->ReturnDoesNotExitLoop -> not applied (0.00) ""
-    err:for_loop->WrongIterationCount -> not applied (0.00) ""
     mis:for_loop->ProgramEndsAfterLoop -> not applied (0.00) ""
+    err:for_loop->WrongIterationCount -> not applied (0.00) ""
   for_loop (level ways): 24 candidates -> kept lvl:for_loop@L1#0 (0.50), lvl:for_loop@L2#1 (0.30), lvl:for_loop@L2#0 (0.20)
     lvl:for_loop@L1#0 -> not applied (0.00) ""
     lvl:for_loop@L2#1 -> not applied (0.00) ""
@@ -670,7 +677,10 @@ start concepts (3): for_loop, break_statement, loop_variable
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "Im not sure what number, but break is the statement that ends the loop early"
@@ -889,8 +899,8 @@ start concepts (3): for_loop, break_statement, loop_variable
  "unexplained_clauses": [],
  "stop_reason": "sufficient",
  "depth_reached": 2,
- "llm_calls": 0,
- "llm_cache_hits": 24,
+ "llm_calls": 2,
+ "llm_cache_hits": 22,
  "llm_calls_by_step": {
   "prune": 8,
   "label": 16
@@ -898,6 +908,21 @@ start concepts (3): for_loop, break_statement, loop_variable
  "level_v2": {
   "wrong_ways": [],
   "not_counted": []
+ },
+ "overall_level_stage7": "L1",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "break_statement": "L1"
+  },
+  "shares": {
+   "L1": 1.0
+  },
+  "coherent": true,
+  "largest_share": "L1",
+  "base_level": "L1",
+  "decided_by": "largest share",
+  "l4_check": "not run"
  }
 }
 ```

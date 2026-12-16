@@ -1,5 +1,5 @@
 clauses: A for loop moves i on by one each pass | so i goes 0, 1, 2 and | so on up to 9
-start: BM25 of the answer against each tagged concept: loop_control 17.13 (hits 1), for_loop 14.40 (hits 1), loop_variable 10.38 (hits 1), compound_assignment 7.78 (hits 1), loop_scope 7.73 (hits 1), loop_body 5.16 (hits 1), boolean_expression 4.95 (hits 1), accumulator_pattern 4.87 (hits 1), control_flow 4.48 (hits 1), println 1.58 (hits 1), comparison_operators 1.53 (hits 1)
+start: BM25 of the answer against each tagged concept: loop_control 17.10 (hits 1), for_loop 14.53 (hits 1), loop_variable 10.36 (hits 1), compound_assignment 7.78 (hits 1), loop_scope 7.72 (hits 1), loop_body 5.15 (hits 1), boolean_expression 4.94 (hits 1), accumulator_pattern 4.86 (hits 1), control_flow 4.47 (hits 1), println 1.58 (hits 1), comparison_operators 1.53 (hits 1)
 start: chosen loop_control, for_loop, loop_variable
 start concepts (3): loop_control, for_loop, loop_variable
 --- depth 1: current concepts ['loop_control', 'for_loop', 'loop_variable']
@@ -12,7 +12,7 @@ start concepts (3): loop_control, for_loop, loop_variable
     lvl:loop_control@L2#1 -> not applied (0.00) ""
     lvl:loop_control@L3#2: wrong (0.80) -> not applied
     lvl:loop_control@L3#2 -> not applied (0.00) ""
-  for_loop (misconceptions): 21 candidates -> kept mis:for_loop->LoopStepAlwaysOne (0.60), mis:for_loop->IdiomOverridesCode (0.25), err:for_loop->WrongIterationCount (0.15)
+  for_loop (misconceptions): 20 candidates -> kept mis:for_loop->LoopStepAlwaysOne (0.60), mis:for_loop->IdiomOverridesCode (0.25), err:for_loop->WrongIterationCount (0.15)
     mis:for_loop->LoopStepAlwaysOne -> held (0.57) "A for loop moves i on by one each pass; so i goes 0, 1, 2 and; so on up to 9"
     mis:for_loop->IdiomOverridesCode -> not applied (0.00) ""
     err:for_loop->WrongIterationCount -> not applied (0.00) ""

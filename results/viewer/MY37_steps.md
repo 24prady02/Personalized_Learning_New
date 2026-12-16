@@ -62,7 +62,7 @@ Which code text tagged which concept (a generic concept fires on almost any Java
 | string_concatenation | False | pattern | '+ " "' | 8 |
 | string_literal | True | pattern | '" "' | 8 |
 
-G: 26 concept nodes (5 generic), 28 concept edges, 158 misconception / error edges, 116 misconception / error nodes, 130 level nodes, 179 level-misconception links, 2 connected piece(s).
+G: 26 concept nodes (5 generic), 28 concept edges, 157 misconception / error edges, 115 misconception / error nodes, 130 level nodes, 179 level-misconception links, 2 connected piece(s).
 Note: concept nodes form 2 pieces (the KG has no edge between them): arithmetic_operators,array_bounds,array_declaration,array_exchange,array_initializer,array_reversal,array_traversal,assignment,boolean_expression,comparison_operators,data_structure,data_type,expression,for_loop,increment_operators,indexing,length_field,loop_body,loop_control,loop_scope,loop_variable,string_concatenation | control_flow,print,statement,string_literal
 
 Concept edges of G (the links the walk can read; `pre:` = prerequisite A -> B, `par:` = parallel):
@@ -114,7 +114,7 @@ Misconception / error edges per concept (count), and level ways per concept (cou
 | data_structure | 0 | 11 |
 | data_type | 2 | 14 |
 | expression | 8 | 19 |
-| for_loop | 21 | 24 |
+| for_loop | 20 | 24 |
 | increment_operators | 5 | 16 |
 | indexing | 8 | 21 |
 | length_field | 2 | 15 |
@@ -141,7 +141,7 @@ The answer split into clauses (at sentence ends, ';', and before 'because' / 'so
 
 start: generic concepts whose tagging text occurs in the answer: assignment, expression
 
-start: BM25 of the answer against each tagged concept: array_reversal 27.26 (hits 1), array_traversal 26.56 (hits 2), loop_control 25.06 (hits 1), array_initializer 24.64 (hits 1), for_loop 23.23 (hits 1), length_field 21.61 (hits 1), array_declaration 21.42 (hits 1), indexing 20.46 (hits 1), array_bounds 19.12 (hits 1), assignment 18.90 (hits 1), string_concatenation 18.90 (hits 1), arithmetic_operators 16.66 (hits 1), loop_body 15.51 (hits 1), increment_operators 15.43 (hits 1), array_exchange 13.04 (hits 1), control_flow 12.61 (hits 1), loop_variable 12.55 (hits 1), boolean_expression 10.38 (hits 1), comparison_operators 8.30 (hits 1), loop_scope 8.25 (hits 1), expression 8.18 (hits 2), print 5.37 (hits 2), data_structure 1.09 (hits 1)
+start: BM25 of the answer against each tagged concept: array_reversal 27.24 (hits 1), array_traversal 26.53 (hits 2), loop_control 25.01 (hits 1), array_initializer 24.62 (hits 1), for_loop 23.10 (hits 1), length_field 21.59 (hits 1), array_declaration 21.40 (hits 1), indexing 20.44 (hits 1), array_bounds 19.11 (hits 1), string_concatenation 18.89 (hits 1), assignment 18.87 (hits 1), arithmetic_operators 16.65 (hits 1), loop_body 15.48 (hits 1), increment_operators 15.42 (hits 1), array_exchange 13.04 (hits 1), control_flow 12.59 (hits 1), loop_variable 12.53 (hits 1), boolean_expression 10.37 (hits 1), comparison_operators 8.30 (hits 1), loop_scope 8.24 (hits 1), expression 8.17 (hits 2), print 5.36 (hits 2), data_structure 1.09 (hits 1)
 
 start: chosen array_reversal, array_traversal, loop_control
 
@@ -1025,7 +1025,7 @@ Figure 6 (the graph after depth 3): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_P
 
 ### Depth 4: current concepts 'for_loop', 'array_exchange'
 
-#### for_loop, misconceptions: 21 edges offered
+#### for_loop, misconceptions: 20 edges offered
 Edges offered:
 | edge |
 |---|
@@ -1046,36 +1046,35 @@ Edges offered:
 | mis:for_loop->LoopHeaderIsEquations \| wrong rule: The initialization, condition and update of a for header are equations that all hold at the same time. \| right rule: The three header parts are statements run at different moments: init once, then condition test, body, update, repeated. |
 | mis:for_loop->LoopImpliedByOneTest \| wrong rule: Testing one case is enough; Java will repeat the test for the other values by itself. \| right rule: A statement runs once each time control reaches it; repeating a test for many values needs a loop. |
 | mis:for_loop->LoopStepAlwaysOne \| wrong rule: A loop variable always goes up or down by 1, whatever the update says (so i = i - 4 is read as i--). \| right rule: The loop variable changes exactly as the update expression says (i += 2, i = i - 4, i *= 2, ...). |
-| mis:for_loop->MissingBraces \| wrong rule: Omits braces around a single-statement body of if, for or while. \| right rule: Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later. |
 | mis:for_loop->ProgramEndsAfterLoop \| wrong rule: When a loop finishes the program ends, so code after the loop never runs. \| right rule: When the loop condition becomes false, control continues with the first statement after the loop. |
 | mis:for_loop->ReturnDoesNotExitLoop \| wrong rule: A return inside a loop does not end the loop; it sets a value each pass (the last one is returned) or returns several values. \| right rule: When return executes, the method ends at once, so the loop stops on that pass. |
 | mis:for_loop->SingleIterationInsteadOfLoop \| wrong rule: A task that must be repeated is written once, without a loop, as if one pass were enough. \| right rule: A step that must happen several times (or an unknown number of times) needs a loop such as while or for; code without a loop runs once. |
 
 Prune: the model's reply (edge id and score; the kept edges sum to 1):
 ```
-err:for_loop->WrongIterationCount (0.70), mis:for_loop->IdiomOverridesCode (0.20), mis:for_loop->LoopCountIsStatementCount (0.10)
+err:for_loop->WrongIterationCount (0.60), mis:for_loop->IdiomOverridesCode (0.25), mis:for_loop->ForIsConditional (0.15)
 ```
-Kept by pruning: err:for_loop->WrongIterationCount (0.70), mis:for_loop->IdiomOverridesCode (0.20), mis:for_loop->LoopCountIsStatementCount (0.10)
+Kept by pruning: err:for_loop->WrongIterationCount (0.60), mis:for_loop->IdiomOverridesCode (0.25), mis:for_loop->ForIsConditional (0.15)
 
 Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
 | edge |
 |---|
 | err:for_loop->WrongIterationCount \| wrong rule: Updates the loop counter so that the loop runs the wrong number of times. \| right rule: The init, test and update together decide the number of passes; trace them to check the count. |
 | mis:for_loop->IdiomOverridesCode \| wrong rule: An array loop processes the whole array from index 0 to length-1 and increments its index at the end of the body, whatever the code says. \| right rule: The loop visits exactly the indices that its initialisation, guard and update produce, in the order in which its statements are written. |
-| mis:for_loop->LoopCountIsStatementCount \| wrong rule: The repeat count of a counted loop says how many of the body statements are executed. \| right rule: The repeat count is how many times the whole body runs; every pass runs all body statements. |
+| mis:for_loop->ForIsConditional \| wrong rule: The body of a for statement executes at most once. \| right rule: The body of a for statement runs once for every pass on which the condition is true, which can be many times. |
 Model's reply:
 ```
 err:for_loop->WrongIterationCount | correct | clauses: 2, 3 | confidence: 0.85
 mis:for_loop->IdiomOverridesCode | not applied | clauses: none | confidence: 0.75
-mis:for_loop->LoopCountIsStatementCount | not applied | clauses: none | confidence: 0.9
+mis:for_loop->ForIsConditional | correct | clauses: 1, 2 | confidence: 0.8
 ```
 
 Parsed labels:
 | edge | label | prune score | confidence | score | clauses | words |
 |---|---|---|---|---|---|---|
-| err:for_loop->WrongIterationCount | correct | 0.7000000000000001 | 0.85 | 0.6 | c2, c3 | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2 |
+| err:for_loop->WrongIterationCount | correct | 0.6 | 0.85 | 0.51 | c2, c3 | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2 |
 | mis:for_loop->IdiomOverridesCode | not applied |  |  | 0.0 |  |  |
-| mis:for_loop->LoopCountIsStatementCount | not applied |  |  | 0.0 |  |  |
+| mis:for_loop->ForIsConditional | correct | 0.15 | 0.8 | 0.12 | c1, c2 | 1 2 3 4, unchanged; Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back |
 
 #### for_loop, level ways: 24 edges offered
 Edges offered:
@@ -1254,7 +1253,7 @@ Parsed labels:
 
 **Kept on a path at this depth** (best N in tiers: held misconception / broken edge, then held error, then correct / confirmed / shown):
 
-err:for_loop->WrongIterationCount [correct, tier 2, 0.59], lvl:for_loop@L4#5 [shown, tier 2, 0.40], lvl:array_exchange@L4#0 [shown, tier 2, 0.36]
+err:for_loop->WrongIterationCount [correct, tier 2, 0.51], lvl:for_loop@L4#5 [shown, tier 2, 0.40], lvl:array_exchange@L4#0 [shown, tier 2, 0.36]
 
 **Clause coverage after this depth:**
 | clause | text | covered by |
@@ -1269,11 +1268,11 @@ Figure 7 (the graph after depth 4): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_P
 
 ## 4. Diagnosis (rules over the labelled graph, no model)
 Root-cause walk: held on [], broken at [], prerequisites {'expression': ['arithmetic_operators'], 'array_initializer': ['array_declaration'], 'array_reversal': ['array_exchange', 'array_traversal', 'length_field'], 'indexing': ['array_initializer'], 'length_field': ['array_initializer'], 'array_exchange': ['assignment', 'indexing'], 'increment_operators': ['assignment', 'loop_control'], 'boolean_expression': ['comparison_operators'], 'array_declaration': ['data_structure'], 'data_structure': ['data_type'], 'comparison_operators': ['expression'], 'array_traversal': ['for_loop', 'indexing', 'length_field'], 'loop_body': ['for_loop'], 'loop_scope': ['for_loop'], 'array_bounds': ['indexing'], 'for_loop': ['loop_control'], 'loop_control': ['loop_variable'], 'control_flow': ['statement'], 'print': ['statement', 'string_literal']}
-- array_exchange: L4 via predict_a_change "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back"
-- array_reversal: L4 via diagnose_an_error "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
+- array_exchange: L3 via predict_a_change "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back"
+- array_reversal: L3 via diagnose_an_error "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
 - array_traversal: L3 via relation_to_neighbour "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
-- for_loop: L4 via diagnose_an_error "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
-- loop_control: L4 via diagnose_an_error "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
+- for_loop: L3 via diagnose_an_error "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
+- loop_control: L3 via diagnose_an_error "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
 - loop_variable: L2 via output_prediction "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back"
 
 **Stop:** max depth at depth 4; prompts {'prune': 20, 'label': 43}, fresh model calls 0, cache hits 63
@@ -1289,14 +1288,26 @@ Root-cause walk: held on [], broken at [], prerequisites {'expression': ['arithm
 ### Level per concept
 | concept | level | way | misconception | source | quote | rule | also | note |
 |---|---|---|---|---|---|---|---|---|
-| array_exchange | L4 | predict_a_change |  | level_way | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back |  | L3 relation_to_neighbour, L2 output_prediction |  |
-| array_reversal | L4 | diagnose_an_error |  | level_way | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2 |  | L4 predict_a_change, L3 relation_to_neighbour |  |
+| array_exchange | L3 | predict_a_change |  | level_way | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back |  | L3 relation_to_neighbour, L2 output_prediction |  |
+| array_reversal | L3 | diagnose_an_error |  | level_way | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2 |  | L3 predict_a_change, L3 relation_to_neighbour |  |
 | array_traversal | L3 | relation_to_neighbour |  | level_way | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2 |  | L2 output_prediction, L2 line_by_line_trace |  |
-| for_loop | L4 | diagnose_an_error |  | level_way | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2 |  | L3 relation_to_neighbour, L2 line_by_line_trace |  |
-| loop_control | L4 | diagnose_an_error |  | level_way | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2 |  | L3 relation_to_neighbour, L2 output_prediction |  |
+| for_loop | L3 | diagnose_an_error |  | level_way | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2 |  | L3 relation_to_neighbour, L2 line_by_line_trace |  |
+| loop_control | L3 | diagnose_an_error |  | level_way | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2 |  | L3 relation_to_neighbour, L2 output_prediction |  |
 | loop_variable | L2 | output_prediction |  | level_way | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back |  | L2 line_by_line_trace |  |
 
-### Overall level: L4
+### Overall level: L3
+
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L3**
+
+The base level is L3, so the answer is checked once against the question. Scope of the question (what the code and the question contain): concepts arithmetic_operators, array_bounds, array_declaration, array_exchange, array_initializer, array_reversal, array_traversal, assignment, block, boolean_expression, comparison_operators, control_flow, data_structure, data_type, declaration, expression, for_loop, identifier, increment_operators, indexing, int, length_field, literal, loop_body, loop_control, loop_scope, loop_variable, primitive_type, print, standard_output, statement, string_concatenation, string_literal, variable; code elements `" ( ) + ++ , - . ; < = System [ ] a for i int length out print t { }`
+
+Rules pick the clauses that hold something new to the code and the question (a code token or construct, a concept named by its exact name or a code token, an input condition, a generalization). Each such clause is put to the model once: is it the task, or does it go beyond the question and the program? One clause confirmed as beyond gives L4.
+
+No clause of the answer holds anything new, so nothing was asked.
+
+**Final overall level: L3** (decided by: largest share)
 
 Clause coverage (final):
 | clause | covered by |
@@ -1341,7 +1352,8 @@ Figure 8 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 | 3 | loop_variable | lvl:loop_variable@L2#0 | level | shown | 0.25 | 0.75 | 0.1875 | [2] | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back |
 | 3 | loop_control | pre:loop_control->for_loop | prerequisite | confirmed | 0.85 | 0.85 | 0.7225 | [2, 3] | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2 |
 | 3 | length_field | mis:length_field->ArrayHasLengthMethod | misconception | correct | 0.9 | 0.75 | 0.675 | [3] | The loop should only run while i < a.length / 2 |
-| 4 | for_loop | err:for_loop->WrongIterationCount | error | correct | 0.7000000000000001 | 0.85 | 0.595 | [2, 3] | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2 |
+| 4 | for_loop | err:for_loop->WrongIterationCount | error | correct | 0.6 | 0.85 | 0.51 | [2, 3] | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2 |
+| 4 | for_loop | mis:for_loop->ForIsConditional | misconception | correct | 0.15 | 0.8 | 0.12 | [1, 2] | 1 2 3 4, unchanged; Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back |
 | 4 | for_loop | lvl:for_loop@L4#5 | level | shown | 0.5 | 0.8 | 0.4 | [2, 3] | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2 |
 | 4 | for_loop | lvl:for_loop@L2#0 | level | shown | 0.3 | 0.8 | 0.24 | [2, 3] | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2 |
 | 4 | for_loop | lvl:for_loop@L3#2 | level | shown | 0.2 | 0.8 | 0.16 | [2, 3] | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2 |
@@ -1361,7 +1373,7 @@ Figure 8 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 | 3 | loop_control | pre:loop_control->for_loop | prerequisite | confirmed | 0.7225 | [2, 3] |
 | 3 | array_reversal | pre:array_exchange->array_reversal | prerequisite | confirmed | 0.7125 | [2, 3] |
 | 3 | length_field | mis:length_field->ArrayHasLengthMethod | misconception | correct | 0.675 | [3] |
-| 4 | for_loop | err:for_loop->WrongIterationCount | error | correct | 0.595 | [2, 3] |
+| 4 | for_loop | err:for_loop->WrongIterationCount | error | correct | 0.51 | [2, 3] |
 | 4 | for_loop | lvl:for_loop@L4#5 | level | shown | 0.4 | [2, 3] |
 | 4 | array_exchange | lvl:array_exchange@L4#0 | level | shown | 0.36 | [2] |
 
@@ -1369,7 +1381,7 @@ Figure 8 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 ```
 clauses: 1 2 3 4, unchanged | Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back | The loop should only run while i < a.length / 2
 start: generic concepts whose tagging text occurs in the answer: assignment, expression
-start: BM25 of the answer against each tagged concept: array_reversal 27.26 (hits 1), array_traversal 26.56 (hits 2), loop_control 25.06 (hits 1), array_initializer 24.64 (hits 1), for_loop 23.23 (hits 1), length_field 21.61 (hits 1), array_declaration 21.42 (hits 1), indexing 20.46 (hits 1), array_bounds 19.12 (hits 1), assignment 18.90 (hits 1), string_concatenation 18.90 (hits 1), arithmetic_operators 16.66 (hits 1), loop_body 15.51 (hits 1), increment_operators 15.43 (hits 1), array_exchange 13.04 (hits 1), control_flow 12.61 (hits 1), loop_variable 12.55 (hits 1), boolean_expression 10.38 (hits 1), comparison_operators 8.30 (hits 1), loop_scope 8.25 (hits 1), expression 8.18 (hits 2), print 5.37 (hits 2), data_structure 1.09 (hits 1)
+start: BM25 of the answer against each tagged concept: array_reversal 27.24 (hits 1), array_traversal 26.53 (hits 2), loop_control 25.01 (hits 1), array_initializer 24.62 (hits 1), for_loop 23.10 (hits 1), length_field 21.59 (hits 1), array_declaration 21.40 (hits 1), indexing 20.44 (hits 1), array_bounds 19.11 (hits 1), string_concatenation 18.89 (hits 1), assignment 18.87 (hits 1), arithmetic_operators 16.65 (hits 1), loop_body 15.48 (hits 1), increment_operators 15.42 (hits 1), array_exchange 13.04 (hits 1), control_flow 12.59 (hits 1), loop_variable 12.53 (hits 1), boolean_expression 10.37 (hits 1), comparison_operators 8.30 (hits 1), loop_scope 8.24 (hits 1), expression 8.17 (hits 2), print 5.36 (hits 2), data_structure 1.09 (hits 1)
 start: chosen array_reversal, array_traversal, loop_control
 start concepts (3): array_reversal, array_traversal, loop_control
 --- depth 1: current concepts ['array_reversal', 'array_traversal', 'loop_control']
@@ -1448,10 +1460,10 @@ start concepts (3): array_reversal, array_traversal, loop_control
   clause coverage: c1 <- mis:array_reversal->ReverseFullLength; c2 <- mis:array_reversal->ReverseFullLength; c3 <- mis:array_reversal->ReverseFullLength
   not yet read: own edges of array_exchange, own edges of for_loop, pre:array_initializer->length_field
 --- depth 4: current concepts ['for_loop', 'array_exchange'] (closing round: own edges only)
-  for_loop (misconceptions): 21 candidates -> kept err:for_loop->WrongIterationCount (0.70), mis:for_loop->IdiomOverridesCode (0.20), mis:for_loop->LoopCountIsStatementCount (0.10)
-    err:for_loop->WrongIterationCount -> correct (0.60) "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
+  for_loop (misconceptions): 20 candidates -> kept err:for_loop->WrongIterationCount (0.60), mis:for_loop->IdiomOverridesCode (0.25), mis:for_loop->ForIsConditional (0.15)
+    err:for_loop->WrongIterationCount -> correct (0.51) "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
     mis:for_loop->IdiomOverridesCode -> not applied (0.00) ""
-    mis:for_loop->LoopCountIsStatementCount -> not applied (0.00) ""
+    mis:for_loop->ForIsConditional -> correct (0.12) "1 2 3 4, unchanged; Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back"
   for_loop (level ways): 24 candidates -> kept lvl:for_loop@L4#5 (0.50), lvl:for_loop@L2#0 (0.30), lvl:for_loop@L3#2 (0.20)
     lvl:for_loop@L4#5 -> shown (0.40) "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
     lvl:for_loop@L2#0 -> shown (0.24) "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
@@ -1462,15 +1474,15 @@ start concepts (3): array_reversal, array_traversal, loop_control
     lvl:array_exchange@L4#0 -> shown (0.36) "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back"
     lvl:array_exchange@L3#3 -> shown (0.32) "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
     lvl:array_exchange@L2#1 -> shown (0.10) "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back"
-  kept: err:for_loop->WrongIterationCount [correct, tier 2, 0.59], lvl:for_loop@L4#5 [shown, tier 2, 0.40], lvl:array_exchange@L4#0 [shown, tier 2, 0.36]
+  kept: err:for_loop->WrongIterationCount [correct, tier 2, 0.51], lvl:for_loop@L4#5 [shown, tier 2, 0.40], lvl:array_exchange@L4#0 [shown, tier 2, 0.36]
   clause coverage: c1 <- mis:array_reversal->ReverseFullLength; c2 <- mis:array_reversal->ReverseFullLength; c3 <- mis:array_reversal->ReverseFullLength
   not yet read: pre:array_initializer->length_field, pre:assignment->array_exchange, pre:for_loop->loop_body, pre:for_loop->loop_scope, pre:indexing->array_exchange
   root-cause walk: held on [], broken at [], prerequisites {'expression': ['arithmetic_operators'], 'array_initializer': ['array_declaration'], 'array_reversal': ['array_exchange', 'array_traversal', 'length_field'], 'indexing': ['array_initializer'], 'length_field': ['array_initializer'], 'array_exchange': ['assignment', 'indexing'], 'increment_operators': ['assignment', 'loop_control'], 'boolean_expression': ['comparison_operators'], 'array_declaration': ['data_structure'], 'data_structure': ['data_type'], 'comparison_operators': ['expression'], 'array_traversal': ['for_loop', 'indexing', 'length_field'], 'loop_body': ['for_loop'], 'loop_scope': ['for_loop'], 'array_bounds': ['indexing'], 'for_loop': ['loop_control'], 'loop_control': ['loop_variable'], 'control_flow': ['statement'], 'print': ['statement', 'string_literal']}
-  level array_exchange: L4 via predict_a_change "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back"
-  level array_reversal: L4 via diagnose_an_error "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
+  level array_exchange: L3 via predict_a_change "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back"
+  level array_reversal: L3 via diagnose_an_error "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
   level array_traversal: L3 via relation_to_neighbour "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
-  level for_loop: L4 via diagnose_an_error "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
-  level loop_control: L4 via diagnose_an_error "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
+  level for_loop: L3 via diagnose_an_error "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
+  level loop_control: L3 via diagnose_an_error "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2"
   level loop_variable: L2 via output_prediction "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back"
 ```
 
@@ -1484,7 +1496,10 @@ start concepts (3): array_reversal, array_traversal, loop_control
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "1 2 3 4, unchanged",
@@ -1503,7 +1518,7 @@ start concepts (3): array_reversal, array_traversal, loop_control
  "root_cause": null,
  "levels": {
   "array_exchange": {
-   "level": "L4",
+   "level": "L3",
    "way": "predict_a_change",
    "quote": "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back",
    "edge": "lvl:array_exchange@L4#0",
@@ -1514,13 +1529,13 @@ start concepts (3): array_reversal, array_traversal, loop_control
    ]
   },
   "array_reversal": {
-   "level": "L4",
+   "level": "L3",
    "way": "diagnose_an_error",
    "quote": "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2",
    "edge": "lvl:array_reversal@L4#2",
    "source": "level_way",
    "also_shown": [
-    "L4 predict_a_change",
+    "L3 predict_a_change",
     "L3 relation_to_neighbour"
    ]
   },
@@ -1536,7 +1551,7 @@ start concepts (3): array_reversal, array_traversal, loop_control
    ]
   },
   "for_loop": {
-   "level": "L4",
+   "level": "L3",
    "way": "diagnose_an_error",
    "quote": "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2",
    "edge": "lvl:for_loop@L4#5",
@@ -1547,7 +1562,7 @@ start concepts (3): array_reversal, array_traversal, loop_control
    ]
   },
   "loop_control": {
-   "level": "L4",
+   "level": "L3",
    "way": "diagnose_an_error",
    "quote": "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2",
    "edge": "lvl:loop_control@L4#1",
@@ -1568,7 +1583,7 @@ start concepts (3): array_reversal, array_traversal, loop_control
    ]
   }
  },
- "overall_level": "L4",
+ "overall_level": "L3",
  "paths": [
   {
    "depth": 1,
@@ -1752,8 +1767,8 @@ start concepts (3): array_reversal, array_traversal, loop_control
    ],
    "quote": "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2",
    "confidence": 0.85,
-   "prune_score": 0.7000000000000001,
-   "score": 0.595,
+   "prune_score": 0.6,
+   "score": 0.51,
    "logic": "Updates the loop counter so that the loop runs the wrong number of times.",
    "twin_logic": "The init, test and update together decide the number of passes; trace them to check the count.",
    "role": "primary"
@@ -2394,10 +2409,29 @@ start concepts (3): array_reversal, array_traversal, loop_control
    ],
    "quote": "Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back; The loop should only run while i < a.length / 2",
    "confidence": 0.85,
-   "prune_score": 0.7000000000000001,
-   "score": 0.595,
+   "prune_score": 0.6,
+   "score": 0.51,
    "logic": "Updates the loop counter so that the loop runs the wrong number of times.",
    "twin_logic": "The init, test and update together decide the number of passes; trace them to check the count.",
+   "role": "primary"
+  },
+  {
+   "depth": 4,
+   "source": "for_loop",
+   "edge": "mis:for_loop->ForIsConditional",
+   "target": "ForIsConditional",
+   "kind": "misconception",
+   "label": "correct",
+   "clauses": [
+    1,
+    2
+   ],
+   "quote": "1 2 3 4, unchanged; Every pair gets swapped twice: i = 0 swaps a[0] and a[3], then i = 3 swaps them back",
+   "confidence": 0.8,
+   "prune_score": 0.15,
+   "score": 0.12,
+   "logic": "The body of a for statement executes at most once.",
+   "twin_logic": "The body of a for statement runs once for every pass on which the condition is true, which can be many times.",
    "role": "primary"
   },
   {
@@ -2536,6 +2570,27 @@ start concepts (3): array_reversal, array_traversal, loop_control
  "level_v2": {
   "wrong_ways": [],
   "not_counted": []
+ },
+ "overall_level_stage7": "L3",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "array_exchange": "L3",
+   "array_reversal": "L3",
+   "array_traversal": "L3",
+   "for_loop": "L3",
+   "loop_control": "L3",
+   "loop_variable": "L2"
+  },
+  "shares": {
+   "L2": 0.17,
+   "L3": 0.83
+  },
+  "coherent": true,
+  "largest_share": "L3",
+  "base_level": "L3",
+  "decided_by": "largest share",
+  "l4_check": "no L4"
  }
 }
 ```

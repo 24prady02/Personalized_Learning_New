@@ -1,0 +1,80 @@
+{
+ "scenario": "LP15",
+ "base": "L3",
+ "run": true,
+ "scope": {
+  "concepts": [
+   "assignment",
+   "boolean_expression",
+   "comparison_operators",
+   "control_flow",
+   "data_type",
+   "declaration",
+   "expression",
+   "for_loop",
+   "identifier",
+   "increment_operators",
+   "int",
+   "literal",
+   "loop_body",
+   "loop_control",
+   "loop_variable",
+   "primitive_type",
+   "println",
+   "standard_output",
+   "statement",
+   "variable"
+  ],
+  "elements": [
+   "(",
+   ")",
+   "++",
+   ",",
+   ".",
+   ";",
+   "<",
+   "=",
+   "System",
+   "for",
+   "i",
+   "int",
+   "n",
+   "out",
+   "println"
+  ]
+ },
+ "mode": "clause",
+ "clauses": [
+  {
+   "clause": 5,
+   "text": "for n = 6 it would be 7",
+   "new_kinds": [
+    "input condition n = 6"
+   ],
+   "label": "task",
+   "new_thing": "",
+   "counts": false,
+   "why": "the model reads this clause as the task"
+  }
+ ],
+ "final": "L3",
+ "by": "largest share",
+ "components": {
+  "for_loop": "L3",
+  "increment_operators": "L3",
+  "loop_body": "L2",
+  "loop_control": "L3",
+  "loop_variable": "L3"
+ },
+ "shares": {
+  "L2": 0.2,
+  "L3": 0.8
+ },
+ "coherent": true,
+ "settings": {
+  "l4_after_l3": true,
+  "l4_check": "clause",
+  "model": "claude-opus-5-5",
+  "backend": "claude-cli"
+ }
+}

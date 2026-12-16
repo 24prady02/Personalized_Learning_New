@@ -4,7 +4,7 @@ Diagnosing a student's answer about a short Java program by walking a knowledge 
 the graph from the code alone; it is then walked against the student's answer, and the result is the wrong rules
 held, the root cause and a level per concept.
 
-The method has seven stages. This README and the README of every scenario use the same numbers and the same terms:
+The method has eight stages. This README and the README of every scenario use the same numbers and the same terms:
 
 | Stage | What it does | Model | Code |
 |---|---|---|---|
@@ -13,19 +13,20 @@ The method has seven stages. This README and the README of every scenario use th
 | 3 | the traversal, a beam search over G: edge search, prune, label, score and keep, move, stop test | prune and label only | `src/traverse.py`, `src/prompts.py` |
 | 4 | from labels to faults: error beside a misconception, one fault one place, shadows, broken edges | no | `src/traverse.py` |
 | 5 | root cause | no | `src/traverse.py` |
-| 6 | level of each concept (L0 to L4) | no | `src/traverse.py` |
-| 7 | overall level | no | `src/traverse.py` |
+| 6 | level of each concept (L0 to L3) | no | `src/traverse.py` |
+| 7 | overall level of the answer: a held mistake gives L0, otherwise the level most components have | no | `src/overall_level.py` |
+| 8 | the L4 check, only when the overall level is L3: does a sentence go beyond the question and the code? | one narrow question per candidate clause | `src/l4_check.py`, `src/prompts.py` |
 
 The design of the knowledge graph is described under "How the knowledge graph was constructed" and "How a
-learning-progression level attaches to a concept". Stage 1 is described under "Stage 1: what is being done" and Stages 2 to 7 under "Stages 2 to 7: the walk and the
-diagnosis". After the Stage 7 explanation, "The stages through the code files" explains every stage through the
+learning-progression level attaches to a concept". Stage 1 is described under "Stage 1: what is being done" and Stages 2 to 8 under "Stages 2 to 7: the walk and the
+diagnosis". After the Stage 8 explanation, "The stages through the code files" explains every stage through the
 code: the files, the functions, the variables and the output file.
 
 ## The 40 scenarios (MY01 to MY40)
 
 The main scenario set is `data/raw/scenarios_40.json`: 40 short Java programs, each with a question and a student's
-answer. They were entered and run one at a time in `scenario_explanations/think_on_the_graph.ipynb` (all seven
-stages). They have no gold labels.
+answer. They were entered and run one at a time in `scenario_explanations/think_on_the_graph.ipynb`. They have no gold labels.
+All 40 were run again on 2026-12-16 with the code of this repository (all eight stages, `python src/run_all.py`).
 
 Every scenario has its own folder, `scenario_explanations/runs/MYnn/`:
 
@@ -34,12 +35,12 @@ Every scenario has its own folder, `scenario_explanations/runs/MYnn/`:
 | `README.md` | how the algorithm reached the result, stage by stage: each stage explained, with one output of that stage from the run |
 | `MYnn.ipynb`, `report.html` | every output of every stage (all edges offered, every score and label, the figures) |
 | `MYnn_G.html` | the interactive graph of the run |
-| `input.json`, `subgraph.json`, `diagnosis.json`, `traverse_log.txt` | the input, the Stage 1 subgraph, the result of Stages 2 to 7 and the trace |
+| `input.json`, `subgraph.json`, `diagnosis.json`, `l4check.json`, `traverse_log.txt` | the input, the Stage 1 subgraph, the result of Stages 2 to 7, the record of Stage 8 (base level, candidate clauses, final level) and the trace |
 | `figureNN.png` | the pictures of the walk, depth by depth |
 
-**One overall level per answer.** The rule that turns the per-concept levels into one overall level, how it was arrived at, and its test on 20 loop scenarios (LP01 to LP20, each with its own run folder and notebook) are in [`LP_level_classified/`](LP_level_classified/). That work also marked the graph record MissingBraces as a style note (`style_only`), which Stage 1 no longer offers to the walk; the 40 runs below were made before that.
+**One overall level per answer.** The rule that turns the per-concept levels into one overall level, how it was arrived at, and its test on 20 loop scenarios (LP01 to LP20, each with its own run folder and notebook) are in [`LP_level_classified/`](LP_level_classified/). That work also marked the graph record MissingBraces as a style note (`style_only`), which Stage 1 no longer offers to the walk.
 
-Results. In 29 of the 40 the walk holds at least one wrong rule; in 11 it holds none.
+Results. In 29 of the 40 the walk holds at least one wrong rule or broken rule; in 11 it holds none. The overall level is the final one: Stage 7 (a held mistake gives L0, otherwise the level most components have), then the L4 check of Stage 8.
 
 | Scenario | Wrong rules held | Root cause | Overall level |
 |---|---|---|---|
@@ -59,7 +60,7 @@ Results. In 29 of the 40 the walk holds at least one wrong rule; in 11 it holds 
 | [MY14](scenario_explanations/runs/MY14/) | LoopStepAlwaysOne | `for_loop` | L0 |
 | [MY15](scenario_explanations/runs/MY15/) | IncrementByTwo, ForInitRepeats, ForUpdateBeforeBody, PreIncrementBeforeLoop | `for_loop` | L0 |
 | [MY16](scenario_explanations/runs/MY16/) | CastAppliesToWholeExpression | `explicit_cast` | L0 |
-| [MY17](scenario_explanations/runs/MY17/) | none | none | L4 |
+| [MY17](scenario_explanations/runs/MY17/) | none | none | L3 |
 | [MY18](scenario_explanations/runs/MY18/) | ArrayRangeInclusive, OffByOneBound, IdiomOverridesCode | `loop_control` | L0 |
 | [MY19](scenario_explanations/runs/MY19/) | TargetTyping | `integer_division` | L0 |
 | [MY20](scenario_explanations/runs/MY20/) | none | none | L2 |
@@ -73,16 +74,43 @@ Results. In 29 of the 40 the walk holds at least one wrong rule; in 11 it holds 
 | [MY28](scenario_explanations/runs/MY28/) | CastAfterIntDivision | `explicit_cast` | L0 |
 | [MY29](scenario_explanations/runs/MY29/) | none | none | L2 |
 | [MY30](scenario_explanations/runs/MY30/) | CharNotNumeric | `char_arithmetic` | L0 |
-| [MY31](scenario_explanations/runs/MY31/) | none | none | L3 |
+| [MY31](scenario_explanations/runs/MY31/) | none | none | L2 |
 | [MY32](scenario_explanations/runs/MY32/) | DoWhileTestsFirst | `do_while_loop` | L0 |
 | [MY33](scenario_explanations/runs/MY33/) | none | none | L1 |
-| [MY34](scenario_explanations/runs/MY34/) | ElseMatchesIndentation | `dangling_else` | L0 |
-| [MY35](scenario_explanations/runs/MY35/) | AverageWithoutZeroGuard | `division_by_zero` | None |
+| [MY34](scenario_explanations/runs/MY34/) | ElseMatchesIndentation, BracelessMultiStatementBody | `if_statement` | L0 |
+| [MY35](scenario_explanations/runs/MY35/) | AverageWithoutZeroGuard | `division_by_zero` | L0 |
 | [MY36](scenario_explanations/runs/MY36/) | AssignmentCopiesObject | `array_aliasing` | L0 |
-| [MY37](scenario_explanations/runs/MY37/) | none | none | L4 |
+| [MY37](scenario_explanations/runs/MY37/) | none | none | L3 |
 | [MY38](scenario_explanations/runs/MY38/) | none | none | L3 |
 | [MY39](scenario_explanations/runs/MY39/) | RaggedRowsSameLength, NoJaggedArrays | `ragged_array` | L0 |
 | [MY40](scenario_explanations/runs/MY40/) | FewTrialsAreExact, ProbabilityIsPrediction | `frequency_counting` | L0 |
+
+**What the re-run of 2026-12-16 changed.** Two things were changed in the method: a concept is levelled from L0 to L3
+only (Stage 6.3), and L4 is decided once for the whole answer by the L4 check (Stage 8). Each of the 40 runs was
+compared with its earlier stored result, and each difference was traced to its cause by replaying the walk from the
+cached model replies:
+
+- **The L4 change.** In MY17 and MY37 the concepts that stood at L4 now stand at L3 (nine concepts in all). In both, the
+  overall level goes from L4 to L3. MY17's question itself gives the change ("what would change if a fourth element,
+  8, were added"), and MY37's question itself asks what is wrong; neither answer holds a clause that is new to the
+  code and the question, so the L4 check finds nothing beyond the question. No other run had a concept at L4, and in
+  the other 38 runs this change alters nothing.
+- **The overall-level rule (Stage 7).** The earlier runs reported the walk's own rule (the level of the root concept,
+  otherwise the middle one of the sorted levels). The table now reports the rule of `LP_level_classified`. This
+  changes one run: MY31 has two components at L2 and two at L3, a tie, and the tie goes to the lower level (L3
+  before, L2 now).
+- **The setting `rule_fixes`** (on for every run of the notebook, as in the 20 LP runs; the earlier 40 runs were made
+  without it). It changes two runs. MY35: the root cause carries the error AverageWithoutZeroGuard and no
+  misconception, so `division_by_zero` is now L0 and the overall level is L0 (it was empty before). MY34: `if_statement`
+  is L0 (the error counted there).
+- **The graph record MissingBraces** (now a style note that Stage 1 leaves out). 19 of the 40 subgraphs lose that one
+  record. The walk then asks the model about a slightly different list of edges. In 18 of the 19 the result is the
+  same. In MY34 it is not: ElseMatchesIndentation is now held at `nested_conditionals` instead of `dangling_else`,
+  BracelessMultiStatementBody is held at `if_statement`, and the root cause moves from `dangling_else` to
+  `if_statement`. The overall level stays L0.
+
+In the other 35 runs the wrong rules held, the root cause, the level of every concept and the overall level are the
+same as before.
 
 In MY26 and MY40 a line beginning "Actual:" had been pasted into the answer box, so it was read as part of the
 student's answer. Both were run again on 2026-11-14 with only the student's own words. MY26 gives the same held rule
@@ -381,6 +409,7 @@ data/
   raw/scenarios_40.json                      the main set: the 40 scenarios MY01-MY40 (code, question, answer; no gold labels yet)
   raw/scenarios_not_from_code.json           the other 10 scenarios (prose code, or a gold concept only the answer brings in)
   processed/<sid>_subgraph.json              one extracted subgraph per scenario (output of src/evaluate.py)
+  processed/<sid>_l4check.json               output of Stage 8: base level, scope of the question, candidate clauses, the model's replies, final level
   processed/<sid>_diagnosis.json             output of Stages 2 to 7: held misconceptions, root cause, levels, paths, evidence, clause coverage, stop reason, prompts per step
 src/
   preprocessing.py                           mask_java, split_statements, command_segments, Prepared
@@ -391,12 +420,16 @@ src/
   traverse.py                                Stages 2 to 7: ToG traversal over a Stage 1 subgraph (reads question + answer), writes <sid>_diagnosis.json
   prompts.py                                 the Stage 3 prompts: one edge prune, the edge labels (misconception edge, concept edge, level way, and the way question for ways above L2); the only places the model is asked
   compare.py                                 the diagnoses vs gold (checking only): results/tables/stage2_vs_gold.csv, results/stage2_results.md
-  demo.py                                    all seven stages on one scenario, with the step report and the page of the run
+  overall_level.py                           Stage 7: one overall level per answer (components, held mistake, largest share, coherence); the results table of a scenario file
+  l4_check.py                                Stage 8: the scope of the question, what is new in a clause, the L4 check
+  demo.py                                    all eight stages on one scenario, with the step report and the page of the run
+  run_all.py                                 demo.py on every scenario of a file, and each run's folder (no commit)
+  level_page.py, level_page_text.py          the page of an LP run: how its overall level was arrived at, step by step
   steps_report.py, viz.py                    the step report of a run (results/viewer/<sid>_steps.md) and its figures
   upload.py                                  builds scenario_explanations/runs/<sid>/ for a run and commits it
   concept_notebooks.py                       runs one notebook per concept and writes concept_wise_graph/<concept>/
 scenario_explanations/
-  think_on_the_graph.ipynb                   enter a program, a question and an answer; runs all seven stages and shows every step
+  think_on_the_graph.ipynb                   enter a program, a question and an answer; runs all eight stages and shows every step
   start_notebook.bat                         starts the notebook server and opens think_on_the_graph.ipynb
   runs/MYnn/                                 one folder per scenario (see "The 40 scenarios" above)
   kg_visualizer.ipynb                        the graph around any concept, interactive; lists the concept folders
@@ -425,7 +458,8 @@ slides/
   Pradhyumn_Nair_midterm_slides.pptx         mid-term presentation
 tests/
   test_subgraph.py                           Stage 1 (228 tests)
-  test_traverse.py                           Stages 2 to 7 with a mocked model (19 tests, 1 skipped)
+  test_traverse.py                           Stages 2 to 7 with a mocked model (27 tests, 1 skipped)
+  test_l4_check.py                           Stage 8 and its settings with a mocked model (17 tests)
   data/scenarios_gold.json                   the earlier gold-labelled set, used by the tests and by compare.py
   data/concept_pattern_tests.json            must_tag / must_not_tag snippets for all 166 code-visible concepts
 ```
@@ -433,7 +467,7 @@ tests/
 ## Commands
 
 ```bash
-pytest -q                      # 247 tests (the tests of Stages 2 to 7 use a mocked model, no real call)
+pytest -q                      # 272 tests (the tests of Stages 2 to 8 use a mocked model, no real call)
 python src/train.py            # compile every pattern, check the 398 labelled snippets, write experiments/pattern_bank.json
 python src/evaluate.py --scenarios tests/data/scenarios_gold.json --log experiments/logs/subgraph_report.txt
                                # Stage 1 on the gold-labelled set: data/processed, the report, results/ (figures, summary.csv, results.md, metrics.json)
@@ -442,7 +476,10 @@ jupyter notebook scenario_explanations/explore_subgraph.ipynb
 python src/traverse.py MY07      # Stages 2 to 7 on one scenario (needs the claude CLI, or `--backend anthropic` with the SDK and a key)
 python src/traverse.py --all     # every scenario of the scenario file (cached replies are reused; anything else is asked again)
 python src/compare.py            # the diagnoses of tests/data/scenarios_gold.json against its gold (checking only)
-python src/demo.py --scenario MY07   # all seven stages on one of the 40 scenarios, with its step report
+python src/demo.py --scenario MY07   # all eight stages on one of the 40 scenarios, with its step report
+python src/run_all.py --scenarios data/raw/scenarios_40.json                          # the same for all 40, and each run's folder
+python src/run_all.py --scenarios data/raw/scenarios_loop_LP.json --lp                # the 20 LP scenarios, into LP_level_classified/runs
+python src/overall_level.py --scenarios data/raw/scenarios_loop_LP.json --out LP_level_classified/results_LP   # Stages 7 and 8 on stored runs: the results table
 python src/concept_notebooks.py      # one notebook per concept into concept_wise_graph/ (or name concepts to run only those)
 scenario_explanations\start_notebook.bat   # open think_on_the_graph.ipynb to run a new scenario
 ```
@@ -619,7 +656,8 @@ goes backwards along these edges.
 Every concept has five levels, taken from the SOLO taxonomy: L0 prestructural (the answer holds a rule that
 contradicts Java, or reads the code in an everyday sense), L1 unistructural (it states one correct rule without
 applying it), L2 multistructural (it applies the rules to the code step by step), L3 relational (it relates the
-parts to each other and to the purpose of the whole), L4 extended abstract (it reasons beyond the given code).
+parts to each other and to the purpose of the whole), L4 extended abstract (it goes beyond the question and the
+given code). A single concept is levelled from L0 to L3 only; L4 is decided for the whole answer, in Stage 8.
 Each level has **ways**, concrete things a student does at that level, such as "output prediction" at L2. The
 model is never asked for a level; it only said in 3.3 whether a way was shown, and the level is read from where
 that way sits in the graph, in two steps.
@@ -639,29 +677,72 @@ that way sits in the graph, in two steps.
   each other (an answer at L4 also does L3); the other shown ways are listed under `also_shown`.
   (d) Nothing is held and no way is shown: the concept gets no level.
 
-A held error node is not a misconception, so rule (a) does not apply to it.
+- **6.3 A way filed at L4 counts as L3** (settings `l4_after_l3` and `l4_as_l3`, on in `experiments/config.json`).
+  The graph files three kinds of way at L4: predict a change, diagnose an error, transfer to a new program. They
+  are offered and labelled in the walk like every other way, but a shown one counts as a way at L3: an answer that
+  predicts the change, finds the error or writes the program that the question asks for has met the task, and that
+  is relational. So no concept is above L3.
+
+A held error node is not a misconception, so rule (a) does not apply to it. With the setting `rule_fixes` (on in
+`experiments/config.json`) there is one exception: when the root cause carries a counted error and no misconception,
+that concept is L0.
 
 ### Stage 7. Overall level (rule, no model)
 
-One level is reported for the whole answer.
+One level is reported for the whole answer (`src/overall_level.py`; the rule, its sources and its test on the 20 LP
+scenarios are in [`LP_level_classified/`](LP_level_classified/)).
 
-- **7.1 With a root cause.** The overall level is the level Stage 6 gave to the root concept: the student stands
-  where the fault begins, however well the rest is handled.
-- **7.2 Without a fault.** The levels of Stage 6 are sorted from high to low and the one in the middle is taken:
-  with n levels, the one at position (n − 1) ÷ 2, rounded down and counted from 0. So one weak or one strong
-  concept does not decide for the whole answer.
+- **7.1 Components.** The non-generic concepts that have a level, plus any concept on which a real mistake is held.
+- **7.2 A real mistake is held** (the walk names a root cause): the overall level is L0, however well the other
+  parts are done.
+- **7.3 Otherwise** the overall level is the level that the largest share of the components has; on a tie, the
+  lower level. No component, no level.
+- **7.4 Coherence.** The share at each level is reported beside the level. When the highest and the lowest component
+  are two or more levels apart the answer is marked LOW coherence: the one number hides real differences.
 
-Because a held error sets no level (6.2), the overall level is empty when the root cause carries only an error
-(MY35).
+The walk's own earlier rule (the level of the root concept, otherwise the middle one of the sorted levels) is kept in
+the output as `overall_level_stage7`, for comparison.
+
+### Stage 8. The L4 check (one narrow question to the model; rules decide)
+
+L4 is not the level of one concept. It is decided once per answer, and only when Stage 7 gives L3: the levels build
+on each other, so an answer must first relate the parts before it can go beyond them. An extended abstract response
+"goes beyond the immediate problem to be solved" (Lister et al. 2006), "beyond the task requirements" (Vrachnos &
+Jimoyiannis 2017). Doing what the question asks is L3, even when the question itself gives a change, an error or a
+new problem. This stage is this project's own step.
+
+- **8.1 The scope of the question** (no model). The concepts that the recognition patterns tag in the code and in
+  the question, and the code tokens and constructs of both (`{ }`, `+=`, method names, identifiers).
+- **8.2 What is new in a clause** (no model). A clause is a candidate when it holds something outside that scope:
+  a code token or construct; a concept named by its exact name or by a code token; an input condition the code and
+  the question do not state ("for negative n", "if n <= 1"); or a generalization over code ("whenever", "any loop
+  that", "in general"). A number or an output that comes from tracing the code is never new. A construct named as
+  absent ("without braces") describes the given code and is not new. A clause that a held misconception rests on is
+  not a candidate.
+- **8.3 Task or beyond** (the model). Each candidate clause is put to the model once: is this clause the task, or
+  does it go beyond the question and the program? The reply names the new thing.
+- **8.4 The final level.** At least one clause confirmed as beyond: the overall level is L4. Otherwise it stays L3.
+  An answer whose Stage 7 level is not L3 is not checked and keeps its level.
+
+The setting `l4_check` chooses the form of 8.2 and 8.3: `clause` as above (the configured one), or `way`, where one
+question puts every L4 way of every component to the model (beyond / within / not shown) and the rules of 8.2 confirm
+each "beyond". On the 20 LP scenarios both forms give the same levels.
+
+Example (LP19). The question asks for a new loop and how it relates to the given one. The answer writes the loop and
+relates it (L3), and then adds: "If I wanted more than one statement repeated I would add braces." Braces are in
+neither the code nor the question, the model confirms the clause as beyond, and the answer is L4. In LP16 the
+question itself asks what happens if braces are added, so the same remark would be inside the scope: L3.
 
 The output (`<sid>_diagnosis.json`) also lists the evidence, which edge covers each clause, the uncovered clauses,
-the stop reason (sufficient / half_stop / max depth) and the number of prompts per step (prune, label). The model
+the stop reason (sufficient / half_stop / max depth) and the number of prompts per step (prune, label). The
+record of Stage 8 is written beside it as `<sid>_l4check.json`: the base level, the scope, each candidate clause
+with what is new in it and the model's reply, and the final level. The model
 never answers from its own knowledge: every label is an edge of the graph plus the clauses of the answer it rests
 on.
 
 ## The stages through the code files
 
-The sections above explain what each stage does. The sections from here on explain the same seven stages through
+The sections above explain what each stage does. The sections from here on explain the same stages through
 the code: which file and function does each step, the variables it keeps, and the file it writes.
 
 | Stage | File | Functions | Section below |
@@ -675,7 +756,7 @@ the code: which file and function does each step, the variables it keeps, and th
 | 5 | `src/traverse.py` | `traverse` (the root-cause walk) | Stage 5 in code |
 | 6, 7 | `src/traverse.py` | `traverse` (the level rules, the overall level) | Stages 6 and 7 in code |
 
-The scripts around them: `src/demo.py` runs all seven stages on one scenario and writes its page, `src/evaluate.py`
+The scripts around them: `src/demo.py` runs all eight stages on one scenario and writes its page, `src/evaluate.py`
 runs Stage 1 over a scenario file, `src/train.py` checks the patterns, `src/steps_report.py` and `src/viz.py` write the
 step report and the figures of a run, and `src/upload.py` builds the run folder.
 
@@ -887,9 +968,22 @@ not above `level_min_conf`, or when the set of its clauses is contained in `mis_
 misconception record in `evidence`. A dropped way goes to `not_counted` with its reason and takes no part in rules
 2 and 3.
 
-A held error is not a misconception, so rule 1 does not apply to it. The overall level is
-`levels[root.concept].level` when there is a root cause (empty if that concept has no entry). Without a root cause
-the levels are sorted from high to low and the one at index `(count − 1) // 2` is taken.
+With `l4_after_l3` and `l4_as_l3`, a shown way whose level in the graph is L4 is copied for the level rule with
+`level: "L3"` and `graph_level: "L4"`; the evidence record keeps L4. (`l4_after_l3` without `l4_as_l3` leaves the
+L4 ways out of the walk altogether: `Graph(sg, skip_l4=True)`.)
+
+A held error is not a misconception, so rule 1 does not apply to it (with `rule_fixes`: except at the root cause).
+`traverse()` still returns its own earlier overall level: `levels[root.concept].level` when there is a root cause,
+otherwise the level at index `(count − 1) // 2` of the sorted levels.
+
+**Stages 7 and 8 in code** (`overall_level.py`, `l4_check.py`). `overall_level.finish(diag, sg, sc, tcfg, llm,
+reader)` is called by `demo.run` and by the notebook after the walk. It computes `components(diag, sg)` and
+`overall_level(levels, mistake_held)` (Stage 7), then `l4_check.check(...)` (Stage 8), and writes into the
+diagnosis `overall_level` (the final level), `overall_level_stage7` (the walk's own value) and `overall`
+(components, shares, coherence, base level, what decided, the result of the check). In `l4_check.py`:
+`question_scope` (8.1), `new_kinds` (8.2), `check` (8.3 and 8.4; the model is asked with `prompts.TASK_OR_BEYOND`,
+or `prompts.LABEL_L4` in the form `way`), and `summary` (one line for the tables). `python src/overall_level.py
+--scenarios <file>` makes the same two steps for stored diagnoses and writes the results table.
 
 Output JSON per scenario (`data/processed/<sid>_diagnosis.json`):
 
@@ -899,6 +993,7 @@ held_misconceptions[{concept, misconception, kind, quote, score, shares_evidence
 error_evidence[{concept, error, quote}], shadowed[{concept, misconception, shadow_of, quote, score}],
 broken_edges[{edge, quote, score, consequence_of?}], root_cause{concept, misconception},
 levels{concept: {level, way, quote, edge, source, rule?, also_held?, also_shown?, note?}}, overall_level,
+overall_level_stage7, overall{rule, components, shares, coherent, largest_share, base_level, decided_by, l4_check},
 paths, evidence, clause_coverage{clause: edge}, unexplained_clauses, stop_reason, depth_reached,
 llm_calls, llm_cache_hits, llm_calls_by_step{prune, label},
 level_v2{wrong_ways[{concept, edge, level, way, clauses, quote, confidence}],
@@ -918,7 +1013,7 @@ node ids) and then lists each scenario with its code, figure, concept nodes, edg
 nodes and level counts. `results/tables/summary.csv` holds the same per-scenario data. The order of every list in the outputs is
 fixed (sorted ids), so two runs produce identical files.
 
-## Tests (`pytest -q`, 247 passing: 228 for Stage 1, 19 for Stages 2 to 7)
+## Tests (`pytest -q`, 272 passing: 228 for Stage 1, 27 for Stages 2 to 7, 17 for Stage 8)
 
 - masking keeps length and blanks literals and comments; statement splitting keeps a `for` header whole;
   shell segments are cut correctly;

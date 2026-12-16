@@ -55,7 +55,7 @@ Which code text tagged which concept (a generic concept fires on almost any Java
 | string_conversion | False | pattern | '" + sum' | 6 |
 | string_literal | True | pattern | '"Total: "' | 6 |
 
-G: 26 concept nodes (5 generic), 26 concept edges, 162 misconception / error edges, 117 misconception / error nodes, 130 level nodes, 182 level-misconception links, 3 connected piece(s).
+G: 26 concept nodes (5 generic), 26 concept edges, 161 misconception / error edges, 116 misconception / error nodes, 130 level nodes, 182 level-misconception links, 3 connected piece(s).
 Note: concept nodes form 3 pieces (the KG has no edge between them): accumulator_pattern,array_bounds,array_declaration,array_initializer,array_traversal,assignment,boolean_expression,comparison_operators,compound_assignment,data_structure,data_type,expression,for_loop,increment_operators,indexing,length_field,loop_body,loop_control,loop_scope,loop_variable | control_flow,println,statement,string_literal | string_concatenation,string_conversion
 
 Concept edges of G (the links the walk can read; `pre:` = prerequisite A -> B, `par:` = parallel):
@@ -104,7 +104,7 @@ Misconception / error edges per concept (count), and level ways per concept (cou
 | data_structure | 0 | 11 |
 | data_type | 2 | 14 |
 | expression | 8 | 19 |
-| for_loop | 21 | 24 |
+| for_loop | 20 | 24 |
 | increment_operators | 5 | 16 |
 | indexing | 8 | 21 |
 | length_field | 2 | 15 |
@@ -131,7 +131,7 @@ The answer split into clauses (at sentence ends, ';', and before 'because' / 'so
 | c3 | With 8 added, a.length becomes 4 |
 | c4 | so the loop runs once more and prints Total: 20, with no other change to the code |
 
-start: BM25 of the answer against each tagged concept: array_traversal 29.50 (hits 2), for_loop 24.84 (hits 1), loop_control 23.43 (hits 1), accumulator_pattern 22.02 (hits 1), loop_body 21.17 (hits 1), indexing 20.63 (hits 1), loop_variable 20.13 (hits 1), control_flow 19.64 (hits 1), compound_assignment 19.24 (hits 1), increment_operators 18.75 (hits 1), length_field 18.23 (hits 1), array_bounds 15.35 (hits 1), loop_scope 14.90 (hits 1), println 13.88 (hits 1), boolean_expression 13.74 (hits 1), string_concatenation 11.41 (hits 1), array_declaration 10.22 (hits 1), array_initializer 8.87 (hits 1), comparison_operators 6.81 (hits 1), string_conversion 4.35 (hits 1), data_structure 2.30 (hits 1)
+start: BM25 of the answer against each tagged concept: array_traversal 29.46 (hits 2), for_loop 24.07 (hits 1), loop_control 23.38 (hits 1), accumulator_pattern 21.99 (hits 1), loop_body 21.13 (hits 1), indexing 20.60 (hits 1), loop_variable 20.09 (hits 1), control_flow 19.61 (hits 1), compound_assignment 19.21 (hits 1), increment_operators 18.72 (hits 1), length_field 18.21 (hits 1), array_bounds 15.34 (hits 1), loop_scope 14.87 (hits 1), println 13.85 (hits 1), boolean_expression 13.72 (hits 1), string_concatenation 12.03 (hits 1), array_declaration 10.21 (hits 1), array_initializer 8.86 (hits 1), comparison_operators 6.80 (hits 1), string_conversion 4.34 (hits 1), data_structure 2.30 (hits 1)
 
 start: chosen array_traversal, for_loop, loop_control
 
@@ -259,7 +259,7 @@ Parsed labels:
 | lvl:array_traversal@L4#0 | shown | 0.3 | 0.85 | 0.26 | c3, c4 | With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code |
 | lvl:array_traversal@L3#2 | shown | 0.25 | 0.8 | 0.2 | c1, c3, c4 | The loop visits each index from 0 to a.length - 1 and adds that element to sum; With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code |
 
-#### for_loop, misconceptions: 21 edges offered
+#### for_loop, misconceptions: 20 edges offered
 Edges offered:
 | edge |
 |---|
@@ -280,7 +280,6 @@ Edges offered:
 | mis:for_loop->LoopHeaderIsEquations \| wrong rule: The initialization, condition and update of a for header are equations that all hold at the same time. \| right rule: The three header parts are statements run at different moments: init once, then condition test, body, update, repeated. |
 | mis:for_loop->LoopImpliedByOneTest \| wrong rule: Testing one case is enough; Java will repeat the test for the other values by itself. \| right rule: A statement runs once each time control reaches it; repeating a test for many values needs a loop. |
 | mis:for_loop->LoopStepAlwaysOne \| wrong rule: A loop variable always goes up or down by 1, whatever the update says (so i = i - 4 is read as i--). \| right rule: The loop variable changes exactly as the update expression says (i += 2, i = i - 4, i *= 2, ...). |
-| mis:for_loop->MissingBraces \| wrong rule: Omits braces around a single-statement body of if, for or while. \| right rule: Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later. |
 | mis:for_loop->ProgramEndsAfterLoop \| wrong rule: When a loop finishes the program ends, so code after the loop never runs. \| right rule: When the loop condition becomes false, control continues with the first statement after the loop. |
 | mis:for_loop->ReturnDoesNotExitLoop \| wrong rule: A return inside a loop does not end the loop; it sets a value each pass (the last one is returned) or returns several values. \| right rule: When return executes, the method ends at once, so the loop stops on that pass. |
 | mis:for_loop->SingleIterationInsteadOfLoop \| wrong rule: A task that must be repeated is written once, without a loop, as if one pass were enough. \| right rule: A step that must happen several times (or an unknown number of times) needs a loop such as while or for; code without a loop runs once. |
@@ -1139,12 +1138,12 @@ Figure 6 (the graph after depth 3): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_P
 ## 4. Diagnosis (rules over the labelled graph, no model)
 Root-cause walk: held on [], broken at [], prerequisites {'array_initializer': ['array_declaration'], 'indexing': ['array_initializer'], 'length_field': ['array_initializer'], 'compound_assignment': ['assignment'], 'increment_operators': ['assignment', 'loop_control'], 'boolean_expression': ['comparison_operators'], 'accumulator_pattern': ['compound_assignment', 'loop_body'], 'array_declaration': ['data_structure'], 'data_structure': ['data_type'], 'comparison_operators': ['expression'], 'array_traversal': ['for_loop', 'indexing', 'length_field'], 'loop_body': ['for_loop'], 'loop_scope': ['for_loop'], 'array_bounds': ['indexing'], 'for_loop': ['loop_control'], 'loop_control': ['loop_variable'], 'control_flow': ['statement'], 'println': ['statement', 'string_literal'], 'string_conversion': ['string_concatenation']}
 - way lvl:length_field@L3#2 not counted: confidence 0.60 is not above 0.60
-- array_traversal: L4 via predict_a_change "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
-- for_loop: L4 via predict_a_change "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
-- length_field: L4 via predict_a_change "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
+- array_traversal: L3 via predict_a_change "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
+- for_loop: L3 via relation_to_neighbour "The loop visits each index from 0 to a.length - 1 and adds that element to sum; With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
+- length_field: L3 via predict_a_change "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
 - loop_body: L2 via output_prediction "The loop visits each index from 0 to a.length - 1 and adds that element to sum; so the loop runs once more and prints Total: 20, with no other change to the code"
-- loop_control: L4 via predict_a_change "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
-- loop_variable: L4 via predict_a_change "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
+- loop_control: L3 via relation_to_neighbour "The loop visits each index from 0 to a.length - 1 and adds that element to sum; With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
+- loop_variable: L3 via purpose_of_the_whole "The loop visits each index from 0 to a.length - 1 and adds that element to sum; so the loop runs once more and prints Total: 20, with no other change to the code"
 
 **Stop:** max depth at depth 3; prompts {'prune': 18, 'label': 37}, fresh model calls 0, cache hits 55
 
@@ -1159,19 +1158,31 @@ Root-cause walk: held on [], broken at [], prerequisites {'array_initializer': [
 ### Level per concept
 | concept | level | way | misconception | source | quote | rule | also | note |
 |---|---|---|---|---|---|---|---|---|
-| array_traversal | L4 | predict_a_change |  | level_way | With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code |  | L3 relation_to_neighbour, L2 output_prediction |  |
-| for_loop | L4 | predict_a_change |  | level_way | With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code |  | L3 relation_to_neighbour, L2 output_prediction |  |
-| length_field | L4 | predict_a_change |  | level_way | With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code |  | L1 states_the_rule |  |
+| array_traversal | L3 | predict_a_change |  | level_way | With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code |  | L3 relation_to_neighbour, L2 output_prediction |  |
+| for_loop | L3 | relation_to_neighbour |  | level_way | The loop visits each index from 0 to a.length - 1 and adds that element to sum; With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code |  | L3 predict_a_change, L2 output_prediction |  |
+| length_field | L3 | predict_a_change |  | level_way | With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code |  | L1 states_the_rule |  |
 | loop_body | L2 | output_prediction |  | level_way | The loop visits each index from 0 to a.length - 1 and adds that element to sum; so the loop runs once more and prints Total: 20, with no other change to the code |  |  |  |
-| loop_control | L4 | predict_a_change |  | level_way | With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code |  | L3 relation_to_neighbour, L2 output_prediction |  |
-| loop_variable | L4 | predict_a_change |  | level_way | With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code |  | L3 purpose_of_the_whole, L2 output_prediction |  |
+| loop_control | L3 | relation_to_neighbour |  | level_way | The loop visits each index from 0 to a.length - 1 and adds that element to sum; With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code |  | L3 predict_a_change, L2 output_prediction |  |
+| loop_variable | L3 | purpose_of_the_whole |  | level_way | The loop visits each index from 0 to a.length - 1 and adds that element to sum; so the loop runs once more and prints Total: 20, with no other change to the code |  | L3 predict_a_change, L2 output_prediction |  |
 
 Shown ways above L2 that do not count for the level:
 | concept | edge | level | way | confidence | reason | quote |
 |---|---|---|---|---|---|---|
 | length_field | lvl:length_field@L3#2 | L3 | purpose_of_the_whole | 0.6 | confidence 0.60 is not above 0.60 | With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code |
 
-### Overall level: L4
+### Overall level: L3
+
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L3**
+
+The base level is L3, so the answer is checked once against the question. Scope of the question (what the code and the question contain): concepts accumulator_pattern, array_bounds, array_declaration, array_initializer, array_traversal, assignment, block, boolean_expression, comparison_operators, compound_assignment, control_flow, data_structure, data_type, declaration, expression, for_loop, identifier, increment_operators, indexing, int, length_field, literal, loop_body, loop_control, loop_scope, loop_variable, primitive_type, println, standard_output, statement, string_concatenation, string_conversion, string_literal, variable; code elements `" ( ) + ++ += , . : ; < = System Total [ ] a for i int length out println sum { }`
+
+Rules pick the clauses that hold something new to the code and the question (a code token or construct, a concept named by its exact name or a code token, an input condition, a generalization). Each such clause is put to the model once: is it the task, or does it go beyond the question and the program? One clause confirmed as beyond gives L4.
+
+No clause of the answer holds anything new, so nothing was asked.
+
+**Final overall level: L3** (decided by: largest share)
 
 Clause coverage (final):
 | clause | covered by |
@@ -1241,7 +1252,7 @@ Figure 7 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 ## 7. Raw traversal log
 ```
 clauses: The loop visits each index from 0 to a.length - 1 and adds that element to sum | so it prints Total: 12 | With 8 added, a.length becomes 4 | so the loop runs once more and prints Total: 20, with no other change to the code
-start: BM25 of the answer against each tagged concept: array_traversal 29.50 (hits 2), for_loop 24.84 (hits 1), loop_control 23.43 (hits 1), accumulator_pattern 22.02 (hits 1), loop_body 21.17 (hits 1), indexing 20.63 (hits 1), loop_variable 20.13 (hits 1), control_flow 19.64 (hits 1), compound_assignment 19.24 (hits 1), increment_operators 18.75 (hits 1), length_field 18.23 (hits 1), array_bounds 15.35 (hits 1), loop_scope 14.90 (hits 1), println 13.88 (hits 1), boolean_expression 13.74 (hits 1), string_concatenation 11.41 (hits 1), array_declaration 10.22 (hits 1), array_initializer 8.87 (hits 1), comparison_operators 6.81 (hits 1), string_conversion 4.35 (hits 1), data_structure 2.30 (hits 1)
+start: BM25 of the answer against each tagged concept: array_traversal 29.46 (hits 2), for_loop 24.07 (hits 1), loop_control 23.38 (hits 1), accumulator_pattern 21.99 (hits 1), loop_body 21.13 (hits 1), indexing 20.60 (hits 1), loop_variable 20.09 (hits 1), control_flow 19.61 (hits 1), compound_assignment 19.21 (hits 1), increment_operators 18.72 (hits 1), length_field 18.21 (hits 1), array_bounds 15.34 (hits 1), loop_scope 14.87 (hits 1), println 13.85 (hits 1), boolean_expression 13.72 (hits 1), string_concatenation 12.03 (hits 1), array_declaration 10.21 (hits 1), array_initializer 8.86 (hits 1), comparison_operators 6.80 (hits 1), string_conversion 4.34 (hits 1), data_structure 2.30 (hits 1)
 start: chosen array_traversal, for_loop, loop_control
 start concepts (3): array_traversal, for_loop, loop_control
 --- depth 1: current concepts ['array_traversal', 'for_loop', 'loop_control']
@@ -1253,7 +1264,7 @@ start concepts (3): array_traversal, for_loop, loop_control
     lvl:array_traversal@L2#1 -> shown (0.41) "so it prints Total: 12; so the loop runs once more and prints Total: 20, with no other change to the code"
     lvl:array_traversal@L4#0 -> shown (0.26) "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
     lvl:array_traversal@L3#2 -> shown (0.20) "The loop visits each index from 0 to a.length - 1 and adds that element to sum; With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
-  for_loop (misconceptions): 21 candidates -> kept err:for_loop->WrongIterationCount (0.45), mis:for_loop->IdiomOverridesCode (0.30), mis:for_loop->ForIsConditional (0.25)
+  for_loop (misconceptions): 20 candidates -> kept err:for_loop->WrongIterationCount (0.45), mis:for_loop->IdiomOverridesCode (0.30), mis:for_loop->ForIsConditional (0.25)
     err:for_loop->WrongIterationCount -> correct (0.38) "The loop visits each index from 0 to a.length - 1 and adds that element to sum; so it prints Total: 12; With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
     mis:for_loop->IdiomOverridesCode -> not applied (0.00) ""
     mis:for_loop->ForIsConditional -> correct (0.21) "The loop visits each index from 0 to a.length - 1 and adds that element to sum; so it prints Total: 12; so the loop runs once more and prints Total: 20, with no other change to the code"
@@ -1327,12 +1338,12 @@ start concepts (3): array_traversal, for_loop, loop_control
   not yet read: pre:array_initializer->length_field, pre:loop_body->accumulator_pattern
   root-cause walk: held on [], broken at [], prerequisites {'array_initializer': ['array_declaration'], 'indexing': ['array_initializer'], 'length_field': ['array_initializer'], 'compound_assignment': ['assignment'], 'increment_operators': ['assignment', 'loop_control'], 'boolean_expression': ['comparison_operators'], 'accumulator_pattern': ['compound_assignment', 'loop_body'], 'array_declaration': ['data_structure'], 'data_structure': ['data_type'], 'comparison_operators': ['expression'], 'array_traversal': ['for_loop', 'indexing', 'length_field'], 'loop_body': ['for_loop'], 'loop_scope': ['for_loop'], 'array_bounds': ['indexing'], 'for_loop': ['loop_control'], 'loop_control': ['loop_variable'], 'control_flow': ['statement'], 'println': ['statement', 'string_literal'], 'string_conversion': ['string_concatenation']}
   level way lvl:length_field@L3#2 not counted: confidence 0.60 is not above 0.60
-  level array_traversal: L4 via predict_a_change "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
-  level for_loop: L4 via predict_a_change "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
-  level length_field: L4 via predict_a_change "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
+  level array_traversal: L3 via predict_a_change "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
+  level for_loop: L3 via relation_to_neighbour "The loop visits each index from 0 to a.length - 1 and adds that element to sum; With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
+  level length_field: L3 via predict_a_change "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
   level loop_body: L2 via output_prediction "The loop visits each index from 0 to a.length - 1 and adds that element to sum; so the loop runs once more and prints Total: 20, with no other change to the code"
-  level loop_control: L4 via predict_a_change "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
-  level loop_variable: L4 via predict_a_change "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
+  level loop_control: L3 via relation_to_neighbour "The loop visits each index from 0 to a.length - 1 and adds that element to sum; With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code"
+  level loop_variable: L3 via purpose_of_the_whole "The loop visits each index from 0 to a.length - 1 and adds that element to sum; so the loop runs once more and prints Total: 20, with no other change to the code"
 ```
 
 ## 8. Full diagnosis JSON
@@ -1345,7 +1356,10 @@ start concepts (3): array_traversal, for_loop, loop_control
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "The loop visits each index from 0 to a.length - 1 and adds that element to sum",
@@ -1365,7 +1379,7 @@ start concepts (3): array_traversal, for_loop, loop_control
  "root_cause": null,
  "levels": {
   "array_traversal": {
-   "level": "L4",
+   "level": "L3",
    "way": "predict_a_change",
    "quote": "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code",
    "edge": "lvl:array_traversal@L4#0",
@@ -1376,18 +1390,18 @@ start concepts (3): array_traversal, for_loop, loop_control
    ]
   },
   "for_loop": {
-   "level": "L4",
-   "way": "predict_a_change",
-   "quote": "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code",
-   "edge": "lvl:for_loop@L4#0",
+   "level": "L3",
+   "way": "relation_to_neighbour",
+   "quote": "The loop visits each index from 0 to a.length - 1 and adds that element to sum; With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code",
+   "edge": "lvl:for_loop@L3#2",
    "source": "level_way",
    "also_shown": [
-    "L3 relation_to_neighbour",
+    "L3 predict_a_change",
     "L2 output_prediction"
    ]
   },
   "length_field": {
-   "level": "L4",
+   "level": "L3",
    "way": "predict_a_change",
    "quote": "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code",
    "edge": "lvl:length_field@L4#0",
@@ -1405,29 +1419,29 @@ start concepts (3): array_traversal, for_loop, loop_control
    "also_shown": []
   },
   "loop_control": {
-   "level": "L4",
-   "way": "predict_a_change",
-   "quote": "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code",
-   "edge": "lvl:loop_control@L4#0",
+   "level": "L3",
+   "way": "relation_to_neighbour",
+   "quote": "The loop visits each index from 0 to a.length - 1 and adds that element to sum; With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code",
+   "edge": "lvl:loop_control@L3#5",
    "source": "level_way",
    "also_shown": [
-    "L3 relation_to_neighbour",
+    "L3 predict_a_change",
     "L2 output_prediction"
    ]
   },
   "loop_variable": {
-   "level": "L4",
-   "way": "predict_a_change",
-   "quote": "With 8 added, a.length becomes 4; so the loop runs once more and prints Total: 20, with no other change to the code",
-   "edge": "lvl:loop_variable@L4#0",
+   "level": "L3",
+   "way": "purpose_of_the_whole",
+   "quote": "The loop visits each index from 0 to a.length - 1 and adds that element to sum; so the loop runs once more and prints Total: 20, with no other change to the code",
+   "edge": "lvl:loop_variable@L3#2",
    "source": "level_way",
    "also_shown": [
-    "L3 purpose_of_the_whole",
+    "L3 predict_a_change",
     "L2 output_prediction"
    ]
   }
  },
- "overall_level": "L4",
+ "overall_level": "L3",
  "paths": [
   {
    "depth": 1,
@@ -2375,6 +2389,27 @@ start concepts (3): array_traversal, for_loop, loop_control
     "reason": "confidence 0.60 is not above 0.60"
    }
   ]
+ },
+ "overall_level_stage7": "L3",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "array_traversal": "L3",
+   "for_loop": "L3",
+   "length_field": "L3",
+   "loop_body": "L2",
+   "loop_control": "L3",
+   "loop_variable": "L3"
+  },
+  "shares": {
+   "L2": 0.17,
+   "L3": 0.83
+  },
+  "coherent": true,
+  "largest_share": "L3",
+  "base_level": "L3",
+  "decided_by": "largest share",
+  "l4_check": "no L4"
  }
 }
 ```

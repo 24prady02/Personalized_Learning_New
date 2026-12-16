@@ -36,7 +36,7 @@ Which code text tagged which concept (a generic concept fires on almost any Java
 | println | False | pattern | 'System.out.println(' | 2 |
 | statement | True | pattern | ';' | 1 |
 
-G: 14 concept nodes (3 generic), 12 concept edges, 123 misconception / error edges, 89 misconception / error nodes, 70 level nodes, 128 level-misconception links, 2 connected piece(s).
+G: 14 concept nodes (3 generic), 12 concept edges, 122 misconception / error edges, 88 misconception / error nodes, 70 level nodes, 128 level-misconception links, 2 connected piece(s).
 Note: concept nodes form 2 pieces (the KG has no edge between them): accumulator_pattern,assignment,boolean_expression,comparison_operators,compound_assignment,expression,for_loop,loop_body,loop_control,loop_scope,loop_variable | control_flow,println,statement
 
 Concept edges of G (the links the walk can read; `pre:` = prerequisite A -> B, `par:` = parallel):
@@ -65,7 +65,7 @@ Misconception / error edges per concept (count), and level ways per concept (cou
 | compound_assignment | 2 | 15 |
 | control_flow | 11 | 15 |
 | expression | 8 | 19 |
-| for_loop | 21 | 24 |
+| for_loop | 20 | 24 |
 | loop_body | 12 | 14 |
 | loop_control | 11 | 19 |
 | loop_scope | 5 | 14 |
@@ -85,7 +85,7 @@ The answer split into clauses (at sentence ends, ';', and before 'because' / 'so
 | c2 | so i goes 0, 1, 2 and |
 | c3 | so on up to 9 |
 
-start: BM25 of the answer against each tagged concept: loop_control 17.13 (hits 1), for_loop 14.40 (hits 1), loop_variable 10.38 (hits 1), compound_assignment 7.78 (hits 1), loop_scope 7.73 (hits 1), loop_body 5.16 (hits 1), boolean_expression 4.95 (hits 1), accumulator_pattern 4.87 (hits 1), control_flow 4.48 (hits 1), println 1.58 (hits 1), comparison_operators 1.53 (hits 1)
+start: BM25 of the answer against each tagged concept: loop_control 17.10 (hits 1), for_loop 14.53 (hits 1), loop_variable 10.36 (hits 1), compound_assignment 7.78 (hits 1), loop_scope 7.72 (hits 1), loop_body 5.15 (hits 1), boolean_expression 4.94 (hits 1), accumulator_pattern 4.86 (hits 1), control_flow 4.47 (hits 1), println 1.58 (hits 1), comparison_operators 1.53 (hits 1)
 
 start: chosen loop_control, for_loop, loop_variable
 
@@ -212,7 +212,7 @@ Parsed labels:
 | lvl:loop_control@L2#2 | not applied |  |  | 0.0 |  |  |
 | lvl:loop_control@L2#1 | not applied |  |  | 0.0 |  |  |
 
-#### for_loop, misconceptions: 21 edges offered
+#### for_loop, misconceptions: 20 edges offered
 Edges offered:
 | edge |
 |---|
@@ -233,7 +233,6 @@ Edges offered:
 | mis:for_loop->LoopHeaderIsEquations \| wrong rule: The initialization, condition and update of a for header are equations that all hold at the same time. \| right rule: The three header parts are statements run at different moments: init once, then condition test, body, update, repeated. |
 | mis:for_loop->LoopImpliedByOneTest \| wrong rule: Testing one case is enough; Java will repeat the test for the other values by itself. \| right rule: A statement runs once each time control reaches it; repeating a test for many values needs a loop. |
 | mis:for_loop->LoopStepAlwaysOne \| wrong rule: A loop variable always goes up or down by 1, whatever the update says (so i = i - 4 is read as i--). \| right rule: The loop variable changes exactly as the update expression says (i += 2, i = i - 4, i *= 2, ...). |
-| mis:for_loop->MissingBraces \| wrong rule: Omits braces around a single-statement body of if, for or while. \| right rule: Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later. |
 | mis:for_loop->ProgramEndsAfterLoop \| wrong rule: When a loop finishes the program ends, so code after the loop never runs. \| right rule: When the loop condition becomes false, control continues with the first statement after the loop. |
 | mis:for_loop->ReturnDoesNotExitLoop \| wrong rule: A return inside a loop does not end the loop; it sets a value each pass (the last one is returned) or returns several values. \| right rule: When return executes, the method ends at once, so the loop stops on that pass. |
 | mis:for_loop->SingleIterationInsteadOfLoop \| wrong rule: A task that must be repeated is written once, without a loop, as if one pass were enough. \| right rule: A step that must happen several times (or an unknown number of times) needs a loop such as while or for; code without a loop runs once. |
@@ -561,7 +560,7 @@ Root-cause walk: held on ['for_loop'], broken at [] (consequences: pre:loop_vari
 - for_loop: L0 via misconception "A for loop moves i on by one each pass; so i goes 0, 1, 2 and; so on up to 9"
 - loop_variable: L2 via output_prediction "so i goes 0, 1, 2 and; so on up to 9"
 
-**Stop:** sufficient at depth 2; prompts {'prune': 8, 'label': 16}, fresh model calls 0, cache hits 24
+**Stop:** sufficient at depth 2; prompts {'prune': 8, 'label': 16}, fresh model calls 1, cache hits 23
 
 ### Held misconceptions
 | concept | misconception | kind | quote | score | shares_evidence_with |
@@ -599,6 +598,14 @@ Ways above L2 the model answered "wrong" (the kind of thing is done, but what is
 
 ### Overall level: L0
 
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L0**
+
+The L4 check was not run: the overall level is not L3. No model question was asked.
+
+**Final overall level: L0** (decided by: held mistake)
+
 Clause coverage (final):
 | clause | covered by |
 |---|---|
@@ -632,7 +639,7 @@ Figure 6 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 ## 7. Raw traversal log
 ```
 clauses: A for loop moves i on by one each pass | so i goes 0, 1, 2 and | so on up to 9
-start: BM25 of the answer against each tagged concept: loop_control 17.13 (hits 1), for_loop 14.40 (hits 1), loop_variable 10.38 (hits 1), compound_assignment 7.78 (hits 1), loop_scope 7.73 (hits 1), loop_body 5.16 (hits 1), boolean_expression 4.95 (hits 1), accumulator_pattern 4.87 (hits 1), control_flow 4.48 (hits 1), println 1.58 (hits 1), comparison_operators 1.53 (hits 1)
+start: BM25 of the answer against each tagged concept: loop_control 17.10 (hits 1), for_loop 14.53 (hits 1), loop_variable 10.36 (hits 1), compound_assignment 7.78 (hits 1), loop_scope 7.72 (hits 1), loop_body 5.15 (hits 1), boolean_expression 4.94 (hits 1), accumulator_pattern 4.86 (hits 1), control_flow 4.47 (hits 1), println 1.58 (hits 1), comparison_operators 1.53 (hits 1)
 start: chosen loop_control, for_loop, loop_variable
 start concepts (3): loop_control, for_loop, loop_variable
 --- depth 1: current concepts ['loop_control', 'for_loop', 'loop_variable']
@@ -645,7 +652,7 @@ start concepts (3): loop_control, for_loop, loop_variable
     lvl:loop_control@L2#1 -> not applied (0.00) ""
     lvl:loop_control@L3#2: wrong (0.80) -> not applied
     lvl:loop_control@L3#2 -> not applied (0.00) ""
-  for_loop (misconceptions): 21 candidates -> kept mis:for_loop->LoopStepAlwaysOne (0.60), mis:for_loop->IdiomOverridesCode (0.25), err:for_loop->WrongIterationCount (0.15)
+  for_loop (misconceptions): 20 candidates -> kept mis:for_loop->LoopStepAlwaysOne (0.60), mis:for_loop->IdiomOverridesCode (0.25), err:for_loop->WrongIterationCount (0.15)
     mis:for_loop->LoopStepAlwaysOne -> held (0.57) "A for loop moves i on by one each pass; so i goes 0, 1, 2 and; so on up to 9"
     mis:for_loop->IdiomOverridesCode -> not applied (0.00) ""
     err:for_loop->WrongIterationCount -> not applied (0.00) ""
@@ -690,7 +697,10 @@ start concepts (3): loop_control, for_loop, loop_variable
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "A for loop moves i on by one each pass",
@@ -1036,8 +1046,8 @@ start concepts (3): loop_control, for_loop, loop_variable
  "unexplained_clauses": [],
  "stop_reason": "sufficient",
  "depth_reached": 2,
- "llm_calls": 0,
- "llm_cache_hits": 24,
+ "llm_calls": 1,
+ "llm_cache_hits": 23,
  "llm_calls_by_step": {
   "prune": 8,
   "label": 16
@@ -1058,6 +1068,23 @@ start concepts (3): loop_control, for_loop, loop_variable
    }
   ],
   "not_counted": []
+ },
+ "overall_level_stage7": "L0",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "for_loop": "L0",
+   "loop_variable": "L2"
+  },
+  "shares": {
+   "L0": 0.5,
+   "L2": 0.5
+  },
+  "coherent": false,
+  "largest_share": "L0",
+  "base_level": "L0",
+  "decided_by": "held mistake",
+  "l4_check": "not run"
  }
 }
 ```

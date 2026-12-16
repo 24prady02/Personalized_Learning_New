@@ -1,6 +1,6 @@
 clauses: 3.5 | The cast makes it a double division | so you get the decimal part
 start: generic concepts whose tagging text occurs in the answer: double
-start: BM25 of the answer against each tagged concept: double 11.19 (hits 3), arithmetic_operators 6.38 (hits 1), if_statement 6.16 (hits 1), println 5.40 (hits 1), boolean_expression 4.54 (hits 1), floating_point_precision 3.23 (hits 3), control_flow 2.61 (hits 1), comparison_operators 1.98 (hits 1), if_else_statement 1.71 (hits 1)
+start: BM25 of the answer against each tagged concept: double 11.17 (hits 3), arithmetic_operators 6.37 (hits 1), if_statement 6.23 (hits 1), println 5.38 (hits 1), boolean_expression 4.52 (hits 1), floating_point_precision 3.23 (hits 3), control_flow 2.61 (hits 1), comparison_operators 1.97 (hits 1), if_else_statement 1.70 (hits 1)
 start: chosen double, arithmetic_operators, if_statement
 start concepts (3): double, arithmetic_operators, if_statement
 --- depth 1: current concepts ['double', 'arithmetic_operators', 'if_statement']
@@ -16,10 +16,10 @@ start concepts (3): double, arithmetic_operators, if_statement
     lvl:arithmetic_operators@L4#0 -> not applied (0.00) ""
     lvl:arithmetic_operators@L2#1 -> shown (0.21) "3.5; The cast makes it a double division; so you get the decimal part"
     lvl:arithmetic_operators@L1#1 -> shown (0.11) "The cast makes it a double division; so you get the decimal part"
-  if_statement (misconceptions): 22 candidates -> kept mis:if_statement->BranchChosenByIntent (0.50), mis:if_statement->ThenAlwaysExecutes (0.30), mis:if_statement->ProgramLooksAhead (0.20)
+  if_statement (misconceptions): 21 candidates -> kept mis:if_statement->BranchChosenByIntent (0.40), mis:if_statement->ThenAlwaysExecutes (0.30), mis:if_statement->AssignCompares (0.30)
     mis:if_statement->BranchChosenByIntent -> not applied (0.00) ""
     mis:if_statement->ThenAlwaysExecutes -> not applied (0.00) ""
-    mis:if_statement->ProgramLooksAhead -> not applied (0.00) ""
+    mis:if_statement->AssignCompares -> not applied (0.00) ""
   if_statement (level ways): 19 candidates -> kept lvl:if_statement@L2#1 (0.40), lvl:if_statement@L3#1 (0.35), lvl:if_statement@L0#14 (0.25)
     lvl:if_statement@L2#1 -> not applied (0.00) ""
     lvl:if_statement@L3#1 -> not applied (0.00) ""

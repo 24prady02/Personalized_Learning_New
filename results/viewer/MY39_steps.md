@@ -60,7 +60,7 @@ Which code text tagged which concept (a generic concept fires on almost any Java
 | two_dimensional_array | False | pattern | '[][]' | 1 |
 | two_dimensional_array | False | pattern | 't[i][j]' | 5 |
 
-G: 26 concept nodes (4 generic), 27 concept edges, 167 misconception / error edges, 123 misconception / error nodes, 130 level nodes, 189 level-misconception links, 3 connected piece(s).
+G: 26 concept nodes (4 generic), 27 concept edges, 166 misconception / error edges, 122 misconception / error nodes, 130 level nodes, 189 level-misconception links, 3 connected piece(s).
 Note: concept nodes form 3 pieces (the KG has no edge between them): accumulator_pattern,array_bounds,array_initializer,array_traversal,assignment,boolean_expression,comparison_operators,compound_assignment,expression,for_loop,increment_operators,indexing,length_field,loop_body,loop_control,loop_scope,loop_variable,nested_loops,ragged_array,row_major_order,two_dimensional_array | control_flow,println,statement | data_structure,data_type
 
 Concept edges of G (the links the walk can read; `pre:` = prerequisite A -> B, `par:` = parallel):
@@ -109,7 +109,7 @@ Misconception / error edges per concept (count), and level ways per concept (cou
 | data_structure | 0 | 11 |
 | data_type | 2 | 14 |
 | expression | 8 | 19 |
-| for_loop | 21 | 24 |
+| for_loop | 20 | 24 |
 | increment_operators | 5 | 16 |
 | indexing | 8 | 21 |
 | length_field | 2 | 15 |
@@ -136,7 +136,7 @@ The answer split into clauses (at sentence ends, ';', and before 'because' / 'so
 | c2 | t[0].length is 3, and every row of a 2D array has the same length |
 | c3 | so it visits three columns in every row and adds all six numbers |
 
-start: BM25 of the answer against each tagged concept: two_dimensional_array 28.24 (hits 2), ragged_array 24.31 (hits 2), indexing 20.88 (hits 1), array_traversal 19.88 (hits 1), length_field 16.10 (hits 1), loop_control 14.92 (hits 1), array_initializer 14.01 (hits 1), for_loop 13.06 (hits 1), row_major_order 11.27 (hits 1), increment_operators 10.97 (hits 1), comparison_operators 10.50 (hits 1), compound_assignment 9.75 (hits 1), nested_loops 9.49 (hits 1), array_bounds 9.25 (hits 1), loop_variable 8.67 (hits 1), loop_body 8.59 (hits 1), loop_scope 7.53 (hits 1), accumulator_pattern 6.26 (hits 1), boolean_expression 6.17 (hits 1), println 4.52 (hits 1), control_flow 3.58 (hits 1), data_structure 1.77 (hits 1)
+start: BM25 of the answer against each tagged concept: two_dimensional_array 28.21 (hits 2), ragged_array 24.30 (hits 2), indexing 20.85 (hits 1), array_traversal 19.85 (hits 1), length_field 16.09 (hits 1), loop_control 14.89 (hits 1), array_initializer 14.00 (hits 1), for_loop 13.24 (hits 1), row_major_order 11.27 (hits 1), increment_operators 10.94 (hits 1), comparison_operators 10.49 (hits 1), compound_assignment 9.74 (hits 1), nested_loops 9.48 (hits 1), array_bounds 9.24 (hits 1), loop_variable 8.66 (hits 1), loop_body 8.58 (hits 1), loop_scope 7.52 (hits 1), accumulator_pattern 6.25 (hits 1), boolean_expression 6.16 (hits 1), println 4.51 (hits 1), control_flow 3.58 (hits 1), data_structure 1.77 (hits 1)
 
 start: chosen two_dimensional_array, ragged_array, indexing
 
@@ -1022,6 +1022,14 @@ Ways above L2 the model answered "wrong" (the kind of thing is done, but what is
 
 ### Overall level: L0
 
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L0**
+
+The L4 check was not run: the overall level is not L3. No model question was asked.
+
+**Final overall level: L0** (decided by: held mistake)
+
 Clause coverage (final):
 | clause | covered by |
 |---|---|
@@ -1066,7 +1074,7 @@ Figure 8 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 ## 7. Raw traversal log
 ```
 clauses: 21 | t[0].length is 3, and every row of a 2D array has the same length | so it visits three columns in every row and adds all six numbers
-start: BM25 of the answer against each tagged concept: two_dimensional_array 28.24 (hits 2), ragged_array 24.31 (hits 2), indexing 20.88 (hits 1), array_traversal 19.88 (hits 1), length_field 16.10 (hits 1), loop_control 14.92 (hits 1), array_initializer 14.01 (hits 1), for_loop 13.06 (hits 1), row_major_order 11.27 (hits 1), increment_operators 10.97 (hits 1), comparison_operators 10.50 (hits 1), compound_assignment 9.75 (hits 1), nested_loops 9.49 (hits 1), array_bounds 9.25 (hits 1), loop_variable 8.67 (hits 1), loop_body 8.59 (hits 1), loop_scope 7.53 (hits 1), accumulator_pattern 6.26 (hits 1), boolean_expression 6.17 (hits 1), println 4.52 (hits 1), control_flow 3.58 (hits 1), data_structure 1.77 (hits 1)
+start: BM25 of the answer against each tagged concept: two_dimensional_array 28.21 (hits 2), ragged_array 24.30 (hits 2), indexing 20.85 (hits 1), array_traversal 19.85 (hits 1), length_field 16.09 (hits 1), loop_control 14.89 (hits 1), array_initializer 14.00 (hits 1), for_loop 13.24 (hits 1), row_major_order 11.27 (hits 1), increment_operators 10.94 (hits 1), comparison_operators 10.49 (hits 1), compound_assignment 9.74 (hits 1), nested_loops 9.48 (hits 1), array_bounds 9.24 (hits 1), loop_variable 8.66 (hits 1), loop_body 8.58 (hits 1), loop_scope 7.52 (hits 1), accumulator_pattern 6.25 (hits 1), boolean_expression 6.16 (hits 1), println 4.51 (hits 1), control_flow 3.58 (hits 1), data_structure 1.77 (hits 1)
 start: chosen two_dimensional_array, ragged_array, indexing
 start concepts (3): two_dimensional_array, ragged_array, indexing
 --- depth 1: current concepts ['two_dimensional_array', 'ragged_array', 'indexing']
@@ -1168,7 +1176,10 @@ start concepts (3): two_dimensional_array, ragged_array, indexing
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "21",
@@ -1850,6 +1861,22 @@ start concepts (3): two_dimensional_array, ragged_array, indexing
    }
   ],
   "not_counted": []
+ },
+ "overall_level_stage7": "L0",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "ragged_array": "L0",
+   "two_dimensional_array": "L0"
+  },
+  "shares": {
+   "L0": 1.0
+  },
+  "coherent": true,
+  "largest_share": "L0",
+  "base_level": "L0",
+  "decided_by": "held mistake",
+  "l4_check": "not run"
  }
 }
 ```

@@ -775,6 +775,18 @@ Root-cause walk: held on [], broken at [], prerequisites {'expression': ['arithm
 
 ### Overall level: L3
 
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L3**
+
+The base level is L3, so the answer is checked once against the question. Scope of the question (what the code and the question contain): concepts arithmetic_operators, expression, identifier, literal, println, standard_output, statement, string_concatenation, string_conversion, string_literal; code elements `" ( ) + . : ; System Total out println`
+
+Rules pick the clauses that hold something new to the code and the question (a code token or construct, a concept named by its exact name or a code token, an input condition, a generalization). Each such clause is put to the model once: is it the task, or does it go beyond the question and the program? One clause confirmed as beyond gives L4.
+
+No clause of the answer holds anything new, so nothing was asked.
+
+**Final overall level: L3** (decided by: largest share)
+
 Clause coverage (final):
 | clause | covered by |
 |---|---|
@@ -899,7 +911,10 @@ start concepts (3): println, string_concatenation, arithmetic_operators
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "+ is worked out left to right",
@@ -1482,6 +1497,23 @@ start concepts (3): println, string_concatenation, arithmetic_operators
  "level_v2": {
   "wrong_ways": [],
   "not_counted": []
+ },
+ "overall_level_stage7": "L3",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "arithmetic_operators": "L3",
+   "string_concatenation": "L3",
+   "string_conversion": "L3"
+  },
+  "shares": {
+   "L3": 1.0
+  },
+  "coherent": true,
+  "largest_share": "L3",
+  "base_level": "L3",
+  "decided_by": "largest share",
+  "l4_check": "no L4"
  }
 }
 ```

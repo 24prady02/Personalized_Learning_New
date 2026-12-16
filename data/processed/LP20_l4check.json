@@ -1,0 +1,17 @@
+{
+ "scenario": "LP20",
+ "base": null,
+ "run": false,
+ "why": "the overall level is not L3",
+ "final": null,
+ "by": "no component",
+ "components": {},
+ "shares": {},
+ "coherent": null,
+ "settings": {
+  "l4_after_l3": true,
+  "l4_check": "clause",
+  "model": "claude-opus-5-5",
+  "backend": "claude-cli"
+ }
+}

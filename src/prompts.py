@@ -283,3 +283,79 @@ Confidence: a number from 0 to 1
 
 def few_shot_fields() -> dict[str, str]:
     return {"ex_code": FEW_SHOT["code"], "ex_question": FEW_SHOT["question"], "ex_answer": FEW_SHOT["answer"]}
+
+
+# ---------------------------------------------------------------- 4. trial prompt (setting l4_after_l3; unused by default)
+
+LABEL_L4 = """You check whether a student's answer to a question about a short Java program goes beyond that question and that program. The ways below are judged together.
+
+Program:
+{code}
+
+Question: {question}
+
+Student's answer, split into numbered clauses:
+{clauses}
+
+Ways (each with its number, its concept, its name and its exact rule):
+{ways}
+
+For each way decide one of:
+- beyond: the answer does what this way describes AND adds something that the question and the program do not contain. Give the clause numbers and name the new thing in a few words;
+- within: the answer does what this way describes, but only with what the question or the program gives (for example the change or the error the question itself names, or the new problem the question asks to solve);
+- not shown: the answer does not do what this way describes.
+
+A number or an output that comes from tracing the program is never something new. What the answer says must agree with Java.
+
+Reply with one line per way and nothing else:
+way number | beyond, within or not shown | clauses: the numbers of the clauses that show it, e.g. 2, 4 (none if not shown) | confidence: a number from 0 to 1 | new: the new thing, in a few words (none unless beyond)
+
+Example. Program:
+{ex_code}
+Question: {ex_question}
+Student's answer, split into numbered clauses:
+c1: It does not compile
+c2: because count is read before it is assigned
+c3: this happens whenever a local variable is read on a path where it was not assigned, also inside an if without an else
+Ways:
+- w1 | concept variable | way diagnose an error | rule: Reading a local variable before it has a value is a compile-time error, not a default value.
+- w2 | concept variable | way predict a change | rule: Giving the variable a value in its declaration removes the error.
+Reply:
+w1 | beyond | clauses: 3 | confidence: 0.9 | new: a general rule for every local variable, and the case of an if without an else
+w2 | not shown | clauses: none | confidence: 0.9 | new: none
+"""
+
+# the same check asked clause by clause (overall_level.py --l4-check clause)
+
+TASK_OR_BEYOND = """You check whether one clause of a student's answer stays inside what the question asks, or goes beyond the question and the program.
+
+Program:
+{code}
+
+Question: {question}
+
+Student's answer, split into numbered clauses:
+{clauses}
+
+Clause to judge: c{k}: "{clause}"
+
+Decide:
+- task: the clause gives what the question asks for. A result, a trace, a reason, or a rule of the language used to explain this program is the task. A change, an error or a new problem that the question itself gives is the task. Code the student writes to do what the question asks is the task, even when that code uses constructs the program does not contain;
+- beyond: the clause adds something that neither the question nor the program contains: a change nobody asked about, a condition or a class of inputs the question does not mention, a general rule for all such code and not only for this program, or a use of a construct that is in neither.
+
+Reply in exactly two lines and nothing else:
+Answer: task | beyond
+New: what the clause adds that the question and the program do not contain, in a few words (write none if task)
+
+Example. Program:
+{ex_code}
+Question: {ex_question}
+Student's answer, split into numbered clauses:
+c1: It does not compile
+c2: because count is read before it is assigned
+c3: this happens whenever a local variable is read on a path where it was not assigned, also inside an if without an else
+Clause to judge: c3: "this happens whenever a local variable is read on a path where it was not assigned, also inside an if without an else"
+Reply:
+Answer: beyond
+New: a general rule for every local variable, and the case of an if without an else
+"""

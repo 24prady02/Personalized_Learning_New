@@ -1,198 +1,1292 @@
-# Think on the Graph: run MY12
+# Think on the Graph: every output of the run MY12
 
-This page explains, stage by stage, how the algorithm reached its result for this scenario. Each stage says what it does, why, and what its terms mean, and then shows one of the outputs of that stage from this run. Every output of every stage (all edges offered, all scores and labels, the figures) is in `MY12.ipynb` and `report.html`; the interactive graph is `MY12_G.html`.
+Files of this scenario: `input.json` (program, question, answer), `diagnosis.json`, `l4check.json` (the overall level and the L4 check), `subgraph.json`, `traverse_log.txt`, `report.html` (this report as one full-page file, with the interactive graph `MY12_G.html`), `MY12.ipynb` (this report as a notebook).
 
-## Input
-
+## 0. Input
 Program:
 ```java
 char c = 'A';
 int n = c + 1;
 System.out.println(n);
 ```
-**Question.** Explain, step by step, what Java does with c + 1 and why.
-
-**Student's answer.** “c holds the letter A. A letter is not a number, so Java cannot add 1 to it, and this line gives a compile error.”
-
-**What the program really does.** c is promoted to its int code 65, 1 is added to give 66, and 66 is stored in n. The line compiles and the program prints `66`.
-
-## Result
-
-- **Wrong rules held:** CharNotNumeric at `char`
-- **Root cause:** `char` / CharNotNumeric
-- **Overall level:** L0
-- **Level per concept:** `char` L0, `char_arithmetic` L0
-
-**Check of this result (read by hand, 2026-11-14).** The diagnosis matches the answer. On graph 3.9.8 CharNotNumeric is filed at `char`, the concept the graph names as primary for it, instead of `char_arithmetic`; it is the same wrong rule.
-
-## The idea
-
-The method is *Think on the Graph*. A language model is not asked "what is wrong with this answer?". Instead the program walks a **knowledge graph** of Java and asks the model only small questions about one edge at a time, each of which must be tied to the student's own words. The graph has three kinds of node: **concept** nodes (for example `integer_division`), **misconception** and **error** nodes (a wrong rule a student may believe, or a rule broken in a program), and five **level** nodes for every concept (L0 to L4). Its edges are: **prerequisite** (A must be understood before B), **parallel** (A and B are learned side by side), **misconception / error** (from a concept to a wrong rule; the edge stores the wrong rule and, as its *twin*, the right rule), and **has_level** (from a concept to one of its levels; the edge stores the *ways* a student can show that level, each with an exact rule).
-
-Two numbers control the walk: the **width N = 3** (how many options survive each choice) and the **depth D = 3** (how many rounds the walk may take). The model here is `claude-opus-5-5`; it is used in stage 3 only.
-
-## Stage 1. From the code to a subgraph G (no model)
-
-This stage reads only the program, never the student's answer. Its job is to decide which part of the knowledge graph this scenario is allowed to use.
-
-**1.1 Mask the code.** The code is **masked**: the inside of every string literal and every comment is replaced by spaces of the same length. Masking matters because the next step matches patterns: the word `for` inside a printed sentence must not count as a for loop. Lengths and line numbers stay the same, so a match can still be reported by line.
-
-*One of the outputs at this stage:* this program has no string literal or comment, so the masked code equals the original.
-
-**1.2 Tag concepts.** Every concept node stores a *reader block*: regular expressions that describe how the concept looks in Java, in several *channels* (code patterns, signals, operator symbols, type names, and command patterns for `java` / `javac` lines). All of them are run over the masked code. Each match is a **hit**: which channel and pattern, the matched text, and the line. A concept with at least one hit is **tagged**. There is nothing learned here; the patterns in the graph are the whole "model".
-
-*One of the outputs at this stage:* `char` is tagged: its pattern `\bchar\b` matches `char` on line 1.
-
-**1.3 Handle generic concepts.** The graph marks some concepts **generic**: they are so basic (statement, expression, assignment, a literal, `int`) that their pattern fires on almost any line of Java. If all of them were kept, every program would seem to be "about" them and the diagnosis would drift to vague places. So a tagged generic concept is kept only when the code ties it to something specific: the graph has a prerequisite or parallel edge between it and a non-generic tagged concept, or one of its *decisive* signals fired (a pattern that by itself shows the concept is the point of the code). A kept generic concept stays marked generic: the walk can reach it and it can get a level, but it cannot be a starting point by itself, and a wrong-rule label on it is treated as a shadow of a more specific one (stage 4).
-
-*One of the outputs at this stage:* 6 concepts are tagged and kept, 3 of them generic (`char`, `expression`, `statement`).
-
-**1.4 Cut out the subgraph G.** G consists of the kept concepts, the graph's prerequisite and parallel edges whose two ends are both kept, every misconception and error edge of those concepts, and their level nodes with all their ways. From here on the algorithm sees only G, so it can only name wrong rules that belong to concepts the code really contains. The concepts of G fall into **pieces** (groups joined by edges); the graph has no edge between two pieces, so the walk never crosses from one to another.
-
-*One of the outputs at this stage:* G has 3 concept edges, 24 misconception / error edges and 30 level edges, in 3 pieces (sizes 2, 2, 2).
-
-## Stage 2. Clauses and start concepts (no model)
-
-**2.1 Split the answer into clauses.** A **clause** is one statement the student makes. The answer is cut at sentence ends, at ';', and before 'because' and 'so' (a reason and its conclusion are separate claims); a remark in parentheses becomes its own clause. The clauses are numbered c1, c2, … This numbering is what keeps the model honest later: every label it gives must name the clause numbers it rests on, so each finding points at words the student actually wrote.
-
-*One of the outputs at this stage:* 3 clauses. c1: “c holds the letter A” c2: “A letter is not a number” …
-
-**2.2 Choose the start concepts.** The walk has to begin somewhere; these are the **start concepts** (in Think on the Graph, the *topic entities*). The candidates are the non-generic concepts of G, plus a generic one when the answer itself repeats the code text that tagged it (for example the student writes `=`). If there are more than N, they are ranked by **BM25**, the standard search-engine score: it compares the words of the answer with the words of a concept's text (its name and the texts of its edges), counting shared words, giving rare words more weight and long texts less. The top N = 3 are the start concepts. No model is used, so the same answer always starts at the same place.
-
-*One of the outputs at this stage:* there were no more than 3 candidates, so all are used without ranking: `arithmetic_operators`, `char_arithmetic`, `println`.
-
-## Stage 3. The traversal: walking G (the model is asked here)
-
-The walk is a **beam search**. "Beam" means that at every choice only the best N = 3 options are followed, so the work stays small even when a concept has dozens of edges. It proceeds in rounds called **depths**, at most D = 3 of them plus one closing round. Throughout, the algorithm keeps four things: the **current concepts** (where it is now), the **paths** (the edges it has kept), the **evidence** (every edge that received a label, kept or not), and the set of edges it has already offered, so nothing is judged twice.
-
-At each depth, for each current concept, the following happens.
-
-**3.1 Edge search (no model).** The edges of the concept are collected as **candidates**. A concept that has just been entered is read *inwards*: its misconception and error edges (the wrong rules a student could hold about it) and its **level ways** (each way of each level is treated as an edge of its own, whose text is the way's exact rule). These are two separate *families*. A concept that has already been read inwards is read *outwards*: its prerequisite and parallel edges to other concepts in the same piece. So depth 1 asks "what does the answer show about these concepts?" and the later depths ask "which neighbouring concepts does that involve?".
-
-*One of the outputs at this stage:* at `char`, 1 misconception / error edges and 19 level ways are offered when it is entered.
-
-**3.2 Prune (model, first question).** There are usually far more candidates than can be judged carefully, so they are first **pruned**. The model sees the program, the question, the answer and the text of each candidate edge of one family, and returns at most N of them with a relevance score. The scores are rescaled so they add up to 1: this is the **prune score**, the share of relevance the model gives to that edge. Each family is pruned separately, so a level way never pushes out a misconception or the other way round. Edge ids the model invents are ignored.
-
-*One of the outputs at this stage:* at `char` the misconception family is pruned to: CharNotNumeric 1.00.
-
-**3.3 Label (model, second question).** Each edge that survived is now read against the numbered clauses and gets a **label**. For a misconception or error edge: **held** (the student's words state this wrong rule), **correct** (they state the right rule, its twin) or **not applied** (the answer says nothing about it). For a level way: **shown** or not applied. For a way above L2 the question also gives where the way stops (its boundary, stored in the graph) and whether the words must be correct, and the model may answer **wrong** (the student does this kind of thing, but what is said contradicts Java); a wrong way is not shown. For a prerequisite or parallel edge: **confirmed** (the answer carries the rule from one concept into the other) or **broken** (it fails to). The misconception edges of one concept are judged together in a single question, because the same sentence can fit several wrong rules and the model should give *held* only to the one the student really claims. With the label the model must return the **clause numbers** it rests on and a **confidence** from 0 to 1. A label with no clause is discarded. This is the safeguard of the method: the model never diagnoses from its own knowledge; every label is attached to one edge of G and to the student's words.
-
-*One of the outputs at this stage:* CharNotNumeric at `char` is labelled **held** on clauses 2, 3 (“A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error”) with confidence 0.97. The rule on that edge: “A char is only a letter, so c + k is an error.”
-
-**3.4 Score and keep.** The **score** of a labelled edge is prune score × confidence: an edge counts for much only if it was both relevant and confidently labelled. The edges are then ranked in **tiers**. Tier 0 is a held misconception or a broken edge: these are findings about a fault and are always kept. Tier 1 is a held error. Tier 2 is everything that only confirms understanding (correct, confirmed, shown); these fill whatever is left of the N = 3 places, best score first. Kept edges are added to the paths. Every edge with a label other than *not applied*, kept or not, is added to the evidence, because the levels in stage 6 are read from all of it.
-
-*One of the outputs at this stage:* the score of CharNotNumeric is 1.00 × 0.97 = 0.97. At depth 1 the kept edges are: CharNotNumeric (held, tier 0, 0.95); L0 way “everyday reading” (shown, tier 2, 0.63).
-
-**3.5 Move to the next concepts.** Three things decide where the walk goes next. A kept prerequisite or parallel edge leads to the concept at its other end; that concept is **entered** and will be read inwards at the next depth, so it gets misconceptions and a level of its own. A concept with a held misconception stays current, so that its prerequisites are examined: the fault may begin further back. And any entered concept whose outward edges have not been read yet stays current until they are.
-
-*One of the outputs at this stage:* `reached across pre:char->char_arithmetic, entered next: char`.
-
-**3.6 Stop test (no model).** After each depth two checks are made. The **graph check**: has every entered concept had both its inward and its outward edges read? The **clause coverage** check: is every clause covered by at least one labelled rule edge (a level way does not count here, since it describes how the student reads the code, not which rule a clause applies)? If both hold, the walk stops as *sufficient*. If some clauses are still uncovered, they are matched by BM25 against the concepts not visited yet and the best N are entered. Otherwise the walk continues to depth D = 3, followed by one **closing round** in which the concepts entered last have their inward edges read, so that no concept is left half-read. The model's replies are cached by the exact text of the question, so running the same scenario again gives the same result without asking again.
-
-*One of the outputs at this stage:* the walk stopped at depth 3 because the depth limit was reached. At the end 2 of 3 clauses were covered. The model was asked 13 prune questions and 23 label questions in all.
-
-## Stage 4. From labels to faults (rules, no model)
-
-The walk leaves a set of labelled edges. Each kept edge labelled *held* is a candidate **fault**, but one wrong sentence usually lights up several edges, so fixed rules remove the double counting. Nothing is deleted from the record; the rules only decide what counts as a fault. They run in the order below. Two labels rest on the **same words** when they name at least one clause in common; this is known exactly, because in 3.3 every label came with its clause numbers.
-
-**4.1 Collect the candidates.** From the paths (the edges kept in 3.4) take every edge labelled *held* and every edge labelled *broken*. These are the candidates.
-
-*One of the outputs at this stage:* 2 kept edges labelled held: CharNotNumeric at `char_arithmetic`, CharNotNumeric at `char`; 2 labelled broken: char → char_arithmetic, arithmetic_operators → expression.
-
-**4.2 An error beside a misconception.** A misconception is a wrong belief; an error node is the visible result of a belief in a program. If a concept has a held misconception and also a held error, the error is moved to the evidence list and is not counted. A held error on a concept with no held misconception stays a candidate.
-
-*One of the outputs at this stage:* no concept has both, so nothing is moved.
-
-**4.3 Two wrong rules on one concept.** The candidates are sorted by score, best first. If two misconceptions are held on the same concept and rest on the same words, both stay (a student can hold several), and the weaker one is marked as sharing its evidence with the stronger one.
-
-*One of the outputs at this stage:* no two held misconceptions on one concept rest on the same words.
-
-**4.4 One fault, one place.** The graph can attach the same misconception to more than one concept, and gives each attachment a **role**: *primary* (the concept whose rule the misconception violates) or *context* (a concept where it also shows up). If the same misconception is held at two concepts: when exactly one of them is primary, the candidate at the other concept is dropped; otherwise, when one concept is a prerequisite of the other, the candidate at the prerequisite is dropped, so the fault is filed at the concept that depends on it.
-
-*One of the outputs at this stage:* CharNotNumeric at `char_arithmetic` is dropped and stays at `char` (the graph marks that concept as primary for it).
-
-**4.5 Shadows.** One wrong sentence is often labelled twice: once at the concept it is really about, and once more at a broader concept nearby. The second label is a **shadow**: a second reading of the same words, not a second fault. Without this step the broader label would count as a fault of its own and, because it sits further back in the graph, stage 5 would take it as the root cause.
-
-A held misconception X is a shadow of another held misconception Y when both conditions hold:
-
-1. **X has no words of its own.** Every clause that X points at, Y points at too.
-2. **X sits in a broader place than Y.** One of these is true:
-   - (a) *the same misconception in the wrong place:* X and Y are the same misconception, Y is at the concept the graph marks as primary for it, and X is not;
-   - (b) *a general concept:* X is on a generic concept, one that nearly every program has (such as `expression` or `statement`), and Y is on a specific one;
-   - (c) *a prerequisite:* the concept of X is something the concept of Y is built on (a prerequisite of it, directly or several steps back), and the model was not more confident about X than about Y.
-
-The labels are tested in a fixed order: those on generic concepts first, then those not at their primary concept, then from low to high confidence. A label found to be a shadow is taken out before the next one is tested. So the specific, confident label is the one that stays. Every held misconception of stage 3 is tested, also one that 3.4 did not keep or 4.4 dropped.
-
-A shadow stays in the output, in the list `shadowed`. It is not a fault, cannot be the root cause and does not set its concept to L0.
-
-*One of the outputs at this stage:*
-
-- CharNotNumeric at `char_arithmetic` (clauses 2, 3) is a shadow of CharNotNumeric at `char` (clauses 2, 3) by (a): the same misconception, and `char` is its primary concept (already dropped in 4.4)
-
-**4.6 Broken edges.** A broken prerequisite edge A → B says the student did not carry the rule of A into B. If it rests on the same words as a held misconception, it is that misconception's **consequence** and is not counted. Otherwise it is counted as a fault at B, the concept that failed to use its prerequisite (for a broken parallel edge, which has no direction, at the concept from which the walk read it).
-
-*One of the outputs at this stage:* char → char_arithmetic is a consequence of CharNotNumeric; arithmetic_operators → expression is a consequence of CharNotNumeric.
-
-**Result of stage 4 in this run:** one fault is counted.
-
-- **CharNotNumeric** at `char`. The student's words: “A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error”. The wrong rule in the graph: “A char is only a letter, so c + k is an error.” The right rule: “A char is encoded as a 16-bit integer, so arithmetic such as 'b' + 'c' or 'a' + 4 works on the character codes.”
-
-## Stage 5. Root cause (rule, no model)
-
-Several concepts may carry a fault, and the **root cause** is the one to teach first. The rule uses the prerequisite edges of G: an edge A → B says A must be understood before B, so a fault in A explains a fault in B, and the search goes backwards along these edges (from a concept to what it depends on).
-
-**5.1 Mark the concepts with a fault.** These are the concepts with a counted held misconception or error after stage 4, and the concepts at which a broken edge was counted in 4.6.
-
-*One of the outputs at this stage:* held: `char`.
-
-**5.2 Walk back from each one.** Starting at each concept with a held fault, visit all its prerequisites, then their prerequisites, and so on, as far as the subgraph goes. Each time a visited concept is itself marked in 5.1, it replaces the starting concept as the **candidate**. If none is marked, the starting concept is its own candidate.
-
-*One of the outputs at this stage:* from `char` the walk visits nothing (it has no prerequisite in the subgraph), so the candidate is `char`.
-
-**5.3 Choose among the candidates.** The candidate with the fewest prerequisites of its own in the subgraph is the **root cause**: it stands furthest back. At a tie, the one whose held label the model gave the higher confidence is taken. If that is equal too, the candidate found first stays (the starting concepts are taken in alphabetical order); this does not happen in any of the 40 runs.
-
-*One of the outputs at this stage:* there is one candidate, so the root cause is `char` with CharNotNumeric.
-
-## Stage 6. Level of each concept (rule, no model)
-
-Every concept has five **levels**, taken from the SOLO taxonomy: **L0** prestructural (the answer holds a rule that contradicts Java, or reads the code in an everyday sense), **L1** unistructural (it states one correct rule without applying it), **L2** multistructural (it applies the rules to the code step by step), **L3** relational (it relates the parts to each other and to the purpose of the whole), **L4** extended abstract (it reasons beyond the given code: predicts a change, transfers, diagnoses). Each level has **ways**, concrete things a student does at that level, such as "output prediction" at L2 or "predict a change" at L4.
-
-The model is never asked for a level. In stage 3 it only said whether a way was *shown*; the level is read from where that way sits in the graph, in two steps.
-
-**6.1 Gather the evidence per concept.** Take every concept that appears in the evidence of stage 3 (kept in 3.4 or not). For each one collect two lists: the misconceptions held on it that are not shadows, and the ways shown on it. A shown way above L2 is counted only if two things hold: the model's confidence in it is above 0.60, and its clauses are not all clauses that a held misconception rests on. So a weak yes, or a wrong sentence already counted as a misconception, cannot lift a concept to L3 or L4.
-
-*One of the outputs at this stage:* 4 concepts appear in the evidence: `arithmetic_operators`, `char`, `char_arithmetic`, `expression`.
-
-**6.2 Apply the first rule that fits.**
-
-- (a) A misconception is held on the concept: the level is **L0**. The entry names the misconception.
-- (b) Ways are shown and all of them are L0 ways (everyday reading, inconsistent trace): the level is **L0**.
-- (c) Ways are shown and at least one is above L0: the level is the **highest** one shown. The levels build on each other (an answer that relates the parts has also applied the rules), so a lower way shown beside it is only listed.
-- (d) Nothing is held and no way is shown: the concept gets no level.
-
-A held error node is not a misconception, so rule (a) does not apply to it.
-
-*One of the outputs at this stage:*
-
-| Concept | Level | Rule | Why |
+Question: Explain, step by step, what Java does with c + 1 and why.
+
+Student's answer: “c holds the letter A. A letter is not a number, so Java cannot add 1 to it, and this line gives a compile error.”
+Settings: width 3, depth 3, prune llm, backend claude-cli, model claude-opus-5-5
+## 1. Stage 1: the subgraph G from the code (no model)
+Masked code (string and char literals and comments blanked; this is what the patterns see):
+```
+char c = 'A';
+int n = c + 1;
+System.out.println(n);
+```
+Which code text tagged which concept (a generic concept fires on almost any Java line; it starts the walk only if the answer repeats its tag):
+| concept | generic | channel | matched text | line |
+|---|---|---|---|---|
+| arithmetic_operators | False | pattern | 'c + 1' | 2 |
+| char | True | pattern | 'char' | 1 |
+| char | True | pattern | "'A'" | 1 |
+| char | True | type | 'char' | 1 |
+| char_arithmetic | False | signal | "char c = 'A';\nint n = c + 1" | 1 |
+| expression | True | pattern | 'c +' | 2 |
+| expression | True | pattern | "= 'A';" | 1 |
+| println | False | pattern | 'System.out.println(' | 3 |
+| statement | True | pattern | ';' | 1 |
+
+G: 6 concept nodes (3 generic), 3 concept edges, 24 misconception / error edges, 22 misconception / error nodes, 30 level nodes, 31 level-misconception links, 3 connected piece(s).
+Note: concept nodes form 3 pieces (the KG has no edge between them): arithmetic_operators,expression | char,char_arithmetic | println,statement
+
+Concept edges of G (the links the walk can read; `pre:` = prerequisite A -> B, `par:` = parallel):
+| edge | type | rule (logic) |
+|---|---|---|
+| pre:arithmetic_operators->expression | prerequisite | An operator combines operand values a and b into a new value, so operators build larger expressions from smaller ones. |
+| pre:char->char_arithmetic | prerequisite | Char arithmetic uses the numeric code stored for each char. |
+| pre:statement->println | prerequisite | System.out.println(s); is itself a statement, so its line of output appears at its own place in the sequence. |
+
+Misconception / error edges per concept (count), and level ways per concept (count):
+| concept | misconception / error edges | level ways (L1-L4 + L0 non-misconception) |
+|---|---|---|
+| arithmetic_operators | 3 | 18 |
+| char | 1 | 19 |
+| char_arithmetic | 1 | 14 |
+| expression | 8 | 19 |
+| println | 6 | 17 |
+| statement | 5 | 19 |
+
+**Figure 1**
+
+![Figure 1](figure01.png)
+**Figure 2**
+
+![Figure 2](figure02.png)
+## 2. Clauses and start concepts (no model)
+The answer split into clauses (at sentence ends, ';', and before 'because' / 'so'; quotes removed):
+| clause | text |
+|---|---|
+| c1 | c holds the letter A |
+| c2 | A letter is not a number |
+| c3 | so Java cannot add 1 to it, and this line gives a compile error |
+
+start: 3 tagged concepts, all used
+
+start concepts (3): arithmetic_operators, char_arithmetic, println
+
+Start concepts: arithmetic_operators, char_arithmetic, println
+
+**Figure 3**
+
+![Figure 3](figure03.png)
+## 3. The walk, depth by depth
+At each depth, for each current concept: the edges offered (a concept entering as a start concept offers its misconception / error edges and its level ways, as two families; otherwise it offers its concept edges), the prune prompt and the model's reply, then the label prompt(s) and the model's reply, parsed into label / clauses / confidence. Score = prune score x confidence.
+
+### Depth 1: current concepts 'arithmetic_operators', 'char_arithmetic', 'println'
+
+#### arithmetic_operators, misconceptions: 3 edges offered
+Edges offered:
+| edge |
+|---|
+| mis:arithmetic_operators->ArithmeticOnNumericStrings \| wrong rule: "10" - 1 or "6" * "2" works because the strings look like numbers. \| right rule: Arithmetic operators other than + are not defined for Strings; a String of digits must first be converted to a number, e.g. with Integer.parseInt. |
+| mis:arithmetic_operators->CaretIsPower \| wrong rule: a^2 computes a squared. \| right rule: Java has no exponent operator; ^ is exclusive or, and a * a or Math.pow(a, 2) computes a squared. |
+| mis:arithmetic_operators->RemainderIsSubtraction \| wrong rule: 9 % 5 means 9 minus 5 (a % b subtracts b from a). \| right rule: % gives the remainder after integer division: 9 % 5 is 4 because 9 = 1 * 5 + 4, and 17 % 5 is 2, not 12. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+mis:arithmetic_operators->ArithmeticOnNumericStrings (0.80), mis:arithmetic_operators->CaretIsPower (0.10), mis:arithmetic_operators->RemainderIsSubtraction (0.10)
+```
+Kept by pruning: mis:arithmetic_operators->ArithmeticOnNumericStrings (0.80), mis:arithmetic_operators->CaretIsPower (0.10), mis:arithmetic_operators->RemainderIsSubtraction (0.10)
+
+Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
+| edge |
+|---|
+| mis:arithmetic_operators->ArithmeticOnNumericStrings \| wrong rule: "10" - 1 or "6" * "2" works because the strings look like numbers. \| right rule: Arithmetic operators other than + are not defined for Strings; a String of digits must first be converted to a number, e.g. with Integer.parseInt. |
+| mis:arithmetic_operators->CaretIsPower \| wrong rule: a^2 computes a squared. \| right rule: Java has no exponent operator; ^ is exclusive or, and a * a or Math.pow(a, 2) computes a squared. |
+| mis:arithmetic_operators->RemainderIsSubtraction \| wrong rule: 9 % 5 means 9 minus 5 (a % b subtracts b from a). \| right rule: % gives the remainder after integer division: 9 % 5 is 4 because 9 = 1 * 5 + 4, and 17 % 5 is 2, not 12. |
+Model's reply:
+```
+mis:arithmetic_operators->ArithmeticOnNumericStrings | not applied | clauses: none | confidence: 0.85
+mis:arithmetic_operators->CaretIsPower | not applied | clauses: none | confidence: 0.97
+mis:arithmetic_operators->RemainderIsSubtraction | not applied | clauses: none | confidence: 0.97
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| mis:arithmetic_operators->ArithmeticOnNumericStrings | not applied |  |  | 0.0 |  |  |
+| mis:arithmetic_operators->CaretIsPower | not applied |  |  | 0.0 |  |  |
+| mis:arithmetic_operators->RemainderIsSubtraction | not applied |  |  | 0.0 |  |  |
+
+#### arithmetic_operators, level ways: 18 edges offered
+Edges offered:
+| edge |
+|---|
+| lvl:arithmetic_operators@L0#0 \| level L0 way everyday_reading: In maths notation, multiplication can be implicit (2x), ^ or a superscript means a power, ÷ is exact division, and % means percent. In Java * must be written, / depends on the operand types, % is the remainder, and there is no power operator (^ is exclusive or). |
+| lvl:arithmetic_operators@L0#2 \| level L0 way inconsistent_trace: Points to LT (evaluate operands, then apply the operator in the promoted type). Applied unevenly, a student uses integer division for one / and real division for another / in the same int expression. (here mixing in: "a^2 computes a squared") |
+| lvl:arithmetic_operators@L1#0 \| level L1 way names_the_element: Arithmetic operators: the binary operators + - * / % that combine two numeric operands into a numeric result. |
+| lvl:arithmetic_operators@L1#1 \| level L1 way states_the_rule: Both operands must be numeric, and the result has the promoted type (int, long or double). * / % bind tighter than + -, all group left to right, and int / or % by zero throws ArithmeticException. Unary minus negates its operand (-x) and unary plus leaves it unchanged; they bind more tightly than * and /, so -a * b is (-a) * b. |
+| lvl:arithmetic_operators@L2#0 \| level L2 way line_by_line_trace: The left operand is evaluated fully, then the right operand, and then the operator is applied in the promoted type. |
+| lvl:arithmetic_operators@L2#1 \| level L2 way output_prediction: With ints, 17 / 3 is 5 and 17 % 3 is 2. With doubles, 5.0 / 3.0 is 1.6666666666666667. With mixed operands, the int is promoted first (10 / 3.0 is 3.333...). |
+| lvl:arithmetic_operators@L2#2 \| level L2 way one_step_execution: An arithmetic operator never changes its operands. Each variable is replaced by its value, and only an assignment (or ++ or op=) stores the result. |
+| lvl:arithmetic_operators@L3#0 \| level L3 way relation_to_neighbour: Operators build larger expressions from smaller ones, and each operand can itself be any expression. |
+| lvl:arithmetic_operators@L3#1 \| level L3 way relation_to_neighbour: For ints, / gives the truncated quotient and % the remainder, so (a / b) * b + a % b == a. |
+| lvl:arithmetic_operators@L3#2 \| level L3 way relation_to_neighbour: int / or % by zero throws a run-time exception, while floating-point division by zero gives Infinity or NaN. |
+| lvl:arithmetic_operators@L3#3 \| level L3 way relation_to_neighbour: + adds when both operands are numbers and concatenates when either operand is a String, converting the other operand to a String. It is left-associative, so 1 + 2 + "3" is "33" but "1" + 2 + 3 is "123". |
+| lvl:arithmetic_operators@L3#4 \| level L3 way purpose_of_the_whole: Arithmetic operators turn formulas into code: totals, averages, unit conversions (inch * CM_PER_INCH), and digit extraction (n % 10, n / 10). |
+| lvl:arithmetic_operators@L4#0 \| level L4 way predict_a_change: Changing an operand's type changes the operator's meaning (int / versus double /). Reordering * and / changes integer results (59 * 100 / 60 is 98, 59 / 60 * 100 is 0). Replacing ^ with Math.pow gives a real power. |
+| lvl:arithmetic_operators@L4#1 \| level L4 way transfer_to_a_new_program: Use the operators for arithmetic on numeric types. Use the Math library for powers, roots and absolute values, and parse numeric Strings before computing with them. |
+| lvl:arithmetic_operators@L4#2 \| level L4 way diagnose_an_error: rule broken: int / and % by zero are undefined. Kind: run-time exception. Trigger class: A divisor that evaluates to 0 (empty count, zero input): ArithmeticException: / by zero. |
+| lvl:arithmetic_operators@L4#3 \| level L4 way diagnose_an_error: rule broken: Arithmetic operators other than + are not defined for Strings. Kind: compile-time. Trigger class: "10" - 1 or "6" * "2": 'bad operand types for binary operator'. |
+| lvl:arithmetic_operators@L4#4 \| level L4 way diagnose_an_error: rule broken: ^ is not exponentiation. Kind: silent logic error. Trigger class: Writing x^2 or 10^6 for a power (10^6 is 12). |
+| lvl:arithmetic_operators@L4#5 \| level L4 way diagnose_an_error: rule broken: int arithmetic wraps silently on overflow. Kind: silent logic error. Trigger class: Results outside the int range. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+{lvl:arithmetic_operators@L1#1 (Score: 0.5)}
+{lvl:arithmetic_operators@L4#3 (Score: 0.3)}
+{lvl:arithmetic_operators@L0#0 (Score: 0.2)}
+```
+Kept by pruning: lvl:arithmetic_operators@L1#1 (0.50), lvl:arithmetic_operators@L4#3 (0.30), lvl:arithmetic_operators@L0#0 (0.20)
+
+Label prompt for level way lvl:arithmetic_operators@L1#1 (the model saw only the concept, the way's name 'states the rule' and its text; no level):
+> Both operands must be numeric, and the result has the promoted type (int, long or double). * / % bind tighter than + -, all group left to right, and int / or % by zero throws ArithmeticException. Unary minus negates its operand (-x) and unary plus leaves it unchanged; they bind more tightly than * and /, so -a * b is (-a) * b.
+
+Model's reply:
+```
+Label: not shown
+Clauses: none
+Confidence: 0.7
+```
+
+Label prompt for level way lvl:arithmetic_operators@L4#3 (the model saw the concept, the way's name 'diagnose an error', its text, where the way stops and whether the words must be correct; no level):
+> rule broken: Arithmetic operators other than + are not defined for Strings. Kind: compile-time. Trigger class: "10" - 1 or "6" * "2": 'bad operand types for binary operator'.
+>
+> Where this way stops: Locating and fixing the mistake for one given failing case is L3. A compiler-flagged slip fixed from the message is weak evidence.
+
+Model's reply:
+```
+Label: wrong
+Clauses: 2, 3
+Confidence: 0.85
+```
+
+Label prompt for level way lvl:arithmetic_operators@L0#0 (the model saw only the concept, the way's name 'everyday reading' and its text; no level):
+> In maths notation, multiplication can be implicit (2x), ^ or a superscript means a power, ÷ is exact division, and % means percent. In Java * must be written, / depends on the operand types, % is the remainder, and there is no power operator (^ is exclusive or).
+
+Model's reply:
+```
+Label: not shown
+Clauses: none
+Confidence: 0.9
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| lvl:arithmetic_operators@L1#1 | not applied |  |  | 0.0 |  |  |
+
+#### char_arithmetic, misconceptions: 1 edges offered
+Edges offered:
+| edge |
+|---|
+| mis:char_arithmetic->CharNotNumeric \| wrong rule: char is not a numeric type \| right rule: A char is encoded as a 16-bit integer, so arithmetic such as 'b' + 'c' or 'a' + 4 works on the character codes. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+{mis:char_arithmetic->CharNotNumeric (Score: 1.0)}
+```
+Kept by pruning: mis:char_arithmetic->CharNotNumeric (1.00)
+
+Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
+| edge |
+|---|
+| mis:char_arithmetic->CharNotNumeric \| wrong rule: char is not a numeric type \| right rule: A char is encoded as a 16-bit integer, so arithmetic such as 'b' + 'c' or 'a' + 4 works on the character codes. |
+Model's reply:
+```
+mis:char_arithmetic->CharNotNumeric | held | clauses: 2, 3 | confidence: 0.95
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| mis:char_arithmetic->CharNotNumeric | held | 1.0 | 0.95 | 0.95 | c2, c3 | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error |
+
+#### char_arithmetic, level ways: 14 edges offered
+Edges offered:
+| edge |
+|---|
+| lvl:char_arithmetic@L0#0 \| level L0 way everyday_reading: In everyday use letters are not numbers, so 'a' + 1 seems meaningless or should give "a1". Java promotes each char to its int code, so 'a' + 1 is 98. |
+| lvl:char_arithmetic@L0#2 \| level L0 way inconsistent_trace: Points to LT (chars become int codes before the operator is applied). Applied unevenly, a student converts to codes in one step but keeps letters in another, e.g. printing 'b' + 'c' as "bc". (here mixing in: "char is not a numeric type") |
+| lvl:char_arithmetic@L1#0 \| level L1 way names_the_element: Char arithmetic: applying arithmetic or comparison operators to char values, which act on their Unicode codes. |
+| lvl:char_arithmetic@L1#1 \| level L1 way states_the_rule: char operands of arithmetic are promoted to int, so the result is an int. Casting an int to char gives the character with that code. ++, -- and comparisons work directly on chars. |
+| lvl:char_arithmetic@L2#0 \| level L2 way line_by_line_trace: Each char operand is replaced by its code (promoted to int) and the operation runs in int. A cast written outside the parentheses, as in (char) ('a' + 4), is applied last. |
+| lvl:char_arithmetic@L2#1 \| level L2 way output_prediction: 'b' + 'c' is the int 197. 'a' + 4 is 101. (char) ('a' + 4) is 'e'. 'A' < 'a' is true. |
+| lvl:char_arithmetic@L2#2 \| level L2 way one_step_execution: For char c = 'A', c++ sets c to 'B'. c = c + 1; is rejected, because the right side is an int. |
+| lvl:char_arithmetic@L3#0 \| level L3 way relation_to_neighbour: Char arithmetic uses each char's numeric code, so the result is an int, not a char, unless it is cast back. |
+| lvl:char_arithmetic@L3#1 \| level L3 way purpose_of_the_whole: Plans: shifting letters (Caesar cipher), turning a digit char into its value (c - '0'), looping over 'A'..'Z', and testing whether a char is in a range. |
+| lvl:char_arithmetic@L4#0 \| level L4 way predict_a_change: Adding or removing the (char) cast changes the output from a number to a letter. Changing 'a' + 4 to "a" + 4 makes it concatenation ("a4"). |
+| lvl:char_arithmetic@L4#1 \| level L4 way transfer_to_a_new_program: Use char arithmetic when the computation depends on character order or codes (alphabet loops, ciphers, digit values). To join characters into text, use String + or a String instead. |
+| lvl:char_arithmetic@L4#2 \| level L4 way diagnose_an_error: rule broken: Arithmetic on chars yields an int, which needs a cast to go back into a char. Kind: compile-time. Trigger class: char next = c + 1; or char d = 'a' + k;: 'possible lossy conversion from int to char'. |
+| lvl:char_arithmetic@L4#3 \| level L4 way diagnose_an_error: rule broken: Without a cast the int code is printed, not the letter. Kind: silent logic error. Trigger class: Printing c + 1 or 'a' + i when a letter was expected. |
+| lvl:char_arithmetic@L4#4 \| level L4 way diagnose_an_error: rule broken: A char compares by its code, not by the digit it shows. Kind: silent logic error. Trigger class: Comparing a char with an int as if it were a digit (seat <= 3 for seat = 'A'). |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+{lvl:char_arithmetic@L0#0 (Score: 0.7)}
+{lvl:char_arithmetic@L4#2 (Score: 0.2)}
+{lvl:char_arithmetic@L0#2 (Score: 0.1)}
+```
+Kept by pruning: lvl:char_arithmetic@L0#0 (0.70), lvl:char_arithmetic@L4#2 (0.20), lvl:char_arithmetic@L0#2 (0.10)
+
+Label prompt for level way lvl:char_arithmetic@L0#0 (the model saw only the concept, the way's name 'everyday reading' and its text; no level):
+> In everyday use letters are not numbers, so 'a' + 1 seems meaningless or should give "a1". Java promotes each char to its int code, so 'a' + 1 is 98.
+
+Model's reply:
+```
+Label: shown
+Clauses: 2, 3
+Confidence: 0.9
+```
+
+Label prompt for level way lvl:char_arithmetic@L4#2 (the model saw the concept, the way's name 'diagnose an error', its text, where the way stops and whether the words must be correct; no level):
+> rule broken: Arithmetic on chars yields an int, which needs a cast to go back into a char. Kind: compile-time. Trigger class: char next = c + 1; or char d = 'a' + k;: 'possible lossy conversion from int to char'.
+>
+> Where this way stops: Locating and fixing the mistake for one given failing case is L3. A compiler-flagged slip fixed from the message is weak evidence.
+
+Model's reply:
+```
+Label: wrong
+Clauses: 2, 3
+Confidence: 0.9
+```
+
+Label prompt for level way lvl:char_arithmetic@L0#2 (the model saw only the concept, the way's name 'inconsistent trace' and its text; no level):
+> Points to LT (chars become int codes before the operator is applied). Applied unevenly, a student converts to codes in one step but keeps letters in another, e.g. printing 'b' + 'c' as "bc". (here mixing in: "char is not a numeric type")
+
+Model's reply:
+```
+Label: not shown
+Clauses: none
+Confidence: 0.75
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| lvl:char_arithmetic@L0#0 | shown | 0.7000000000000001 | 0.9 | 0.63 | c2, c3 | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error |
+
+#### println, misconceptions: 6 edges offered
+Edges offered:
+| edge |
+|---|
+| err:println->PrintWithoutFinalNewline \| wrong rule: Ends the output with print and expects it to appear right away. \| right rule: Finish a line of print calls with println; some systems hold print output until a newline is printed. |
+| mis:println->IdentifierCaseInsensitive \| wrong rule: System.out.Println and System.out.println name the same method. \| right rule: Java is case-sensitive: names of variables, methods and classes that differ only in capitalization are different names. |
+| mis:println->ParenthesesOnlyIfArgument \| wrong rule: println with nothing to print can be written System.out.println; without the parentheses. \| right rule: A method call always needs parentheses, so an empty line is printed with System.out.println();. |
+| mis:println->PrintEqualsPrintln \| wrong rule: print and println do the same thing, so print(s1); print(s2); puts s1 and s2 on separate lines. \| right rule: println ends the line after printing and print does not, so print(s1); print(s2); puts s1 and s2 on the same line. |
+| mis:println->PrintNewLineFirst \| wrong rule: println(s) prints a newline and then s. \| right rule: println(s) prints s and then the newline. |
+| mis:println->PrintedTextIsExecuted \| wrong rule: System.out.println("x is 5"); sets x to 5 (text inside the quotes is run as code). \| right rule: Characters inside double quotes are printed literally; println only displays them and changes no variable. Only an assignment such as x = 5; sets x. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+mis:println->PrintedTextIsExecuted (0.40), mis:println->ParenthesesOnlyIfArgument (0.30), mis:println->IdentifierCaseInsensitive (0.30)
+```
+Kept by pruning: mis:println->PrintedTextIsExecuted (0.40), mis:println->ParenthesesOnlyIfArgument (0.30), mis:println->IdentifierCaseInsensitive (0.30)
+
+Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
+| edge |
+|---|
+| mis:println->PrintedTextIsExecuted \| wrong rule: System.out.println("x is 5"); sets x to 5 (text inside the quotes is run as code). \| right rule: Characters inside double quotes are printed literally; println only displays them and changes no variable. Only an assignment such as x = 5; sets x. |
+| mis:println->ParenthesesOnlyIfArgument \| wrong rule: println with nothing to print can be written System.out.println; without the parentheses. \| right rule: A method call always needs parentheses, so an empty line is printed with System.out.println();. |
+| mis:println->IdentifierCaseInsensitive \| wrong rule: System.out.Println and System.out.println name the same method. \| right rule: Java is case-sensitive: names of variables, methods and classes that differ only in capitalization are different names. |
+Model's reply:
+```
+mis:println->PrintedTextIsExecuted | not applied | clauses: none | confidence: 0.95
+mis:println->ParenthesesOnlyIfArgument | not applied | clauses: none | confidence: 0.95
+mis:println->IdentifierCaseInsensitive | not applied | clauses: none | confidence: 0.95
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| mis:println->PrintedTextIsExecuted | not applied |  |  | 0.0 |  |  |
+| mis:println->ParenthesesOnlyIfArgument | not applied |  |  | 0.0 |  |  |
+| mis:println->IdentifierCaseInsensitive | not applied |  |  | 0.0 |  |  |
+
+#### println, level ways: 17 edges offered
+Edges offered:
+| edge |
+|---|
+| lvl:println@L0#0 \| level L0 way everyday_reading: Everyday reading: 'println' is just 'print', and 'new line' is something you do before writing. Java rule: println(x) prints x and then ends the line; println() alone just ends the line. |
+| lvl:println@L0#3 \| level L0 way inconsistent_trace: Applies the println rule (print, then end line) unevenly: puts the newline before the text on one call and after it on another, or forgets that the next output starts on a new line. (here mixing in: "print and println behave the same (no newline difference)") |
+| lvl:println@L1#0 \| level L1 way names_the_element: System.out.println is a library method that prints its argument followed by a line terminator ('print line'). |
+| lvl:println@L1#1 \| level L1 way states_the_rule: println(String x) behaves as though it calls print(x) and then println(); println() terminates the current line by writing the line separator string. |
+| lvl:println@L2#0 \| level L2 way line_by_line_trace: Evaluate the argument, print its characters at the current position, then write the line separator so the cursor moves to the beginning of the next line. |
+| lvl:println@L2#1 \| level L2 way output_prediction: Output is the value's characters followed by a line break: println("Hello, "); println("World!"); prints two lines. |
+| lvl:println@L2#2 \| level L2 way one_step_execution: One call appends the text and a line separator to the output; the cursor ends at the start of the next line; no variable changes and nothing is returned. |
+| lvl:println@L3#0 \| level L3 way relation_to_neighbour: System.out.println(s); is a statement, so its line of output appears at its own place in the sequence. |
+| lvl:println@L3#1 \| level L3 way relation_to_neighbour: println("s") outputs exactly the characters between the quotes and then ends the line. |
+| lvl:println@L3#2 \| level L3 way relation_to_neighbour: print leaves the cursor on the line; println ends it; several prints followed by one println make one line. |
+| lvl:println@L3#3 \| level L3 way relation_to_neighbour: println prints numbers with all their digits and always ends the line; printf formats each value by its conversion code and ends the line only where the format has %n or \n. |
+| lvl:println@L3#4 \| level L3 way purpose_of_the_whole: Purpose: produce one complete line of output, e.g. each result on its own line, or end a line built with print. |
+| lvl:println@L4#0 \| level L4 way predict_a_change: Replacing println with print joins the next output onto the same line (a typical logic error); the characters printed stay the same. |
+| lvl:println@L4#1 \| level L4 way transfer_to_a_new_program: Use println when each output item belongs on its own line or to end a line; use print to continue a line and printf to control number formatting. |
+| lvl:println@L4#2 \| level L4 way diagnose_an_error: rule broken: Finish a line of print calls with println. Kind: silent logic error. Trigger class: output ends with print, so the last line may not be shown or runs into the shell prompt |
+| lvl:println@L4#3 \| level L4 way diagnose_an_error: rule broken: Method names are case-sensitive. Kind: compile-time. Trigger class: System.out.Println or system.out.println: cannot find symbol |
+| lvl:println@L4#4 \| level L4 way diagnose_an_error: rule broken: Calls need parentheses. Kind: compile-time. Trigger class: System.out.println; without () |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+{lvl:println@L2#1 (Score: 0.5)}
+{lvl:println@L0#0 (Score: 0.3)}
+{lvl:println@L4#3 (Score: 0.2)}
+```
+Kept by pruning: lvl:println@L2#1 (0.50), lvl:println@L0#0 (0.30), lvl:println@L4#3 (0.20)
+
+Label prompt for level way lvl:println@L2#1 (the model saw only the concept, the way's name 'output prediction' and its text; no level):
+> Output is the value's characters followed by a line break: println("Hello, "); println("World!"); prints two lines.
+
+Model's reply:
+```
+Label: not shown
+Clauses: none
+Confidence: 0.95
+```
+
+Label prompt for level way lvl:println@L0#0 (the model saw only the concept, the way's name 'everyday reading' and its text; no level):
+> Everyday reading: 'println' is just 'print', and 'new line' is something you do before writing. Java rule: println(x) prints x and then ends the line; println() alone just ends the line.
+
+Model's reply:
+```
+Label: not shown
+Clauses: none
+Confidence: 0.97
+```
+
+Label prompt for level way lvl:println@L4#3 (the model saw the concept, the way's name 'diagnose an error', its text, where the way stops and whether the words must be correct; no level):
+> rule broken: Method names are case-sensitive. Kind: compile-time. Trigger class: System.out.Println or system.out.println: cannot find symbol
+>
+> Where this way stops: Locating and fixing the mistake for one given failing case is L3. A compiler-flagged slip fixed from the message is weak evidence.
+
+Model's reply:
+```
+Label: not shown
+Clauses: none
+Confidence: 0.7
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| lvl:println@L2#1 | not applied |  |  | 0.0 |  |  |
+| lvl:println@L0#0 | not applied |  |  | 0.0 |  |  |
+| lvl:println@L4#3 | not applied |  |  | 0.0 |  |  |
+
+**Kept on a path at this depth** (best N in tiers: held misconception / broken edge, then held error, then correct / confirmed / shown):
+
+mis:char_arithmetic->CharNotNumeric [held, tier 0, 0.95], lvl:char_arithmetic@L0#0 [shown, tier 2, 0.63]
+
+**Clause coverage after this depth:**
+| clause | text | covered by |
+|---|---|---|
+| c1 | c holds the letter A | not covered yet |
+| c2 | A letter is not a number | mis:char_arithmetic->CharNotNumeric |
+| c3 | so Java cannot add 1 to it, and this line gives a compile error | mis:char_arithmetic->CharNotNumeric |
+
+**Graph check, not yet read (the walk may not stop while these remain):** pre:arithmetic_operators->expression, pre:char->char_arithmetic, pre:statement->println
+
+**Figure 4 (the graph after depth 1)**
+
+![Figure 4](figure04.png)
+### Depth 2: current concepts 'char_arithmetic', 'arithmetic_operators', 'println'
+
+#### char_arithmetic, concept edges: 1 edges offered
+Edges offered:
+| edge |
+|---|
+| pre:char->char_arithmetic \| rule: Char arithmetic uses the numeric code stored for each char. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+{pre:char->char_arithmetic (Score: 1.0)}
+```
+Kept by pruning: pre:char->char_arithmetic (1.00)
+
+Label prompt for concept edge pre:char->char_arithmetic (char -> char_arithmetic, prerequisite):
+> Char arithmetic uses the numeric code stored for each char.
+
+Model's reply:
+```
+Label: broken
+Clauses: 2, 3
+Confidence: 0.95
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| pre:char->char_arithmetic | broken | 1.0 | 0.95 | 0.95 | c2, c3 | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error |
+
+#### arithmetic_operators, concept edges: 1 edges offered
+Edges offered:
+| edge |
+|---|
+| pre:arithmetic_operators->expression \| rule: An operator combines operand values a and b into a new value, so operators build larger expressions from smaller ones. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+{pre:arithmetic_operators->expression (Score: 1.0)}
+```
+Kept by pruning: pre:arithmetic_operators->expression (1.00)
+
+Label prompt for concept edge pre:arithmetic_operators->expression (arithmetic_operators -> expression, prerequisite):
+> An operator combines operand values a and b into a new value, so operators build larger expressions from smaller ones.
+
+Model's reply:
+```
+Label: broken
+Clauses: 2, 3
+Confidence: 0.8
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| pre:arithmetic_operators->expression | broken | 1.0 | 0.8 | 0.8 | c2, c3 | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error |
+
+#### println, concept edges: 1 edges offered
+Edges offered:
+| edge |
+|---|
+| pre:statement->println \| rule: System.out.println(s); is itself a statement, so its line of output appears at its own place in the sequence. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+{pre:statement->println (Score: 1.0)}
+```
+Kept by pruning: pre:statement->println (1.00)
+
+Label prompt for concept edge pre:statement->println (statement -> println, prerequisite):
+> System.out.println(s); is itself a statement, so its line of output appears at its own place in the sequence.
+
+Model's reply:
+```
+Label: not applied
+Clauses: none
+Confidence: 0.85
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| pre:statement->println | not applied |  |  | 0.0 |  |  |
+
+**Kept on a path at this depth** (best N in tiers: held misconception / broken edge, then held error, then correct / confirmed / shown):
+
+pre:char->char_arithmetic [broken, tier 0, 0.95], pre:arithmetic_operators->expression [broken, tier 0, 0.80]
+
+reached across pre:char->char_arithmetic, entered next: char
+
+reached across pre:arithmetic_operators->expression, entered next: expression
+
+**Clause coverage after this depth:**
+| clause | text | covered by |
+|---|---|---|
+| c1 | c holds the letter A | not covered yet |
+| c2 | A letter is not a number | mis:char_arithmetic->CharNotNumeric |
+| c3 | so Java cannot add 1 to it, and this line gives a compile error | mis:char_arithmetic->CharNotNumeric |
+
+**Graph check, not yet read (the walk may not stop while these remain):** own edges of char, own edges of expression
+
+**Figure 5 (the graph after depth 2)**
+
+![Figure 5](figure05.png)
+### Depth 3: current concepts 'char', 'char_arithmetic', 'expression', 'arithmetic_operators'
+
+#### char, misconceptions: 1 edges offered
+Edges offered:
+| edge |
+|---|
+| mis:char->CharNotNumeric \| wrong rule: A char is only a letter, so c + k is an error. \| right rule: A char is encoded as a 16-bit integer, so arithmetic such as 'b' + 'c' or 'a' + 4 works on the character codes. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+{mis:char->CharNotNumeric (Score: 1.0)}
+```
+Kept by pruning: mis:char->CharNotNumeric (1.00)
+
+Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
+| edge |
+|---|
+| mis:char->CharNotNumeric \| wrong rule: A char is only a letter, so c + k is an error. \| right rule: A char is encoded as a 16-bit integer, so arithmetic such as 'b' + 'c' or 'a' + 4 works on the character codes. |
+Model's reply:
+```
+mis:char->CharNotNumeric | held | clauses: 2, 3 | confidence: 0.97
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| mis:char->CharNotNumeric | held | 1.0 | 0.97 | 0.97 | c2, c3 | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error |
+
+#### char, level ways: 19 edges offered
+Edges offered:
+| edge |
+|---|
+| lvl:char@L0#0 \| level L0 way everyday_reading: In everyday life '7' and 7 are the same thing, and a character is a letter, not a number. A Java char is a 16-bit numeric code: '7' has code 55, and 'a' + 1 is the int 98. |
+| lvl:char@L0#2 \| level L0 way inconsistent_trace: Points to LT (a char in arithmetic becomes its int code). Applied unevenly, a student treats 'b' + 'c' as 197 in one exercise but prints it as "bc" in another. (here mixing in: "char is not a numeric type") |
+| lvl:char@L1#0 \| level L1 way names_the_element: char: the primitive type for a single 16-bit Unicode character, such as 'a', '%' or '\n'. |
+| lvl:char@L1#1 \| level L1 way states_the_rule: A char literal is exactly one character (or one escape sequence) in single quotes. Values range from '\u0000' to '\uffff' (0 to 65535), and char is an integral type. A char literal is one character in single quotes ('a'); a String literal is any sequence in double quotes ("a"), so 'a' and "a" have different types and 'ab' does not compile. |
+| lvl:char@L2#0 \| level L2 way line_by_line_trace: When a char meets an arithmetic operator, it is first promoted to int (its code) and the operation runs in int. Storing the result back in a char needs an explicit cast. |
+| lvl:char@L2#1 \| level L2 way output_prediction: System.out.println('b') prints b. 'b' + 'c' is the int 197. (char) ('a' + 4) is 'e'. |
+| lvl:char@L2#2 \| level L2 way one_step_execution: c++ on char c = 'A' makes c 'B', because increment works on chars directly. c = c + 1; does not compile, because the right side is an int. |
+| lvl:char@L3#0 \| level L3 way relation_to_neighbour: A char is stored as an unsigned 16-bit code, so in arithmetic it acts as an int ('a' + 1 is 98). Going from int to char needs a cast. |
+| lvl:char@L3#1 \| level L3 way relation_to_neighbour: A char widens automatically to double (its code), but a double needs a cast to become a char. A char never holds a fractional part. |
+| lvl:char@L3#2 \| level L3 way relation_to_neighbour: char and boolean are unrelated: there is no conversion or cast between them, and 'c' is never true or false. |
+| lvl:char@L3#3 \| level L3 way relation_to_neighbour: Char arithmetic works on each char's numeric code and yields an int. A cast turns the result back into a character. |
+| lvl:char@L3#4 \| level L3 way relation_to_neighbour: char is one of the eight primitive types: the unsigned 16-bit integral one, used for single characters. |
+| lvl:char@L3#5 \| level L3 way relation_to_neighbour: 'a' is a char (one 16-bit character code, a primitive); "a" is a String (a sequence of characters, an object). 'a' + 'b' is the int 195, while "a" + "b" is "ab". |
+| lvl:char@L3#6 \| level L3 way purpose_of_the_whole: A char holds one character: processing text one character at a time (charAt), looping over 'A'..'Z', or shifting letters in a cipher. |
+| lvl:char@L4#0 \| level L4 way predict_a_change: Changing 'A' to "A" changes the type to String, so + concatenates instead of adding. Changing a char variable to int keeps the arithmetic, but println then prints numbers instead of letters. |
+| lvl:char@L4#1 \| level L4 way transfer_to_a_new_program: Use char for one character from a literal or from charAt, especially when the character's code matters (alphabet loops, ciphers). Use String for text of any length. |
+| lvl:char@L4#2 \| level L4 way diagnose_an_error: rule broken: A char literal holds exactly one character. Kind: compile-time. Trigger class: Several characters in single quotes ('ab') or a word in single quotes: 'unclosed character literal'. |
+| lvl:char@L4#3 \| level L4 way diagnose_an_error: rule broken: int arithmetic on chars yields an int, which cannot go into a char without a cast. Kind: compile-time. Trigger class: char c = 'a' + i; or c = c + 1; with variable i: 'possible lossy conversion from int to char'. |
+| lvl:char@L4#4 \| level L4 way diagnose_an_error: rule broken: A char compares by its code, not by the digit or letter it shows. Kind: silent logic error. Trigger class: Comparing a char with an int as if it were a digit (seat <= 3 for seat = 'A'), or printing c + 1 expecting a letter. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+{lvl:char@L0#0 (Score: 0.6)}
+{lvl:char@L3#0 (Score: 0.25)}
+{lvl:char@L2#0 (Score: 0.15)}
+```
+Kept by pruning: lvl:char@L0#0 (0.60), lvl:char@L3#0 (0.25), lvl:char@L2#0 (0.15)
+
+Label prompt for level way lvl:char@L0#0 (the model saw only the concept, the way's name 'everyday reading' and its text; no level):
+> In everyday life '7' and 7 are the same thing, and a character is a letter, not a number. A Java char is a 16-bit numeric code: '7' has code 55, and 'a' + 1 is the int 98.
+
+Model's reply:
+```
+Label: shown
+Clauses: 2, 3
+Confidence: 0.93
+```
+
+Label prompt for level way lvl:char@L3#0 (the model saw the concept, the way's name 'relation to neighbour', its text, where the way stops and whether the words must be correct; no level):
+> A char is stored as an unsigned 16-bit code, so in arithmetic it acts as an int ('a' + 1 is 98). Going from int to char needs a cast.
+>
+> Where this way stops: Two correct but separate rules are L1. Executing the two in sequence is L2. A relational answer may be correct or a relational error.
+
+Model's reply:
+```
+Label: wrong
+Clauses: 2, 3
+Confidence: 0.8
+```
+
+Label prompt for level way lvl:char@L2#0 (the model saw only the concept, the way's name 'line by line trace' and its text; no level):
+> When a char meets an arithmetic operator, it is first promoted to int (its code) and the operation runs in int. Storing the result back in a char needs an explicit cast.
+
+Model's reply:
+```
+Label: not shown
+Clauses: none
+Confidence: 0.95
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| lvl:char@L0#0 | shown | 0.6 | 0.93 | 0.56 | c2, c3 | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error |
+
+#### expression, misconceptions: 8 edges offered
+Edges offered:
+| edge |
+|---|
+| err:expression->ExpressionOnLeftOfAssignment \| wrong rule: Writes a + b = c; or 7 = a; as if = were a math equation. \| right rule: The left side of an assignment must be a single variable; only the right side can be an expression. |
+| mis:expression->AssignmentIsEquation \| wrong rule: An assignment states a lasting equality between its two sides, so y = x - y can be solved like the equation x = 2y and x = x + 5 relates two equal quantities. \| right rule: An assignment is a one-time action: evaluate the right side with current values, then store the result in the left variable. |
+| mis:expression->AssignmentNotExpression \| wrong rule: An assignment cannot be used inside a larger expression, so a condition like (x = read()) != v is not allowed. \| right rule: An assignment is an expression whose value is the value assigned, so (x = v) both stores v in x and gives v. |
+| mis:expression->NoAtomicExpression \| wrong rule: A single variable x or a literal on its own is not an expression. \| right rule: A single variable or literal is an expression whose value is just that value. |
+| mis:expression->OutsideInMethodNesting \| wrong rule: In f(g(x)), f runs first and then g runs. \| right rule: In f(g(x)), g(x) is evaluated first and its result is passed to f. |
+| mis:expression->ParenthesesOnlyIfArgument \| wrong rule: () are optional on a no-argument call like println \| right rule: A method call always needs parentheses, so an empty line is printed with System.out.println();. |
+| mis:expression->TargetTyping \| wrong rule: The type of a numerical expression depends on the type expected by the surrounding context, so double d = a / b; keeps the fraction. \| right rule: The type of a numerical expression is determined by the expression, so double d = a / b; with int a and b still divides as ints. |
+| mis:expression->VariablesHoldExpressions \| wrong rule: = stores the expression itself, not its computed value \| right rule: y = x + k; stores the value that x + k has at that moment, so later changes to x do not change y. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+mis:expression->TargetTyping (0.45), mis:expression->NoAtomicExpression (0.35), mis:expression->VariablesHoldExpressions (0.20)
+```
+Kept by pruning: mis:expression->TargetTyping (0.45), mis:expression->NoAtomicExpression (0.35), mis:expression->VariablesHoldExpressions (0.20)
+
+Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
+| edge |
+|---|
+| mis:expression->TargetTyping \| wrong rule: The type of a numerical expression depends on the type expected by the surrounding context, so double d = a / b; keeps the fraction. \| right rule: The type of a numerical expression is determined by the expression, so double d = a / b; with int a and b still divides as ints. |
+| mis:expression->NoAtomicExpression \| wrong rule: A single variable x or a literal on its own is not an expression. \| right rule: A single variable or literal is an expression whose value is just that value. |
+| mis:expression->VariablesHoldExpressions \| wrong rule: = stores the expression itself, not its computed value \| right rule: y = x + k; stores the value that x + k has at that moment, so later changes to x do not change y. |
+Model's reply:
+```
+mis:expression->TargetTyping | not applied | clauses: none | confidence: 0.85
+mis:expression->NoAtomicExpression | not applied | clauses: none | confidence: 0.9
+mis:expression->VariablesHoldExpressions | not applied | clauses: none | confidence: 0.9
+```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| mis:expression->TargetTyping | not applied |  |  | 0.0 |  |  |
+| mis:expression->NoAtomicExpression | not applied |  |  | 0.0 |  |  |
+| mis:expression->VariablesHoldExpressions | not applied |  |  | 0.0 |  |  |
+
+#### expression, level ways: 19 edges offered
+Edges offered:
+| edge |
+|---|
+| lvl:expression@L0#0 \| level L0 way everyday_reading: In maths an expression such as 7/2 or x + y names an exact number, and 'expression' means a formula with operators. In Java, any code that evaluates to a typed value is an expression, including a lone literal or variable, and with ints 7/2 evaluates to 3. |
+| lvl:expression@L0#2 \| level L0 way inconsistent_trace: Points to LT (replace each variable with its current value, then apply operators in precedence order). Applied unevenly, a student substitutes current values for some variables and old or future values for others, or respects precedence in one subexpression only. (here mixing in: "a single literal or variable "isn't an expression"") |
+| lvl:expression@L1#0 \| level L1 way names_the_element: Expression: a literal, a variable, or a sequence of operations (operators, method calls) on them that produces one value. |
+| lvl:expression@L1#1 \| level L1 way states_the_rule: Each operand of an operator can itself be any expression, and a parenthesized expression has the same value as the expression inside. Every expression has a type, determined by its operators and operands. |
+| lvl:expression@L2#0 \| level L2 way line_by_line_trace: Operands are evaluated left to right, each fully before its operator is applied. Precedence and parentheses decide the grouping, and a method's arguments are all evaluated before the method is called. |
+| lvl:expression@L2#1 \| level L2 way output_prediction: An expression produces one value of a type fixed by its operands: hour * 60 + minute with hour = 11 and minute = 59 is the int 719. |
+| lvl:expression@L2#2 \| level L2 way one_step_execution: Evaluating an expression changes no variable unless it contains an assignment, ++/-- or a method with side effects. The value goes to the enclosing statement, and an expression statement discards it. |
+| lvl:expression@L3#0 \| level L3 way relation_to_neighbour: A variable name inside an expression contributes the variable's value at the moment of evaluation. |
+| lvl:expression@L3#1 \| level L3 way relation_to_neighbour: Operators combine operand values into a new value, and the operand types choose the operation (int / truncates, double / does not). |
+| lvl:expression@L3#2 \| level L3 way relation_to_neighbour: With several operators, precedence and left associativity decide the grouping, and parentheses override both. |
+| lvl:expression@L3#3 \| level L3 way relation_to_neighbour: A comparison takes numeric expressions and yields a boolean expression, and it has lower precedence than arithmetic, so a + b < c compares the sum. |
+| lvl:expression@L3#4 \| level L3 way relation_to_neighbour: A method call is an expression usable wherever a value of its return type is, and its arguments are expressions evaluated before the call. |
+| lvl:expression@L3#5 \| level L3 way purpose_of_the_whole: Expressions compute new values from existing ones. They form the right side of every assignment, every condition, every method argument and every printed value. |
+| lvl:expression@L4#0 \| level L4 way predict_a_change: Adding parentheses that match the default grouping keeps the value, and rewriting with an equivalent formula (4 * (x - 3) as 4*x - 12) keeps it for ints. Changing one operand's type (3 to 3.0) can change both the result's type and its value. |
+| lvl:expression@L4#1 \| level L4 way transfer_to_a_new_program: Use an expression wherever a value is needed. Split a long or unclear expression into named intermediate variables, and add parentheses wherever the grouping is not obvious. |
+| lvl:expression@L4#2 \| level L4 way diagnose_an_error: rule broken: The left-hand side of = must be a single variable; only the right-hand side may be an arbitrary expression. Kind: compile-time. Trigger class: Any assignment whose left side is a literal or compound expression (7 = a; a + b = c;): 'unexpected type, required: variable'. |
+| lvl:expression@L4#3 \| level L4 way diagnose_an_error: rule broken: Only assignments, increments, method calls and object creation can stand alone as statements. Kind: compile-time. Trigger class: A bare expression line such as x + 1; or a == b;: 'not a statement'. |
+| lvl:expression@L4#4 \| level L4 way diagnose_an_error: rule broken: Operators accept only operands of suitable types. Kind: compile-time. Trigger class: Applying arithmetic to Strings ("Hello" - 1) or comparing booleans with <: 'bad operand types'. |
+| lvl:expression@L4#5 \| level L4 way diagnose_an_error: rule broken: An int division or remainder by zero cannot be evaluated. Kind: run-time exception. Trigger class: Any int / or % whose right operand evaluates to 0: ArithmeticException. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+{lvl:expression@L4#4 (Score: 0.45)}
+{lvl:expression@L3#1 (Score: 0.3)}
+{lvl:expression@L0#0 (Score: 0.25)}
+```
+Kept by pruning: lvl:expression@L4#4 (0.45), lvl:expression@L3#1 (0.30), lvl:expression@L0#0 (0.25)
+
+Label prompt for level way lvl:expression@L4#4 (the model saw the concept, the way's name 'diagnose an error', its text, where the way stops and whether the words must be correct; no level):
+> rule broken: Operators accept only operands of suitable types. Kind: compile-time. Trigger class: Applying arithmetic to Strings ("Hello" - 1) or comparing booleans with <: 'bad operand types'.
+>
+> Where this way stops: Locating and fixing the mistake for one given failing case is L3. A compiler-flagged slip fixed from the message is weak evidence.
+
+Model's reply:
+```
+Label: wrong
+Clauses: 2, 3
+Confidence: 0.9
+```
+
+Label prompt for level way lvl:expression@L3#1 (the model saw the concept, the way's name 'relation to neighbour', its text, where the way stops and whether the words must be correct; no level):
+> Operators combine operand values into a new value, and the operand types choose the operation (int / truncates, double / does not).
+>
+> Where this way stops: Two correct but separate rules are L1. Executing the two in sequence is L2. A relational answer may be correct or a relational error.
+
+Model's reply:
+```
+Label: wrong
+Clauses: 2, 3
+Confidence: 0.8
+```
+
+Label prompt for level way lvl:expression@L0#0 (the model saw only the concept, the way's name 'everyday reading' and its text; no level):
+> In maths an expression such as 7/2 or x + y names an exact number, and 'expression' means a formula with operators. In Java, any code that evaluates to a typed value is an expression, including a lone literal or variable, and with ints 7/2 evaluates to 3.
+
+Model's reply:
+```
+Label: not shown
+Clauses: none
+Confidence: 0.75
+```
+
+Parsed labels:
+(none)
+
+**Kept on a path at this depth** (best N in tiers: held misconception / broken edge, then held error, then correct / confirmed / shown):
+
+mis:char->CharNotNumeric [held, tier 0, 0.97], lvl:char@L0#0 [shown, tier 2, 0.56]
+
+**Clause coverage after this depth:**
+| clause | text | covered by |
+|---|---|---|
+| c1 | c holds the letter A | not covered yet |
+| c2 | A letter is not a number | mis:char_arithmetic->CharNotNumeric |
+| c3 | so Java cannot add 1 to it, and this line gives a compile error | mis:char_arithmetic->CharNotNumeric |
+
+**Figure 6 (the graph after depth 3)**
+
+![Figure 6](figure06.png)
+Held set after the one-fault rules: mis:char->CharNotNumeric; filed at the dependent concept: mis:char_arithmetic->CharNotNumeric
+
+Shadows (a held label on a prerequisite, on a generic concept, or at a concept where the graph attaches the misconception as context, resting on the words of a stronger label at the specific or primary concept, is one wrong sentence read twice; it marks no root cause and sets no level): mis:char_arithmetic->CharNotNumeric (shadow of mis:char->CharNotNumeric)
+
+## 4. Diagnosis (rules over the labelled graph, no model)
+Root-cause walk: held on ['char'], broken at [] (consequences: pre:char->char_arithmetic, pre:arithmetic_operators->expression), prerequisites {'expression': ['arithmetic_operators'], 'char_arithmetic': ['char'], 'println': ['statement']}
+- char: L0 via misconception "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error"
+- char_arithmetic: L0 via everyday_reading "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error"
+
+**Stop:** max depth at depth 3; prompts {'prune': 13, 'label': 23}, fresh model calls 0, cache hits 36
+
+### Held misconceptions
+| concept | misconception | kind | quote | score | shares_evidence_with |
+|---|---|---|---|---|---|
+| char | CharNotNumeric | misconception | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error | 0.97 |  |
+
+### Shadowed labels (held in the reading, folded into the label they shadow; not faults of their own)
+| concept | misconception | shadow_of | quote | score |
+|---|---|---|---|---|
+| char_arithmetic | CharNotNumeric | mis:char->CharNotNumeric | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error | 0.95 |
+
+### Broken concept edges
+| edge | quote | score | consequence_of |
 |---|---|---|---|
-| `arithmetic_operators` | none | (d) | nothing held, no counted way; answered wrong: L4 “diagnose an error” |
-| `char` | L0 | (a) | holds CharNotNumeric |
-| `char_arithmetic` | L0 | (b) | ways shown: L0 “everyday reading”; answered wrong: L4 “diagnose an error” |
-| `expression` | none | (d) | nothing held, no counted way; answered wrong: L4 “diagnose an error”, L3 “relation to neighbour” |
+| pre:char->char_arithmetic | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error | 0.95 | mis:char_arithmetic->CharNotNumeric |
+| pre:arithmetic_operators->expression | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error | 0.8 | mis:char_arithmetic->CharNotNumeric |
 
-## Stage 7. Overall level (rule, no model)
+### Root cause: char / CharNotNumeric
 
-One level is reported for the whole answer.
+### Level per concept
+| concept | level | way | misconception | source | quote | rule | also | note |
+|---|---|---|---|---|---|---|---|---|
+| char | L0 | misconception | CharNotNumeric | level_mis_links | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error | wrong rule: char is not a numeric type. Right rule: A char is encoded as a 16-bit integer, so arithmetic such as 'b' + 'c' or 'a' + 4 works on the character codes. |  |  |
+| char_arithmetic | L0 | everyday_reading |  | level_way | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error |  |  |  |
 
-**7.1 With a root cause.** The overall level is the level stage 6 gave to the root concept: the student stands where the fault begins, however well the rest is handled.
+Ways above L2 the model answered "wrong" (the kind of thing is done, but what is said contradicts Java; not shown):
+| concept | edge | level | way | confidence | clauses | quote |
+|---|---|---|---|---|---|---|
+| arithmetic_operators | lvl:arithmetic_operators@L4#3 | L4 | diagnose_an_error | 0.85 | [2, 3] | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error |
+| char_arithmetic | lvl:char_arithmetic@L4#2 | L4 | diagnose_an_error | 0.9 | [2, 3] | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error |
+| char | lvl:char@L3#0 | L3 | relation_to_neighbour | 0.8 | [2, 3] | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error |
+| expression | lvl:expression@L4#4 | L4 | diagnose_an_error | 0.9 | [2, 3] | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error |
+| expression | lvl:expression@L3#1 | L3 | relation_to_neighbour | 0.8 | [2, 3] | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error |
 
-**7.2 Without a fault.** The levels of stage 6 are sorted from high to low and the one in the middle is taken: with n levels, the one at position (n − 1) ÷ 2, rounded down and counted from 0. So one weak or one strong concept does not decide for the whole answer.
+### Overall level: L0
 
-*One of the outputs at this stage:* 7.1 applies: the root cause is `char` and its level is L0, so the overall level is **L0**.
+### The L4 check (after the overall level; this project's own step)
 
-Clauses that no edge covered: “c holds the letter A”.
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L0**
 
-## The final picture
+The L4 check was not run: the overall level is not L3. No model question was asked.
 
-![The labelled graph at the end of the run](figure07.png)
+**Final overall level: L0** (decided by: held mistake)
+
+Clause coverage (final):
+| clause | covered by |
+|---|---|
+| A letter is not a number | mis:char_arithmetic->CharNotNumeric |
+| so Java cannot add 1 to it, and this line gives a compile error | mis:char_arithmetic->CharNotNumeric |
+
+Clauses no evidence explains: c holds the letter A
+
+**Figure 7 (final picture)**
+
+![Figure 7](figure07.png)
+## 5. Every labelled edge (the evidence list, kept or not)
+| depth | source | edge | kind | label | prune_score | confidence | score | clauses | quote |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | char_arithmetic | mis:char_arithmetic->CharNotNumeric | misconception | held | 1.0 | 0.95 | 0.95 | [2, 3] | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error |
+| 1 | char_arithmetic | lvl:char_arithmetic@L0#0 | level | shown | 0.7000000000000001 | 0.9 | 0.63 | [2, 3] | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error |
+| 2 | char_arithmetic | pre:char->char_arithmetic | prerequisite | broken | 1.0 | 0.95 | 0.95 | [2, 3] | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error |
+| 2 | arithmetic_operators | pre:arithmetic_operators->expression | prerequisite | broken | 1.0 | 0.8 | 0.8 | [2, 3] | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error |
+| 3 | char | mis:char->CharNotNumeric | misconception | held | 1.0 | 0.97 | 0.97 | [2, 3] | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error |
+| 3 | char | lvl:char@L0#0 | level | shown | 0.6 | 0.93 | 0.558 | [2, 3] | A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error |
+
+## 6. The paths (what the keep step kept, depth by depth)
+| depth | source | edge | kind | label | score | clauses |
+|---|---|---|---|---|---|---|
+| 1 | char_arithmetic | mis:char_arithmetic->CharNotNumeric | misconception | held | 0.95 | [2, 3] |
+| 1 | char_arithmetic | lvl:char_arithmetic@L0#0 | level | shown | 0.63 | [2, 3] |
+| 2 | char_arithmetic | pre:char->char_arithmetic | prerequisite | broken | 0.95 | [2, 3] |
+| 2 | arithmetic_operators | pre:arithmetic_operators->expression | prerequisite | broken | 0.8 | [2, 3] |
+| 3 | char | mis:char->CharNotNumeric | misconception | held | 0.97 | [2, 3] |
+| 3 | char | lvl:char@L0#0 | level | shown | 0.558 | [2, 3] |
+
+## 7. Raw traversal log
+```
+clauses: c holds the letter A | A letter is not a number | so Java cannot add 1 to it, and this line gives a compile error
+start: 3 tagged concepts, all used
+start concepts (3): arithmetic_operators, char_arithmetic, println
+--- depth 1: current concepts ['arithmetic_operators', 'char_arithmetic', 'println']
+  arithmetic_operators (misconceptions): 3 candidates -> kept mis:arithmetic_operators->ArithmeticOnNumericStrings (0.80), mis:arithmetic_operators->CaretIsPower (0.10), mis:arithmetic_operators->RemainderIsSubtraction (0.10)
+    mis:arithmetic_operators->ArithmeticOnNumericStrings -> not applied (0.00) ""
+    mis:arithmetic_operators->CaretIsPower -> not applied (0.00) ""
+    mis:arithmetic_operators->RemainderIsSubtraction -> not applied (0.00) ""
+  arithmetic_operators (level ways): 18 candidates -> kept lvl:arithmetic_operators@L1#1 (0.50), lvl:arithmetic_operators@L4#3 (0.30), lvl:arithmetic_operators@L0#0 (0.20)
+    lvl:arithmetic_operators@L1#1 -> not applied (0.00) ""
+    lvl:arithmetic_operators@L4#3: wrong (0.85) -> not applied
+    lvl:arithmetic_operators@L4#3 -> not applied (0.00) ""
+    lvl:arithmetic_operators@L0#0 -> not applied (0.00) ""
+  char_arithmetic (misconceptions): 1 candidates -> kept mis:char_arithmetic->CharNotNumeric (1.00)
+    mis:char_arithmetic->CharNotNumeric -> held (0.95) "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error"
+  char_arithmetic (level ways): 14 candidates -> kept lvl:char_arithmetic@L0#0 (0.70), lvl:char_arithmetic@L4#2 (0.20), lvl:char_arithmetic@L0#2 (0.10)
+    lvl:char_arithmetic@L0#0 -> shown (0.63) "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error"
+    lvl:char_arithmetic@L4#2: wrong (0.90) -> not applied
+    lvl:char_arithmetic@L4#2 -> not applied (0.00) ""
+    lvl:char_arithmetic@L0#2 -> not applied (0.00) ""
+  println (misconceptions): 6 candidates -> kept mis:println->PrintedTextIsExecuted (0.40), mis:println->ParenthesesOnlyIfArgument (0.30), mis:println->IdentifierCaseInsensitive (0.30)
+    mis:println->PrintedTextIsExecuted -> not applied (0.00) ""
+    mis:println->ParenthesesOnlyIfArgument -> not applied (0.00) ""
+    mis:println->IdentifierCaseInsensitive -> not applied (0.00) ""
+  println (level ways): 17 candidates -> kept lvl:println@L2#1 (0.50), lvl:println@L0#0 (0.30), lvl:println@L4#3 (0.20)
+    lvl:println@L2#1 -> not applied (0.00) ""
+    lvl:println@L0#0 -> not applied (0.00) ""
+    lvl:println@L4#3 -> not applied (0.00) ""
+  kept: mis:char_arithmetic->CharNotNumeric [held, tier 0, 0.95], lvl:char_arithmetic@L0#0 [shown, tier 2, 0.63]
+  clause coverage: c1 uncovered; c2 <- mis:char_arithmetic->CharNotNumeric; c3 <- mis:char_arithmetic->CharNotNumeric
+  not yet read: pre:arithmetic_operators->expression, pre:char->char_arithmetic, pre:statement->println
+--- depth 2: current concepts ['char_arithmetic', 'arithmetic_operators', 'println']
+  char_arithmetic (concept edges): 1 candidates -> kept pre:char->char_arithmetic (1.00)
+    pre:char->char_arithmetic -> broken (0.95) "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error"
+  arithmetic_operators (concept edges): 1 candidates -> kept pre:arithmetic_operators->expression (1.00)
+    pre:arithmetic_operators->expression -> broken (0.80) "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error"
+  println (concept edges): 1 candidates -> kept pre:statement->println (1.00)
+    pre:statement->println -> not applied (0.00) ""
+  kept: pre:char->char_arithmetic [broken, tier 0, 0.95], pre:arithmetic_operators->expression [broken, tier 0, 0.80]
+  reached across pre:char->char_arithmetic, entered next: char
+  reached across pre:arithmetic_operators->expression, entered next: expression
+  clause coverage: c1 uncovered; c2 <- mis:char_arithmetic->CharNotNumeric; c3 <- mis:char_arithmetic->CharNotNumeric
+  not yet read: own edges of char, own edges of expression
+--- depth 3: current concepts ['char', 'char_arithmetic', 'expression', 'arithmetic_operators']
+  char (misconceptions): 1 candidates -> kept mis:char->CharNotNumeric (1.00)
+    mis:char->CharNotNumeric -> held (0.97) "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error"
+  char (level ways): 19 candidates -> kept lvl:char@L0#0 (0.60), lvl:char@L3#0 (0.25), lvl:char@L2#0 (0.15)
+    lvl:char@L0#0 -> shown (0.56) "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error"
+    lvl:char@L3#0: wrong (0.80) -> not applied
+    lvl:char@L3#0 -> not applied (0.00) ""
+    lvl:char@L2#0 -> not applied (0.00) ""
+  expression (misconceptions): 8 candidates -> kept mis:expression->TargetTyping (0.45), mis:expression->NoAtomicExpression (0.35), mis:expression->VariablesHoldExpressions (0.20)
+    mis:expression->TargetTyping -> not applied (0.00) ""
+    mis:expression->NoAtomicExpression -> not applied (0.00) ""
+    mis:expression->VariablesHoldExpressions -> not applied (0.00) ""
+  expression (level ways): 19 candidates -> kept lvl:expression@L4#4 (0.45), lvl:expression@L3#1 (0.30), lvl:expression@L0#0 (0.25)
+    lvl:expression@L4#4: wrong (0.90) -> not applied
+    lvl:expression@L4#4 -> not applied (0.00) ""
+    lvl:expression@L3#1: wrong (0.80) -> not applied
+    lvl:expression@L3#1 -> not applied (0.00) ""
+    lvl:expression@L0#0 -> not applied (0.00) ""
+  kept: mis:char->CharNotNumeric [held, tier 0, 0.97], lvl:char@L0#0 [shown, tier 2, 0.56]
+  clause coverage: c1 uncovered; c2 <- mis:char_arithmetic->CharNotNumeric; c3 <- mis:char_arithmetic->CharNotNumeric
+  held: mis:char->CharNotNumeric; filed at the dependent concept: mis:char_arithmetic->CharNotNumeric
+  shadows: mis:char_arithmetic->CharNotNumeric (shadow of mis:char->CharNotNumeric)
+  root-cause walk: held on ['char'], broken at [] (consequences: pre:char->char_arithmetic, pre:arithmetic_operators->expression), prerequisites {'expression': ['arithmetic_operators'], 'char_arithmetic': ['char'], 'println': ['statement']}
+  level char: L0 via misconception "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error"
+  level char_arithmetic: L0 via everyday_reading "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error"
+```
+
+## 8. Full diagnosis JSON
+```json
+{
+ "scenario": "MY12",
+ "settings": {
+  "width": 3,
+  "depth": 3,
+  "prune_tools": "llm",
+  "model": "claude-opus-5-5",
+  "backend": "claude-cli",
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
+ },
+ "clauses": [
+  "c holds the letter A",
+  "A letter is not a number",
+  "so Java cannot add 1 to it, and this line gives a compile error"
+ ],
+ "start_concepts": [
+  "arithmetic_operators",
+  "char_arithmetic",
+  "println"
+ ],
+ "held_misconceptions": [
+  {
+   "concept": "char",
+   "misconception": "CharNotNumeric",
+   "kind": "misconception",
+   "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+   "score": 0.97
+  }
+ ],
+ "error_evidence": [],
+ "shadowed": [
+  {
+   "concept": "char_arithmetic",
+   "misconception": "CharNotNumeric",
+   "shadow_of": "mis:char->CharNotNumeric",
+   "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+   "score": 0.95
+  }
+ ],
+ "broken_edges": [
+  {
+   "edge": "pre:char->char_arithmetic",
+   "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+   "score": 0.95,
+   "consequence_of": "mis:char_arithmetic->CharNotNumeric"
+  },
+  {
+   "edge": "pre:arithmetic_operators->expression",
+   "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+   "score": 0.8,
+   "consequence_of": "mis:char_arithmetic->CharNotNumeric"
+  }
+ ],
+ "root_cause": {
+  "concept": "char",
+  "misconception": "CharNotNumeric"
+ },
+ "levels": {
+  "char": {
+   "level": "L0",
+   "way": "misconception",
+   "misconception": "CharNotNumeric",
+   "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+   "edge": "mis:char->CharNotNumeric",
+   "rule": "wrong rule: char is not a numeric type. Right rule: A char is encoded as a 16-bit integer, so arithmetic such as 'b' + 'c' or 'a' + 4 works on the character codes.",
+   "source": "level_mis_links"
+  },
+  "char_arithmetic": {
+   "level": "L0",
+   "way": "everyday_reading",
+   "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+   "edge": "lvl:char_arithmetic@L0#0",
+   "source": "level_way",
+   "also_shown": []
+  }
+ },
+ "overall_level": "L0",
+ "paths": [
+  {
+   "depth": 1,
+   "source": "char_arithmetic",
+   "edge": "mis:char_arithmetic->CharNotNumeric",
+   "target": "CharNotNumeric",
+   "kind": "misconception",
+   "label": "held",
+   "clauses": [
+    2,
+    3
+   ],
+   "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+   "confidence": 0.95,
+   "prune_score": 1.0,
+   "score": 0.95,
+   "logic": "char is not a numeric type",
+   "twin_logic": "A char is encoded as a 16-bit integer, so arithmetic such as 'b' + 'c' or 'a' + 4 works on the character codes.",
+   "role": "context"
+  },
+  {
+   "depth": 1,
+   "source": "char_arithmetic",
+   "edge": "lvl:char_arithmetic@L0#0",
+   "target": "char_arithmetic@L0",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    2,
+    3
+   ],
+   "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+   "confidence": 0.9,
+   "prune_score": 0.7000000000000001,
+   "score": 0.63,
+   "logic": "In everyday use letters are not numbers, so 'a' + 1 seems meaningless or should give \"a1\". Java promotes each char to its int code, so 'a' + 1 is 98.",
+   "twin_logic": null,
+   "level": "L0",
+   "way": "everyday_reading"
+  },
+  {
+   "depth": 2,
+   "source": "char_arithmetic",
+   "edge": "pre:char->char_arithmetic",
+   "target": "char",
+   "kind": "prerequisite",
+   "label": "broken",
+   "clauses": [
+    2,
+    3
+   ],
+   "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+   "confidence": 0.95,
+   "prune_score": 1.0,
+   "score": 0.95,
+   "logic": "Char arithmetic uses the numeric code stored for each char.",
+   "twin_logic": null,
+   "consequence_of": "mis:char_arithmetic->CharNotNumeric"
+  },
+  {
+   "depth": 2,
+   "source": "arithmetic_operators",
+   "edge": "pre:arithmetic_operators->expression",
+   "target": "expression",
+   "kind": "prerequisite",
+   "label": "broken",
+   "clauses": [
+    2,
+    3
+   ],
+   "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+   "confidence": 0.8,
+   "prune_score": 1.0,
+   "score": 0.8,
+   "logic": "An operator combines operand values a and b into a new value, so operators build larger expressions from smaller ones.",
+   "twin_logic": null,
+   "consequence_of": "mis:char_arithmetic->CharNotNumeric"
+  },
+  {
+   "depth": 3,
+   "source": "char",
+   "edge": "mis:char->CharNotNumeric",
+   "target": "CharNotNumeric",
+   "kind": "misconception",
+   "label": "held",
+   "clauses": [
+    2,
+    3
+   ],
+   "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+   "confidence": 0.97,
+   "prune_score": 1.0,
+   "score": 0.97,
+   "logic": "A char is only a letter, so c + k is an error.",
+   "twin_logic": "A char is encoded as a 16-bit integer, so arithmetic such as 'b' + 'c' or 'a' + 4 works on the character codes.",
+   "role": "primary"
+  },
+  {
+   "depth": 3,
+   "source": "char",
+   "edge": "lvl:char@L0#0",
+   "target": "char@L0",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    2,
+    3
+   ],
+   "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+   "confidence": 0.93,
+   "prune_score": 0.6,
+   "score": 0.558,
+   "logic": "In everyday life '7' and 7 are the same thing, and a character is a letter, not a number. A Java char is a 16-bit numeric code: '7' has code 55, and 'a' + 1 is the int 98.",
+   "twin_logic": null,
+   "level": "L0",
+   "way": "everyday_reading"
+  }
+ ],
+ "evidence": [
+  {
+   "depth": 1,
+   "source": "char_arithmetic",
+   "edge": "mis:char_arithmetic->CharNotNumeric",
+   "target": "CharNotNumeric",
+   "kind": "misconception",
+   "label": "held",
+   "clauses": [
+    2,
+    3
+   ],
+   "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+   "confidence": 0.95,
+   "prune_score": 1.0,
+   "score": 0.95,
+   "logic": "char is not a numeric type",
+   "twin_logic": "A char is encoded as a 16-bit integer, so arithmetic such as 'b' + 'c' or 'a' + 4 works on the character codes.",
+   "role": "context"
+  },
+  {
+   "depth": 1,
+   "source": "char_arithmetic",
+   "edge": "lvl:char_arithmetic@L0#0",
+   "target": "char_arithmetic@L0",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    2,
+    3
+   ],
+   "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+   "confidence": 0.9,
+   "prune_score": 0.7000000000000001,
+   "score": 0.63,
+   "logic": "In everyday use letters are not numbers, so 'a' + 1 seems meaningless or should give \"a1\". Java promotes each char to its int code, so 'a' + 1 is 98.",
+   "twin_logic": null,
+   "level": "L0",
+   "way": "everyday_reading"
+  },
+  {
+   "depth": 2,
+   "source": "char_arithmetic",
+   "edge": "pre:char->char_arithmetic",
+   "target": "char",
+   "kind": "prerequisite",
+   "label": "broken",
+   "clauses": [
+    2,
+    3
+   ],
+   "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+   "confidence": 0.95,
+   "prune_score": 1.0,
+   "score": 0.95,
+   "logic": "Char arithmetic uses the numeric code stored for each char.",
+   "twin_logic": null,
+   "consequence_of": "mis:char_arithmetic->CharNotNumeric"
+  },
+  {
+   "depth": 2,
+   "source": "arithmetic_operators",
+   "edge": "pre:arithmetic_operators->expression",
+   "target": "expression",
+   "kind": "prerequisite",
+   "label": "broken",
+   "clauses": [
+    2,
+    3
+   ],
+   "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+   "confidence": 0.8,
+   "prune_score": 1.0,
+   "score": 0.8,
+   "logic": "An operator combines operand values a and b into a new value, so operators build larger expressions from smaller ones.",
+   "twin_logic": null,
+   "consequence_of": "mis:char_arithmetic->CharNotNumeric"
+  },
+  {
+   "depth": 3,
+   "source": "char",
+   "edge": "mis:char->CharNotNumeric",
+   "target": "CharNotNumeric",
+   "kind": "misconception",
+   "label": "held",
+   "clauses": [
+    2,
+    3
+   ],
+   "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+   "confidence": 0.97,
+   "prune_score": 1.0,
+   "score": 0.97,
+   "logic": "A char is only a letter, so c + k is an error.",
+   "twin_logic": "A char is encoded as a 16-bit integer, so arithmetic such as 'b' + 'c' or 'a' + 4 works on the character codes.",
+   "role": "primary"
+  },
+  {
+   "depth": 3,
+   "source": "char",
+   "edge": "lvl:char@L0#0",
+   "target": "char@L0",
+   "kind": "level",
+   "label": "shown",
+   "clauses": [
+    2,
+    3
+   ],
+   "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+   "confidence": 0.93,
+   "prune_score": 0.6,
+   "score": 0.558,
+   "logic": "In everyday life '7' and 7 are the same thing, and a character is a letter, not a number. A Java char is a 16-bit numeric code: '7' has code 55, and 'a' + 1 is the int 98.",
+   "twin_logic": null,
+   "level": "L0",
+   "way": "everyday_reading"
+  }
+ ],
+ "clause_coverage": {
+  "A letter is not a number": "mis:char_arithmetic->CharNotNumeric",
+  "so Java cannot add 1 to it, and this line gives a compile error": "mis:char_arithmetic->CharNotNumeric"
+ },
+ "unexplained_clauses": [
+  "c holds the letter A"
+ ],
+ "stop_reason": "max depth",
+ "depth_reached": 3,
+ "llm_calls": 0,
+ "llm_cache_hits": 36,
+ "llm_calls_by_step": {
+  "prune": 13,
+  "label": 23
+ },
+ "level_v2": {
+  "wrong_ways": [
+   {
+    "concept": "arithmetic_operators",
+    "edge": "lvl:arithmetic_operators@L4#3",
+    "level": "L4",
+    "way": "diagnose_an_error",
+    "clauses": [
+     2,
+     3
+    ],
+    "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+    "confidence": 0.85
+   },
+   {
+    "concept": "char_arithmetic",
+    "edge": "lvl:char_arithmetic@L4#2",
+    "level": "L4",
+    "way": "diagnose_an_error",
+    "clauses": [
+     2,
+     3
+    ],
+    "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+    "confidence": 0.9
+   },
+   {
+    "concept": "char",
+    "edge": "lvl:char@L3#0",
+    "level": "L3",
+    "way": "relation_to_neighbour",
+    "clauses": [
+     2,
+     3
+    ],
+    "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+    "confidence": 0.8
+   },
+   {
+    "concept": "expression",
+    "edge": "lvl:expression@L4#4",
+    "level": "L4",
+    "way": "diagnose_an_error",
+    "clauses": [
+     2,
+     3
+    ],
+    "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+    "confidence": 0.9
+   },
+   {
+    "concept": "expression",
+    "edge": "lvl:expression@L3#1",
+    "level": "L3",
+    "way": "relation_to_neighbour",
+    "clauses": [
+     2,
+     3
+    ],
+    "quote": "A letter is not a number; so Java cannot add 1 to it, and this line gives a compile error",
+    "confidence": 0.8
+   }
+  ],
+  "not_counted": []
+ },
+ "overall_level_stage7": "L0",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "char": "L0",
+   "char_arithmetic": "L0"
+  },
+  "shares": {
+   "L0": 1.0
+  },
+  "coherent": true,
+  "largest_share": "L0",
+  "base_level": "L0",
+  "decided_by": "held mistake",
+  "l4_check": "not run"
+ }
+}
+```

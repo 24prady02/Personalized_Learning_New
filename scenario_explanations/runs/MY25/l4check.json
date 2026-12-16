@@ -1,0 +1,23 @@
+{
+ "scenario": "MY25",
+ "base": "L0",
+ "run": false,
+ "why": "the overall level is not L3",
+ "final": "L0",
+ "by": "held mistake",
+ "components": {
+  "if_statement": "L0",
+  "println": "L2"
+ },
+ "shares": {
+  "L0": 0.5,
+  "L2": 0.5
+ },
+ "coherent": false,
+ "settings": {
+  "l4_after_l3": true,
+  "l4_check": "clause",
+  "model": "claude-opus-5-5",
+  "backend": "claude-cli"
+ }
+}

@@ -76,7 +76,7 @@ Which code text tagged which concept (a generic concept fires on almost any Java
 | statement | True | pattern | ';' | 1 |
 | while_loop | False | pattern | '    while (' | 7 |
 
-G: 31 concept nodes (4 generic), 37 concept edges, 205 misconception / error edges, 143 misconception / error nodes, 155 level nodes, 221 level-misconception links, 3 connected piece(s).
+G: 31 concept nodes (4 generic), 37 concept edges, 203 misconception / error edges, 142 misconception / error nodes, 155 level nodes, 221 level-misconception links, 3 connected piece(s).
 Note: concept nodes form 3 pieces (the KG has no edge between them): accumulator_pattern,api,arithmetic_operators,assignment,boolean_expression,comparison_operators,compound_assignment,counter_pattern,expression,for_loop,frequency_counting,increment_operators,loop_body,loop_control,loop_scope,loop_variable,math_library,math_random,method_call,nested_loops,while_loop | array_creation,array_declaration,array_default_values,array_initializer,data_structure,data_type,indexing | control_flow,println,statement
 
 Concept edges of G (the links the walk can read; `pre:` = prerequisite A -> B, `par:` = parallel):
@@ -139,7 +139,7 @@ Misconception / error edges per concept (count), and level ways per concept (cou
 | data_structure | 0 | 11 |
 | data_type | 2 | 14 |
 | expression | 8 | 19 |
-| for_loop | 21 | 24 |
+| for_loop | 20 | 24 |
 | frequency_counting | 2 | 14 |
 | increment_operators | 5 | 16 |
 | indexing | 8 | 21 |
@@ -153,7 +153,7 @@ Misconception / error edges per concept (count), and level ways per concept (cou
 | nested_loops | 8 | 17 |
 | println | 6 | 17 |
 | statement | 5 | 19 |
-| while_loop | 19 | 24 |
+| while_loop | 18 | 24 |
 
 Figure 1: C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalized_Learning\results\viewer\MY40_figure01.png
 
@@ -167,7 +167,7 @@ The answer split into clauses (at sentence ends, ';', and before 'because' / 'so
 | c2 | Page 1 has probability 0.5 |
 | c3 | so in 10 steps the surfer goes there exactly 5 times |
 
-start: BM25 of the answer against each tagged concept: arithmetic_operators 19.30 (hits 1), compound_assignment 14.54 (hits 1), println 11.79 (hits 1), math_random 10.79 (hits 1), loop_control 9.63 (hits 2), frequency_counting 8.63 (hits 2), for_loop 8.20 (hits 1), loop_variable 6.98 (hits 1), loop_body 6.45 (hits 1), increment_operators 6.10 (hits 1), while_loop 5.24 (hits 1), array_creation 4.70 (hits 1), counter_pattern 4.52 (hits 1), indexing 4.30 (hits 1), boolean_expression 3.63 (hits 2), nested_loops 3.40 (hits 1), control_flow 3.31 (hits 1), method_call 3.30 (hits 1), array_initializer 2.67 (hits 1), math_library 2.36 (hits 1), loop_scope 2.15 (hits 1), array_default_values 2.12 (hits 1), accumulator_pattern 1.56 (hits 1), array_declaration 1.18 (hits 1), comparison_operators 0.72 (hits 1), api 0.46 (hits 1), data_structure 0.17 (hits 1)
+start: BM25 of the answer against each tagged concept: arithmetic_operators 19.27 (hits 1), compound_assignment 14.51 (hits 1), println 11.77 (hits 1), math_random 10.77 (hits 1), loop_control 9.59 (hits 2), frequency_counting 8.62 (hits 2), for_loop 8.29 (hits 1), loop_variable 6.96 (hits 1), loop_body 6.42 (hits 1), increment_operators 6.09 (hits 1), while_loop 5.33 (hits 1), array_creation 4.69 (hits 1), counter_pattern 4.50 (hits 1), indexing 4.29 (hits 1), boolean_expression 3.62 (hits 2), nested_loops 3.39 (hits 1), control_flow 3.30 (hits 1), method_call 3.29 (hits 1), array_initializer 2.67 (hits 1), math_library 2.35 (hits 1), loop_scope 2.14 (hits 1), array_default_values 2.12 (hits 1), accumulator_pattern 1.56 (hits 1), array_declaration 1.18 (hits 1), comparison_operators 0.71 (hits 1), api 0.46 (hits 1), data_structure 0.17 (hits 1)
 
 start: chosen arithmetic_operators, compound_assignment, println
 
@@ -497,7 +497,7 @@ lvl:println@L2#1 [shown, tier 2, 0.30]
 | c2 | Page 1 has probability 0.5 | not covered yet |
 | c3 | so in 10 steps the surfer goes there exactly 5 times | not covered yet |
 
-**Uncovered clauses bring in (BM25 of the uncovered clauses against unvisited concepts):** math_random (10.21), loop_control (9.17), frequency_counting (8.83)
+**Uncovered clauses bring in (BM25 of the uncovered clauses against unvisited concepts):** math_random (10.20), loop_control (9.14), frequency_counting (8.82)
 
 **Graph check, not yet read (the walk may not stop while these remain):** own edges of frequency_counting, own edges of loop_control, own edges of math_random, par:increment_operators~compound_assignment, pre:arithmetic_operators->expression, pre:assignment->compound_assignment, pre:compound_assignment->accumulator_pattern, pre:statement->println
 
@@ -1270,7 +1270,7 @@ Parsed labels:
 | lvl:counter_pattern@L2#1 | not applied |  |  | 0.0 |  |  |
 | lvl:counter_pattern@L4#2 | not applied |  |  | 0.0 |  |  |
 
-#### for_loop, misconceptions: 21 edges offered
+#### for_loop, misconceptions: 20 edges offered
 Edges offered:
 | edge |
 |---|
@@ -1291,16 +1291,15 @@ Edges offered:
 | mis:for_loop->LoopHeaderIsEquations \| wrong rule: The initialization, condition and update of a for header are equations that all hold at the same time. \| right rule: The three header parts are statements run at different moments: init once, then condition test, body, update, repeated. |
 | mis:for_loop->LoopImpliedByOneTest \| wrong rule: Testing one case is enough; Java will repeat the test for the other values by itself. \| right rule: A statement runs once each time control reaches it; repeating a test for many values needs a loop. |
 | mis:for_loop->LoopStepAlwaysOne \| wrong rule: A loop variable always goes up or down by 1, whatever the update says (so i = i - 4 is read as i--). \| right rule: The loop variable changes exactly as the update expression says (i += 2, i = i - 4, i *= 2, ...). |
-| mis:for_loop->MissingBraces \| wrong rule: Omits braces around a single-statement body of if, for or while. \| right rule: Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later. |
 | mis:for_loop->ProgramEndsAfterLoop \| wrong rule: When a loop finishes the program ends, so code after the loop never runs. \| right rule: When the loop condition becomes false, control continues with the first statement after the loop. |
 | mis:for_loop->ReturnDoesNotExitLoop \| wrong rule: A return inside a loop does not end the loop; it sets a value each pass (the last one is returned) or returns several values. \| right rule: When return executes, the method ends at once, so the loop stops on that pass. |
 | mis:for_loop->SingleIterationInsteadOfLoop \| wrong rule: A task that must be repeated is written once, without a loop, as if one pass were enough. \| right rule: A step that must happen several times (or an unknown number of times) needs a loop such as while or for; code without a loop runs once. |
 
 Prune: the model's reply (edge id and score; the kept edges sum to 1):
 ```
-err:for_loop->WrongIterationCount (0.50), mis:for_loop->LoopCountIsStatementCount (0.30), mis:for_loop->ForIsConditional (0.20)
+err:for_loop->WrongIterationCount (0.50), mis:for_loop->LoopCountIsStatementCount (0.25), mis:for_loop->ForIsConditional (0.25)
 ```
-Kept by pruning: err:for_loop->WrongIterationCount (0.50), mis:for_loop->LoopCountIsStatementCount (0.30), mis:for_loop->ForIsConditional (0.20)
+Kept by pruning: err:for_loop->WrongIterationCount (0.50), mis:for_loop->LoopCountIsStatementCount (0.25), mis:for_loop->ForIsConditional (0.25)
 
 Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
 | edge |
@@ -1320,7 +1319,7 @@ Parsed labels:
 |---|---|---|---|---|---|---|
 | err:for_loop->WrongIterationCount | correct | 0.5 | 0.75 | 0.38 | c3 | so in 10 steps the surfer goes there exactly 5 times |
 | mis:for_loop->LoopCountIsStatementCount | not applied |  |  | 0.0 |  |  |
-| mis:for_loop->ForIsConditional | correct | 0.2 | 0.65 | 0.13 | c3 | so in 10 steps the surfer goes there exactly 5 times |
+| mis:for_loop->ForIsConditional | correct | 0.25 | 0.65 | 0.16 | c3 | so in 10 steps the surfer goes there exactly 5 times |
 
 #### for_loop, level ways: 24 edges offered
 Edges offered:
@@ -1398,7 +1397,7 @@ Parsed labels:
 
 **Kept on a path at this depth** (best N in tiers: held misconception / broken edge, then held error, then correct / confirmed / shown):
 
-err:for_loop->WrongIterationCount [correct, tier 2, 0.38], mis:for_loop->ForIsConditional [correct, tier 2, 0.13], lvl:for_loop@L2#1 [shown, tier 2, 0.12]
+err:for_loop->WrongIterationCount [correct, tier 2, 0.38], mis:for_loop->ForIsConditional [correct, tier 2, 0.16], lvl:for_loop@L2#1 [shown, tier 2, 0.12]
 
 **Clause coverage after this depth:**
 | clause | text | covered by |
@@ -1418,7 +1417,7 @@ Root-cause walk: held on ['frequency_counting', 'math_random'], broken at [] (co
 - math_random: L0 via misconception "5; Page 1 has probability 0.5; so in 10 steps the surfer goes there exactly 5 times"
 - println: L2 via output_prediction "5"
 
-**Stop:** max depth at depth 4; prompts {'prune': 24, 'label': 46}, fresh model calls 0, cache hits 70
+**Stop:** max depth at depth 4; prompts {'prune': 24, 'label': 46}, fresh model calls 1, cache hits 69
 
 ### Held misconceptions
 | concept | misconception | kind | quote | score | shares_evidence_with |
@@ -1455,6 +1454,14 @@ Ways above L2 the model answered "wrong" (the kind of thing is done, but what is
 
 ### Overall level: L0
 
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L0**
+
+The L4 check was not run: the overall level is not L3. No model question was asked.
+
+**Final overall level: L0** (decided by: held mistake)
+
 Clause coverage (final):
 | clause | covered by |
 |---|---|
@@ -1479,7 +1486,7 @@ Figure 8 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 | 3 | loop_control | pre:loop_control->for_loop | prerequisite | confirmed | 0.5 | 0.55 | 0.275 | [3] | so in 10 steps the surfer goes there exactly 5 times |
 | 3 | loop_control | pre:loop_variable->loop_control | prerequisite | confirmed | 0.3 | 0.55 | 0.165 | [3] | so in 10 steps the surfer goes there exactly 5 times |
 | 4 | for_loop | err:for_loop->WrongIterationCount | error | correct | 0.5 | 0.75 | 0.375 | [3] | so in 10 steps the surfer goes there exactly 5 times |
-| 4 | for_loop | mis:for_loop->ForIsConditional | misconception | correct | 0.2 | 0.65 | 0.13 | [3] | so in 10 steps the surfer goes there exactly 5 times |
+| 4 | for_loop | mis:for_loop->ForIsConditional | misconception | correct | 0.25 | 0.65 | 0.1625 | [3] | so in 10 steps the surfer goes there exactly 5 times |
 | 4 | for_loop | lvl:for_loop@L2#1 | level | shown | 0.2 | 0.6 | 0.12 | [1, 3] | 5; so in 10 steps the surfer goes there exactly 5 times |
 
 ## 6. The paths (what the keep step kept, depth by depth)
@@ -1493,13 +1500,13 @@ Figure 8 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 | 3 | frequency_counting | pre:counter_pattern->frequency_counting | prerequisite | confirmed | 0.6 | [3] |
 | 3 | loop_control | pre:loop_control->for_loop | prerequisite | confirmed | 0.275 | [3] |
 | 4 | for_loop | err:for_loop->WrongIterationCount | error | correct | 0.375 | [3] |
-| 4 | for_loop | mis:for_loop->ForIsConditional | misconception | correct | 0.13 | [3] |
+| 4 | for_loop | mis:for_loop->ForIsConditional | misconception | correct | 0.1625 | [3] |
 | 4 | for_loop | lvl:for_loop@L2#1 | level | shown | 0.12 | [1, 3] |
 
 ## 7. Raw traversal log
 ```
 clauses: 5 | Page 1 has probability 0.5 | so in 10 steps the surfer goes there exactly 5 times
-start: BM25 of the answer against each tagged concept: arithmetic_operators 19.30 (hits 1), compound_assignment 14.54 (hits 1), println 11.79 (hits 1), math_random 10.79 (hits 1), loop_control 9.63 (hits 2), frequency_counting 8.63 (hits 2), for_loop 8.20 (hits 1), loop_variable 6.98 (hits 1), loop_body 6.45 (hits 1), increment_operators 6.10 (hits 1), while_loop 5.24 (hits 1), array_creation 4.70 (hits 1), counter_pattern 4.52 (hits 1), indexing 4.30 (hits 1), boolean_expression 3.63 (hits 2), nested_loops 3.40 (hits 1), control_flow 3.31 (hits 1), method_call 3.30 (hits 1), array_initializer 2.67 (hits 1), math_library 2.36 (hits 1), loop_scope 2.15 (hits 1), array_default_values 2.12 (hits 1), accumulator_pattern 1.56 (hits 1), array_declaration 1.18 (hits 1), comparison_operators 0.72 (hits 1), api 0.46 (hits 1), data_structure 0.17 (hits 1)
+start: BM25 of the answer against each tagged concept: arithmetic_operators 19.27 (hits 1), compound_assignment 14.51 (hits 1), println 11.77 (hits 1), math_random 10.77 (hits 1), loop_control 9.59 (hits 2), frequency_counting 8.62 (hits 2), for_loop 8.29 (hits 1), loop_variable 6.96 (hits 1), loop_body 6.42 (hits 1), increment_operators 6.09 (hits 1), while_loop 5.33 (hits 1), array_creation 4.69 (hits 1), counter_pattern 4.50 (hits 1), indexing 4.29 (hits 1), boolean_expression 3.62 (hits 2), nested_loops 3.39 (hits 1), control_flow 3.30 (hits 1), method_call 3.29 (hits 1), array_initializer 2.67 (hits 1), math_library 2.35 (hits 1), loop_scope 2.14 (hits 1), array_default_values 2.12 (hits 1), accumulator_pattern 1.56 (hits 1), array_declaration 1.18 (hits 1), comparison_operators 0.71 (hits 1), api 0.46 (hits 1), data_structure 0.17 (hits 1)
 start: chosen arithmetic_operators, compound_assignment, println
 start concepts (3): arithmetic_operators, compound_assignment, println
 --- depth 1: current concepts ['arithmetic_operators', 'compound_assignment', 'println']
@@ -1529,7 +1536,7 @@ start concepts (3): arithmetic_operators, compound_assignment, println
     lvl:println@L1#0 -> not applied (0.00) ""
   kept: lvl:println@L2#1 [shown, tier 2, 0.30]
   clause coverage: c1 uncovered; c2 uncovered; c3 uncovered
-  uncovered clauses bring in: math_random (10.21), loop_control (9.17), frequency_counting (8.83)
+  uncovered clauses bring in: math_random (10.20), loop_control (9.14), frequency_counting (8.82)
   not yet read: own edges of frequency_counting, own edges of loop_control, own edges of math_random, par:increment_operators~compound_assignment, pre:arithmetic_operators->expression, pre:assignment->compound_assignment, pre:compound_assignment->accumulator_pattern, pre:statement->println
 --- depth 2: current concepts ['arithmetic_operators', 'compound_assignment', 'println', 'math_random', 'loop_control', 'frequency_counting']
   arithmetic_operators (concept edges): 1 candidates -> kept pre:arithmetic_operators->expression (1.00)
@@ -1601,17 +1608,17 @@ start concepts (3): arithmetic_operators, compound_assignment, println
     lvl:counter_pattern@L0#0 -> not applied (0.00) ""
     lvl:counter_pattern@L2#1 -> not applied (0.00) ""
     lvl:counter_pattern@L4#2 -> not applied (0.00) ""
-  for_loop (misconceptions): 21 candidates -> kept err:for_loop->WrongIterationCount (0.50), mis:for_loop->LoopCountIsStatementCount (0.30), mis:for_loop->ForIsConditional (0.20)
+  for_loop (misconceptions): 20 candidates -> kept err:for_loop->WrongIterationCount (0.50), mis:for_loop->LoopCountIsStatementCount (0.25), mis:for_loop->ForIsConditional (0.25)
     err:for_loop->WrongIterationCount -> correct (0.38) "so in 10 steps the surfer goes there exactly 5 times"
     mis:for_loop->LoopCountIsStatementCount -> not applied (0.00) ""
-    mis:for_loop->ForIsConditional -> correct (0.13) "so in 10 steps the surfer goes there exactly 5 times"
+    mis:for_loop->ForIsConditional -> correct (0.16) "so in 10 steps the surfer goes there exactly 5 times"
   for_loop (level ways): 24 candidates -> kept lvl:for_loop@L3#3 (0.45), lvl:for_loop@L3#8 (0.35), lvl:for_loop@L2#1 (0.20)
     lvl:for_loop@L3#3: wrong (0.60) -> not applied
     lvl:for_loop@L3#3 -> not applied (0.00) ""
     lvl:for_loop@L3#8: wrong (0.60) -> not applied
     lvl:for_loop@L3#8 -> not applied (0.00) ""
     lvl:for_loop@L2#1 -> shown (0.12) "5; so in 10 steps the surfer goes there exactly 5 times"
-  kept: err:for_loop->WrongIterationCount [correct, tier 2, 0.38], mis:for_loop->ForIsConditional [correct, tier 2, 0.13], lvl:for_loop@L2#1 [shown, tier 2, 0.12]
+  kept: err:for_loop->WrongIterationCount [correct, tier 2, 0.38], mis:for_loop->ForIsConditional [correct, tier 2, 0.16], lvl:for_loop@L2#1 [shown, tier 2, 0.12]
   clause coverage: c1 <- mis:math_random->ProbabilityIsPrediction; c2 <- mis:math_random->ProbabilityIsPrediction; c3 <- mis:math_random->ProbabilityIsPrediction
   not yet read: par:accumulator_pattern~counter_pattern, pre:for_loop->loop_body, pre:for_loop->loop_scope, pre:for_loop->nested_loops, pre:increment_operators->counter_pattern, pre:loop_body->counter_pattern, pre:method_call->math_library
   root-cause walk: held on ['frequency_counting', 'math_random'], broken at [] (consequences: pre:math_library->math_random), prerequisites {'expression': ['arithmetic_operators'], 'array_default_values': ['array_creation'], 'array_initializer': ['array_creation', 'array_declaration'], 'indexing': ['array_creation', 'array_initializer'], 'array_creation': ['array_declaration'], 'compound_assignment': ['assignment'], 'increment_operators': ['assignment', 'loop_control'], 'while_loop': ['boolean_expression'], 'boolean_expression': ['comparison_operators'], 'accumulator_pattern': ['compound_assignment', 'loop_body'], 'frequency_counting': ['counter_pattern'], 'array_declaration': ['data_structure'], 'data_structure': ['data_type'], 'comparison_operators': ['expression'], 'method_call': ['expression'], 'loop_body': ['for_loop', 'while_loop'], 'loop_scope': ['for_loop'], 'nested_loops': ['for_loop'], 'counter_pattern': ['increment_operators', 'loop_body'], 'for_loop': ['loop_control'], 'loop_control': ['loop_variable', 'while_loop'], 'math_random': ['math_library'], 'api': ['method_call'], 'math_library': ['method_call'], 'control_flow': ['statement'], 'println': ['statement'], 'loop_variable': ['while_loop']}
@@ -1631,7 +1638,10 @@ start concepts (3): arithmetic_operators, compound_assignment, println
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "5",
@@ -1873,8 +1883,8 @@ start concepts (3): arithmetic_operators, compound_assignment, println
    ],
    "quote": "so in 10 steps the surfer goes there exactly 5 times",
    "confidence": 0.65,
-   "prune_score": 0.2,
-   "score": 0.13,
+   "prune_score": 0.25,
+   "score": 0.1625,
    "logic": "The body of a for statement executes at most once.",
    "twin_logic": "The body of a for statement runs once for every pass on which the condition is true, which can be many times.",
    "role": "primary"
@@ -2136,8 +2146,8 @@ start concepts (3): arithmetic_operators, compound_assignment, println
    ],
    "quote": "so in 10 steps the surfer goes there exactly 5 times",
    "confidence": 0.65,
-   "prune_score": 0.2,
-   "score": 0.13,
+   "prune_score": 0.25,
+   "score": 0.1625,
    "logic": "The body of a for statement executes at most once.",
    "twin_logic": "The body of a for statement runs once for every pass on which the condition is true, which can be many times.",
    "role": "primary"
@@ -2171,8 +2181,8 @@ start concepts (3): arithmetic_operators, compound_assignment, println
  "unexplained_clauses": [],
  "stop_reason": "max depth",
  "depth_reached": 4,
- "llm_calls": 0,
- "llm_cache_hits": 70,
+ "llm_calls": 1,
+ "llm_cache_hits": 69,
  "llm_calls_by_step": {
   "prune": 24,
   "label": 46
@@ -2276,6 +2286,25 @@ start concepts (3): arithmetic_operators, compound_assignment, println
    }
   ],
   "not_counted": []
+ },
+ "overall_level_stage7": "L0",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "for_loop": "L2",
+   "frequency_counting": "L0",
+   "math_random": "L0",
+   "println": "L2"
+  },
+  "shares": {
+   "L0": 0.5,
+   "L2": 0.5
+  },
+  "coherent": false,
+  "largest_share": "L0",
+  "base_level": "L0",
+  "decided_by": "held mistake",
+  "l4_check": "not run"
  }
 }
 ```

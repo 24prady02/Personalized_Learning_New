@@ -7,7 +7,9 @@
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
   "rule_fixes": true,
-  "level_v2": true
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "i is 5",
@@ -757,5 +759,25 @@
     "reason": "confidence 0.60 is not above 0.60"
    }
   ]
+ },
+ "overall_level_stage7": "L2",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "loop_body": "L1",
+   "loop_control": "L2",
+   "loop_variable": "L3",
+   "println": "L2"
+  },
+  "shares": {
+   "L1": 0.25,
+   "L2": 0.5,
+   "L3": 0.25
+  },
+  "coherent": false,
+  "largest_share": "L2",
+  "base_level": "L2",
+  "decided_by": "largest share",
+  "l4_check": "not run"
  }
 }

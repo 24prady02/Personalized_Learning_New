@@ -45,7 +45,7 @@ Which code text tagged which concept (a generic concept fires on almost any Java
 | statement | True | pattern | ';' | 1 |
 | string_literal | True | pattern | '"equal"' | 3 |
 
-G: 13 concept nodes (5 generic), 11 concept edges, 99 misconception / error edges, 76 misconception / error nodes, 65 level nodes, 102 level-misconception links, 2 connected piece(s).
+G: 13 concept nodes (5 generic), 11 concept edges, 98 misconception / error edges, 75 misconception / error nodes, 65 level nodes, 102 level-misconception links, 2 connected piece(s).
 Note: concept nodes form 2 pieces (the KG has no edge between them): arithmetic_operators,assignment,boolean_expression,comparison_operators,control_flow,expression,if_else_statement,if_statement,println,statement,string_literal | double,floating_point_precision
 
 Concept edges of G (the links the walk can read; `pre:` = prerequisite A -> B, `par:` = parallel):
@@ -75,7 +75,7 @@ Misconception / error edges per concept (count), and level ways per concept (cou
 | expression | 8 | 19 |
 | floating_point_precision | 1 | 14 |
 | if_else_statement | 6 | 17 |
-| if_statement | 22 | 19 |
+| if_statement | 21 | 19 |
 | println | 6 | 17 |
 | statement | 5 | 19 |
 | string_literal | 4 | 16 |
@@ -94,7 +94,7 @@ The answer split into clauses (at sentence ends, ';', and before 'because' / 'so
 
 start: generic concepts whose tagging text occurs in the answer: double
 
-start: BM25 of the answer against each tagged concept: double 11.19 (hits 3), arithmetic_operators 6.38 (hits 1), if_statement 6.16 (hits 1), println 5.40 (hits 1), boolean_expression 4.54 (hits 1), floating_point_precision 3.23 (hits 3), control_flow 2.61 (hits 1), comparison_operators 1.98 (hits 1), if_else_statement 1.71 (hits 1)
+start: BM25 of the answer against each tagged concept: double 11.17 (hits 3), arithmetic_operators 6.37 (hits 1), if_statement 6.23 (hits 1), println 5.38 (hits 1), boolean_expression 4.52 (hits 1), floating_point_precision 3.23 (hits 3), control_flow 2.61 (hits 1), comparison_operators 1.97 (hits 1), if_else_statement 1.70 (hits 1)
 
 start: chosen double, arithmetic_operators, if_statement
 
@@ -300,7 +300,7 @@ Parsed labels:
 | lvl:arithmetic_operators@L2#1 | shown | 0.35 | 0.6 | 0.21 | c1, c2, c3 | 3.5; The cast makes it a double division; so you get the decimal part |
 | lvl:arithmetic_operators@L1#1 | shown | 0.2 | 0.55 | 0.11 | c2, c3 | The cast makes it a double division; so you get the decimal part |
 
-#### if_statement, misconceptions: 22 edges offered
+#### if_statement, misconceptions: 21 edges offered
 Edges offered:
 | edge |
 |---|
@@ -320,7 +320,6 @@ Edges offered:
 | mis:if_statement->IfWaitsForCondition \| wrong rule: An IF statement earlier in the program stays active and fires later, e.g. inside a later loop, when its condition becomes true. \| right rule: An if is evaluated once when control reaches it; afterwards it is inactive unless control returns to it. |
 | mis:if_statement->LoopForOneTimeTest \| wrong rule: Uses a loop where a condition needs to be tested only once. \| right rule: A test made once is an if; a loop repeats. |
 | mis:if_statement->MapToBooleanWithIf \| wrong rule: you need an if to turn a boolean expression into a boolean \| right rule: ok = (x > y); stores the result of the comparison directly. |
-| mis:if_statement->MissingBraces \| wrong rule: Omits braces around a single-statement body of if, for or while. \| right rule: Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later. |
 | mis:if_statement->NextStatementIsElse \| wrong rule: In if (c) A; B; the statement B runs only when c is false. \| right rule: B is not part of the if; it runs every time. |
 | mis:if_statement->ProgramLooksAhead \| wrong rule: The program knows or sees what later lines will do and acts on those goals at the current line, e.g. it stops 'at ten' because it wants to draw a box. \| right rule: Each statement executes using only the current state; later lines have no effect until control reaches them. |
 | mis:if_statement->SequentialIfsAreNested \| wrong rule: Of two if statements one after the other, the second runs its body only if both conditions are true. \| right rule: Two ifs in sequence are independent: each tests only its own condition. |
@@ -329,21 +328,21 @@ Edges offered:
 
 Prune: the model's reply (edge id and score; the kept edges sum to 1):
 ```
-mis:if_statement->BranchChosenByIntent (0.50), mis:if_statement->ThenAlwaysExecutes (0.30), mis:if_statement->ProgramLooksAhead (0.20)
+mis:if_statement->BranchChosenByIntent (0.40), mis:if_statement->ThenAlwaysExecutes (0.30), mis:if_statement->AssignCompares (0.30)
 ```
-Kept by pruning: mis:if_statement->BranchChosenByIntent (0.50), mis:if_statement->ThenAlwaysExecutes (0.30), mis:if_statement->ProgramLooksAhead (0.20)
+Kept by pruning: mis:if_statement->BranchChosenByIntent (0.40), mis:if_statement->ThenAlwaysExecutes (0.30), mis:if_statement->AssignCompares (0.30)
 
 Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
 | edge |
 |---|
 | mis:if_statement->BranchChosenByIntent \| wrong rule: Which branch runs is decided by what the programmer meant or by code outside the if, not by whether the condition is true. \| right rule: The then branch runs exactly when the condition evaluates to true at the moment it is tested; otherwise the else branch (if any) runs. |
 | mis:if_statement->ThenAlwaysExecutes \| wrong rule: The then branch always runs. \| right rule: The then branch runs only when the condition is true. |
-| mis:if_statement->ProgramLooksAhead \| wrong rule: The program knows or sees what later lines will do and acts on those goals at the current line, e.g. it stops 'at ten' because it wants to draw a box. \| right rule: Each statement executes using only the current state; later lines have no effect until control reaches them. |
+| mis:if_statement->AssignCompares \| wrong rule: = compares two values instead of assigning \| right rule: x = y copies the value of y into x; x == y is what compares them. |
 Model's reply:
 ```
-mis:if_statement->BranchChosenByIntent | not applied | clauses: none | confidence: 0.85
-mis:if_statement->ThenAlwaysExecutes | not applied | clauses: none | confidence: 0.85
-mis:if_statement->ProgramLooksAhead | not applied | clauses: none | confidence: 0.9
+mis:if_statement->BranchChosenByIntent | not applied | clauses: none | confidence: 0.9
+mis:if_statement->ThenAlwaysExecutes | not applied | clauses: none | confidence: 0.9
+mis:if_statement->AssignCompares | not applied | clauses: none | confidence: 0.95
 ```
 
 Parsed labels:
@@ -351,7 +350,7 @@ Parsed labels:
 |---|---|---|---|---|---|---|
 | mis:if_statement->BranchChosenByIntent | not applied |  |  | 0.0 |  |  |
 | mis:if_statement->ThenAlwaysExecutes | not applied |  |  | 0.0 |  |  |
-| mis:if_statement->ProgramLooksAhead | not applied |  |  | 0.0 |  |  |
+| mis:if_statement->AssignCompares | not applied |  |  | 0.0 |  |  |
 
 #### if_statement, level ways: 19 edges offered
 Edges offered:
@@ -1421,7 +1420,7 @@ Root-cause walk: held on [], broken at ['println'], prerequisites {'expression':
 - arithmetic_operators: L2 via output_prediction "3.5; The cast makes it a double division; so you get the decimal part"
 - double: L1 via states_the_rule "The cast makes it a double division; so you get the decimal part"
 
-**Stop:** max depth at depth 4; prompts {'prune': 25, 'label': 48}, fresh model calls 0, cache hits 73
+**Stop:** max depth at depth 4; prompts {'prune': 25, 'label': 48}, fresh model calls 2, cache hits 71
 
 ### Held misconceptions
 (none)
@@ -1440,6 +1439,14 @@ Root-cause walk: held on [], broken at ['println'], prerequisites {'expression':
 | double | L1 | states_the_rule |  | level_way | The cast makes it a double division; so you get the decimal part |  |  |  |
 
 ### Overall level: L2
+
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L2**
+
+The L4 check was not run: the overall level is not L3. No model question was asked.
+
+**Final overall level: L2** (decided by: largest share)
 
 Clause coverage (final):
 | clause | covered by |
@@ -1470,7 +1477,7 @@ Figure 8 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 ```
 clauses: 3.5 | The cast makes it a double division | so you get the decimal part
 start: generic concepts whose tagging text occurs in the answer: double
-start: BM25 of the answer against each tagged concept: double 11.19 (hits 3), arithmetic_operators 6.38 (hits 1), if_statement 6.16 (hits 1), println 5.40 (hits 1), boolean_expression 4.54 (hits 1), floating_point_precision 3.23 (hits 3), control_flow 2.61 (hits 1), comparison_operators 1.98 (hits 1), if_else_statement 1.71 (hits 1)
+start: BM25 of the answer against each tagged concept: double 11.17 (hits 3), arithmetic_operators 6.37 (hits 1), if_statement 6.23 (hits 1), println 5.38 (hits 1), boolean_expression 4.52 (hits 1), floating_point_precision 3.23 (hits 3), control_flow 2.61 (hits 1), comparison_operators 1.97 (hits 1), if_else_statement 1.70 (hits 1)
 start: chosen double, arithmetic_operators, if_statement
 start concepts (3): double, arithmetic_operators, if_statement
 --- depth 1: current concepts ['double', 'arithmetic_operators', 'if_statement']
@@ -1486,10 +1493,10 @@ start concepts (3): double, arithmetic_operators, if_statement
     lvl:arithmetic_operators@L4#0 -> not applied (0.00) ""
     lvl:arithmetic_operators@L2#1 -> shown (0.21) "3.5; The cast makes it a double division; so you get the decimal part"
     lvl:arithmetic_operators@L1#1 -> shown (0.11) "The cast makes it a double division; so you get the decimal part"
-  if_statement (misconceptions): 22 candidates -> kept mis:if_statement->BranchChosenByIntent (0.50), mis:if_statement->ThenAlwaysExecutes (0.30), mis:if_statement->ProgramLooksAhead (0.20)
+  if_statement (misconceptions): 21 candidates -> kept mis:if_statement->BranchChosenByIntent (0.40), mis:if_statement->ThenAlwaysExecutes (0.30), mis:if_statement->AssignCompares (0.30)
     mis:if_statement->BranchChosenByIntent -> not applied (0.00) ""
     mis:if_statement->ThenAlwaysExecutes -> not applied (0.00) ""
-    mis:if_statement->ProgramLooksAhead -> not applied (0.00) ""
+    mis:if_statement->AssignCompares -> not applied (0.00) ""
   if_statement (level ways): 19 candidates -> kept lvl:if_statement@L2#1 (0.40), lvl:if_statement@L3#1 (0.35), lvl:if_statement@L0#14 (0.25)
     lvl:if_statement@L2#1 -> not applied (0.00) ""
     lvl:if_statement@L3#1 -> not applied (0.00) ""
@@ -1595,7 +1602,10 @@ start concepts (3): double, arithmetic_operators, if_statement
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "3.5",
@@ -1807,8 +1817,8 @@ start concepts (3): double, arithmetic_operators, if_statement
  "unexplained_clauses": [],
  "stop_reason": "max depth",
  "depth_reached": 4,
- "llm_calls": 0,
- "llm_cache_hits": 73,
+ "llm_calls": 2,
+ "llm_cache_hits": 71,
  "llm_calls_by_step": {
   "prune": 25,
   "label": 48
@@ -1816,6 +1826,21 @@ start concepts (3): double, arithmetic_operators, if_statement
  "level_v2": {
   "wrong_ways": [],
   "not_counted": []
+ },
+ "overall_level_stage7": "L2",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "arithmetic_operators": "L2"
+  },
+  "shares": {
+   "L2": 1.0
+  },
+  "coherent": true,
+  "largest_share": "L2",
+  "base_level": "L2",
+  "decided_by": "largest share",
+  "l4_check": "not run"
  }
 }
 ```

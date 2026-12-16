@@ -1,6 +1,6 @@
 clauses: Nothing | The else lines up with if | x > 0 | and thats true | so the else is skipped | x > 10 is false | so big isnt printed either
 start: generic concepts whose tagging text occurs in the answer: expression
-start: BM25 of the answer against each tagged concept: comparison_operators 15.12 (hits 1), println 14.44 (hits 1), if_statement 13.10 (hits 1), boolean_expression 12.75 (hits 1), control_flow 11.94 (hits 1), nested_conditionals 11.56 (hits 1), if_else_statement 11.37 (hits 1), expression 8.80 (hits 2), dangling_else 6.81 (hits 1), fencepost_loop 1.89 (hits 1)
+start: BM25 of the answer against each tagged concept: comparison_operators 15.08 (hits 1), println 14.41 (hits 1), if_statement 13.24 (hits 1), boolean_expression 12.72 (hits 1), control_flow 11.90 (hits 1), nested_conditionals 11.53 (hits 1), if_else_statement 11.34 (hits 1), expression 8.78 (hits 2), dangling_else 6.81 (hits 1), fencepost_loop 1.89 (hits 1)
 start: chosen comparison_operators, println, if_statement
 start concepts (3): comparison_operators, println, if_statement
 --- depth 1: current concepts ['comparison_operators', 'println', 'if_statement']
@@ -22,20 +22,24 @@ start concepts (3): comparison_operators, println, if_statement
     lvl:println@L3#0 -> not applied (0.00) ""
     lvl:println@L2#1 -> not applied (0.00) ""
     lvl:println@L2#0 -> not applied (0.00) ""
-  if_statement (misconceptions): 22 candidates -> kept err:if_statement->BracelessMultiStatementBody (0.50), mis:if_statement->BranchChosenByIntent (0.30), mis:if_statement->ThenAlwaysExecutes (0.20)
-    err:if_statement->BracelessMultiStatementBody -> not applied (0.00) ""
-    mis:if_statement->BranchChosenByIntent -> correct (0.17) "x > 0; and thats true; x > 10 is false; so big isnt printed either"
-    mis:if_statement->ThenAlwaysExecutes -> correct (0.17) "x > 10 is false; so big isnt printed either"
+  if_statement (misconceptions): 21 candidates -> kept mis:if_statement->BranchChosenByIntent (0.50), err:if_statement->BracelessMultiStatementBody (0.35), mis:if_statement->StatementAfterIfInBranch (0.15)
+    mis:if_statement->BranchChosenByIntent -> correct (0.28) "x > 0; and thats true; x > 10 is false; so big isnt printed either"
+    err:if_statement->BracelessMultiStatementBody -> held (0.21) "The else lines up with if; so the else is skipped"
+    mis:if_statement->StatementAfterIfInBranch -> not applied (0.00) ""
   if_statement (level ways): 19 candidates -> kept lvl:if_statement@L4#4 (0.50), lvl:if_statement@L3#1 (0.30), lvl:if_statement@L2#0 (0.20)
     lvl:if_statement@L4#4 -> not applied (0.00) ""
     lvl:if_statement@L3#1: wrong (0.85) -> not applied
     lvl:if_statement@L3#1 -> not applied (0.00) ""
     lvl:if_statement@L2#0 -> shown (0.16) "x > 0; and thats true; so the else is skipped; x > 10 is false; so big isnt printed either"
-  kept: mis:comparison_operators->LessGreaterSwapped [correct, tier 2, 0.68], lvl:comparison_operators@L2#1 [shown, tier 2, 0.32], lvl:comparison_operators@L2#0 [shown, tier 2, 0.17]
-  clause coverage: c1 uncovered; c2 uncovered; c3 <- mis:comparison_operators->LessGreaterSwapped; c4 <- mis:comparison_operators->LessGreaterSwapped; c5 uncovered; c6 <- mis:comparison_operators->LessGreaterSwapped; c7 <- mis:if_statement->BranchChosenByIntent
-  uncovered clauses bring in: control_flow (5.84), dangling_else (4.86), nested_conditionals (4.69)
-  not yet read: own edges of control_flow, own edges of dangling_else, own edges of nested_conditionals, par:assignment~comparison_operators, pre:boolean_expression->if_statement, pre:comparison_operators->boolean_expression, pre:control_flow->if_statement, pre:expression->comparison_operators, pre:if_statement->if_else_statement, pre:if_statement->nested_conditionals, pre:statement->println, pre:string_literal->println
---- depth 2: current concepts ['comparison_operators', 'println', 'if_statement', 'control_flow', 'dangling_else', 'nested_conditionals']
+  kept: err:if_statement->BracelessMultiStatementBody [held, tier 1, 0.21], mis:comparison_operators->LessGreaterSwapped [correct, tier 2, 0.68], lvl:comparison_operators@L2#1 [shown, tier 2, 0.32]
+  clause coverage: c1 uncovered; c2 <- err:if_statement->BracelessMultiStatementBody; c3 <- mis:comparison_operators->LessGreaterSwapped; c4 <- mis:comparison_operators->LessGreaterSwapped; c5 <- err:if_statement->BracelessMultiStatementBody; c6 <- mis:comparison_operators->LessGreaterSwapped; c7 <- mis:if_statement->BranchChosenByIntent
+  uncovered clauses bring in: boolean_expression (1.46)
+  not yet read: own edges of boolean_expression, par:assignment~comparison_operators, pre:boolean_expression->if_statement, pre:comparison_operators->boolean_expression, pre:control_flow->if_statement, pre:expression->comparison_operators, pre:if_statement->if_else_statement, pre:if_statement->nested_conditionals, pre:statement->println, pre:string_literal->println
+--- depth 2: current concepts ['if_statement', 'comparison_operators', 'println', 'boolean_expression']
+  if_statement (concept edges): 4 candidates -> kept pre:if_statement->nested_conditionals (0.40), pre:if_statement->if_else_statement (0.35), pre:boolean_expression->if_statement (0.25)
+    pre:if_statement->nested_conditionals -> confirmed (0.32) "x > 0; and thats true; x > 10 is false; so big isnt printed either"
+    pre:if_statement->if_else_statement -> confirmed (0.21) "x > 0; and thats true; so the else is skipped"
+    pre:boolean_expression->if_statement -> confirmed (0.20) "x > 0; and thats true; x > 10 is false; so big isnt printed either"
   comparison_operators (concept edges): 3 candidates -> kept pre:comparison_operators->boolean_expression (0.60), pre:expression->comparison_operators (0.30), par:assignment~comparison_operators (0.10)
     pre:comparison_operators->boolean_expression -> confirmed (0.48) "x > 0; and thats true; x > 10 is false; so big isnt printed either"
     pre:expression->comparison_operators -> confirmed (0.24) "x > 0; and thats true; x > 10 is false"
@@ -43,24 +47,36 @@ start concepts (3): comparison_operators, println, if_statement
   println (concept edges): 2 candidates -> kept pre:statement->println (0.70), pre:string_literal->println (0.30)
     pre:statement->println -> confirmed (0.39) "so big isnt printed either"
     pre:string_literal->println -> not applied (0.00) ""
-  if_statement (concept edges): 4 candidates -> kept pre:if_statement->nested_conditionals (0.40), pre:if_statement->if_else_statement (0.35), pre:boolean_expression->if_statement (0.25)
-    pre:if_statement->nested_conditionals -> confirmed (0.32) "x > 0; and thats true; x > 10 is false; so big isnt printed either"
-    pre:if_statement->if_else_statement -> confirmed (0.21) "x > 0; and thats true; so the else is skipped"
-    pre:boolean_expression->if_statement -> confirmed (0.20) "x > 0; and thats true; x > 10 is false; so big isnt printed either"
-  control_flow (misconceptions): 11 candidates -> kept mis:control_flow->FalseConditionRestartsProgram (0.40), mis:control_flow->IfConditionWatched (0.30), mis:control_flow->StatementsRunInAnyOrder (0.30)
-    mis:control_flow->FalseConditionRestartsProgram -> correct (0.24) "x > 10 is false; so big isnt printed either"
-    mis:control_flow->IfConditionWatched -> not applied (0.00) ""
-    mis:control_flow->StatementsRunInAnyOrder -> not applied (0.00) ""
-  control_flow (level ways): 15 candidates -> kept lvl:control_flow@L2#0 (0.45), lvl:control_flow@L0#0 (0.30), lvl:control_flow@L2#1 (0.25)
-    lvl:control_flow@L2#0 -> shown (0.36) "x > 0; and thats true; so the else is skipped; x > 10 is false; so big isnt printed either"
-    lvl:control_flow@L0#0 -> not applied (0.00) ""
-    lvl:control_flow@L2#1 -> shown (0.19) "Nothing; x > 0; and thats true; so the else is skipped; x > 10 is false; so big isnt printed either"
-  dangling_else (misconceptions): 1 candidates -> kept mis:dangling_else->ElseMatchesIndentation (1.00)
-    mis:dangling_else->ElseMatchesIndentation -> held (0.93) "Nothing; The else lines up with if; x > 0; and thats true; so the else is skipped"
-  dangling_else (level ways): 12 candidates -> kept lvl:dangling_else@L0#0 (0.70), lvl:dangling_else@L2#1 (0.15), lvl:dangling_else@L4#2 (0.15)
-    lvl:dangling_else@L0#0 -> shown (0.59) "The else lines up with if; x > 0; and thats true; so the else is skipped"
-    lvl:dangling_else@L2#1 -> not applied (0.00) ""
-    lvl:dangling_else@L4#2 -> not applied (0.00) ""
+  boolean_expression (misconceptions): 8 candidates -> kept mis:boolean_expression->NestedIfsInsteadOfLogicalOperators (0.50), err:boolean_expression->ElseWithCondition (0.30), mis:boolean_expression->ArithmeticInsteadOfBoolean (0.20)
+    mis:boolean_expression->NestedIfsInsteadOfLogicalOperators -> not applied (0.00) ""
+    err:boolean_expression->ElseWithCondition -> not applied (0.00) ""
+    mis:boolean_expression->ArithmeticInsteadOfBoolean -> correct (0.12) "x > 0; and thats true; x > 10 is false"
+  boolean_expression (level ways): 19 candidates -> kept lvl:boolean_expression@L3#2 (0.50), lvl:boolean_expression@L2#1 (0.30), lvl:boolean_expression@L2#0 (0.20)
+    lvl:boolean_expression@L3#2: wrong (0.70) -> not applied
+    lvl:boolean_expression@L3#2 -> not applied (0.00) ""
+    lvl:boolean_expression@L2#1 -> shown (0.22) "x > 0; and thats true; x > 10 is false; so big isnt printed either"
+    lvl:boolean_expression@L2#0 -> not applied (0.00) ""
+  kept: pre:comparison_operators->boolean_expression [confirmed, tier 2, 0.48], pre:statement->println [confirmed, tier 2, 0.39], pre:if_statement->nested_conditionals [confirmed, tier 2, 0.32]
+  reached across pre:statement->println, entered next: statement
+  reached across pre:if_statement->nested_conditionals, entered next: nested_conditionals
+  clause coverage: c1 uncovered; c2 <- err:if_statement->BracelessMultiStatementBody; c3 <- mis:comparison_operators->LessGreaterSwapped; c4 <- mis:comparison_operators->LessGreaterSwapped; c5 <- err:if_statement->BracelessMultiStatementBody; c6 <- mis:comparison_operators->LessGreaterSwapped; c7 <- mis:if_statement->BranchChosenByIntent
+  not yet read: own edges of nested_conditionals, own edges of statement
+--- depth 3: current concepts ['boolean_expression', 'comparison_operators', 'statement', 'println', 'nested_conditionals', 'if_statement']
+  boolean_expression (concept edges): 1 candidates -> kept pre:boolean_expression->if_statement (1.00)
+    pre:boolean_expression->if_statement -> confirmed (0.80) "x > 0; and thats true; x > 10 is false; so big isnt printed either"
+  comparison_operators (concept edges): 2 candidates -> kept pre:expression->comparison_operators (0.90), par:assignment~comparison_operators (0.10)
+    pre:expression->comparison_operators -> confirmed (0.72) "x > 0; and thats true; x > 10 is false"
+    par:assignment~comparison_operators -> not applied (0.00) ""
+  statement (misconceptions): 5 candidates -> kept mis:statement->WhitespaceIsSignificant (0.70), mis:statement->ComputerFillsInIntent (0.20), mis:statement->StatementsRunInAnyOrder (0.10)
+    mis:statement->WhitespaceIsSignificant -> held (0.60) "The else lines up with if; x > 0; and thats true; so the else is skipped"
+    mis:statement->ComputerFillsInIntent -> not applied (0.00) ""
+    mis:statement->StatementsRunInAnyOrder -> not applied (0.00) ""
+  statement (level ways): 19 candidates -> kept lvl:statement@L0#0 (0.60), lvl:statement@L2#1 (0.20), lvl:statement@L2#0 (0.20)
+    lvl:statement@L0#0 -> shown (0.45) "Nothing; The else lines up with if; so the else is skipped"
+    lvl:statement@L2#1 -> shown (0.14) "Nothing; so the else is skipped; so big isnt printed either"
+    lvl:statement@L2#0 -> shown (0.15) "x > 0; and thats true; so the else is skipped; x > 10 is false; so big isnt printed either"
+  println (concept edges): 1 candidates -> kept pre:string_literal->println (1.00)
+    pre:string_literal->println -> not applied (0.00) ""
   nested_conditionals (misconceptions): 6 candidates -> kept mis:nested_conditionals->ElseMatchesIndentation (0.70), mis:nested_conditionals->InconsistentIndentation (0.15), mis:nested_conditionals->InnerIfIgnoresOuter (0.15)
     mis:nested_conditionals->ElseMatchesIndentation -> held (0.65) "The else lines up with if; x > 0; and thats true; so the else is skipped"
     mis:nested_conditionals->InconsistentIndentation -> not applied (0.00) ""
@@ -70,40 +86,17 @@ start concepts (3): comparison_operators, println, if_statement
     lvl:nested_conditionals@L0#0 -> shown (0.30) "Nothing; The else lines up with if; so the else is skipped"
     lvl:nested_conditionals@L4#2: wrong (0.80) -> not applied
     lvl:nested_conditionals@L4#2 -> not applied (0.00) ""
-  kept: mis:dangling_else->ElseMatchesIndentation [held, tier 0, 0.93], mis:nested_conditionals->ElseMatchesIndentation [held, tier 0, 0.65], lvl:dangling_else@L0#0 [shown, tier 2, 0.59]
-  clause coverage: c1 <- mis:dangling_else->ElseMatchesIndentation; c2 <- mis:dangling_else->ElseMatchesIndentation; c3 <- mis:comparison_operators->LessGreaterSwapped; c4 <- mis:comparison_operators->LessGreaterSwapped; c5 <- pre:if_statement->if_else_statement; c6 <- mis:comparison_operators->LessGreaterSwapped; c7 <- mis:if_statement->BranchChosenByIntent
+  if_statement (concept edges): 2 candidates -> kept pre:if_statement->if_else_statement (0.60), pre:control_flow->if_statement (0.40)
+    pre:if_statement->if_else_statement -> confirmed (0.36) "x > 0; and thats true; so the else is skipped"
+    pre:control_flow->if_statement -> confirmed (0.32) "x > 0; and thats true; x > 10 is false; so big isnt printed either"
+  kept: mis:nested_conditionals->ElseMatchesIndentation [held, tier 0, 0.65], mis:statement->WhitespaceIsSignificant [held, tier 0, 0.59], pre:boolean_expression->if_statement [confirmed, tier 2, 0.80]
+  clause coverage: c1 uncovered; c2 <- err:if_statement->BracelessMultiStatementBody; c3 <- mis:comparison_operators->LessGreaterSwapped; c4 <- mis:comparison_operators->LessGreaterSwapped; c5 <- err:if_statement->BracelessMultiStatementBody; c6 <- mis:comparison_operators->LessGreaterSwapped; c7 <- mis:if_statement->BranchChosenByIntent
   not yet read: pre:if_else_statement->nested_conditionals, pre:nested_conditionals->dangling_else, pre:statement->control_flow
---- depth 3: current concepts ['dangling_else', 'nested_conditionals', 'control_flow']
-  dangling_else (concept edges): 1 candidates -> kept pre:nested_conditionals->dangling_else (1.00)
-    pre:nested_conditionals->dangling_else -> broken (0.80) "The else lines up with if; so the else is skipped; so big isnt printed either"
-  nested_conditionals (concept edges): 2 candidates -> kept pre:if_else_statement->nested_conditionals (0.60), pre:if_statement->nested_conditionals (0.40)
-    pre:if_else_statement->nested_conditionals -> broken (0.51) "Nothing; The else lines up with if; so the else is skipped"
-    pre:if_statement->nested_conditionals -> confirmed (0.32) "x > 0; and thats true; x > 10 is false; so big isnt printed either"
-  control_flow (concept edges): 2 candidates -> kept pre:control_flow->if_statement (0.80), pre:statement->control_flow (0.20)
-    pre:control_flow->if_statement -> confirmed (0.64) "x > 0; and thats true; x > 10 is false; so big isnt printed either"
-    pre:statement->control_flow -> confirmed (0.12) "x > 0; and thats true; x > 10 is false; so big isnt printed either"
-  kept: pre:nested_conditionals->dangling_else [broken, tier 0, 0.80], pre:if_else_statement->nested_conditionals [broken, tier 0, 0.51], pre:control_flow->if_statement [confirmed, tier 2, 0.64]
-  reached across pre:if_else_statement->nested_conditionals, entered next: if_else_statement
-  clause coverage: c1 <- mis:dangling_else->ElseMatchesIndentation; c2 <- mis:dangling_else->ElseMatchesIndentation; c3 <- mis:comparison_operators->LessGreaterSwapped; c4 <- mis:comparison_operators->LessGreaterSwapped; c5 <- pre:if_statement->if_else_statement; c6 <- mis:comparison_operators->LessGreaterSwapped; c7 <- mis:if_statement->BranchChosenByIntent
-  not yet read: own edges of if_else_statement
---- depth 4: current concepts ['if_else_statement'] (closing round: own edges only)
-  if_else_statement (misconceptions): 6 candidates -> kept mis:if_else_statement->BranchChosenByIntent (0.40), mis:if_else_statement->ElseAlwaysExecutes (0.40), mis:if_else_statement->BothBranchesExecute (0.20)
-    mis:if_else_statement->BranchChosenByIntent -> correct (0.28) "x > 0; and thats true; so the else is skipped"
-    mis:if_else_statement->ElseAlwaysExecutes -> correct (0.34) "x > 0; and thats true; so the else is skipped"
-    mis:if_else_statement->BothBranchesExecute -> correct (0.15) "and thats true; so the else is skipped"
-  if_else_statement (level ways): 17 candidates -> kept lvl:if_else_statement@L3#1 (0.60), lvl:if_else_statement@L2#0 (0.25), lvl:if_else_statement@L2#1 (0.15)
-    lvl:if_else_statement@L3#1: wrong (0.85) -> not applied
-    lvl:if_else_statement@L3#1 -> not applied (0.00) ""
-    lvl:if_else_statement@L2#0 -> shown (0.20) "x > 0; and thats true; so the else is skipped; x > 10 is false; so big isnt printed either"
-    lvl:if_else_statement@L2#1 -> shown (0.09) "x > 0; and thats true; so the else is skipped"
-  kept: mis:if_else_statement->ElseAlwaysExecutes [correct, tier 2, 0.34], mis:if_else_statement->BranchChosenByIntent [correct, tier 2, 0.28], lvl:if_else_statement@L2#0 [shown, tier 2, 0.20]
-  clause coverage: c1 <- mis:dangling_else->ElseMatchesIndentation; c2 <- mis:dangling_else->ElseMatchesIndentation; c3 <- mis:comparison_operators->LessGreaterSwapped; c4 <- mis:comparison_operators->LessGreaterSwapped; c5 <- pre:if_statement->if_else_statement; c6 <- mis:comparison_operators->LessGreaterSwapped; c7 <- mis:if_statement->BranchChosenByIntent
-  held: mis:dangling_else->ElseMatchesIndentation; filed at the dependent concept: mis:nested_conditionals->ElseMatchesIndentation
-  shadows: mis:nested_conditionals->ElseMatchesIndentation (shadow of mis:dangling_else->ElseMatchesIndentation)
-  root-cause walk: held on ['dangling_else'], broken at [] (consequences: pre:nested_conditionals->dangling_else, pre:if_else_statement->nested_conditionals), prerequisites {'if_statement': ['boolean_expression', 'control_flow'], 'boolean_expression': ['comparison_operators'], 'comparison_operators': ['expression'], 'nested_conditionals': ['if_else_statement', 'if_statement'], 'if_else_statement': ['if_statement'], 'dangling_else': ['nested_conditionals'], 'control_flow': ['statement'], 'println': ['statement', 'string_literal']}
+  shadows: mis:statement->WhitespaceIsSignificant (shadow of mis:nested_conditionals->ElseMatchesIndentation)
+  root-cause walk: held on ['if_statement', 'nested_conditionals'], broken at [], prerequisites {'if_statement': ['boolean_expression', 'control_flow'], 'boolean_expression': ['comparison_operators'], 'comparison_operators': ['expression'], 'nested_conditionals': ['if_else_statement', 'if_statement'], 'if_else_statement': ['if_statement'], 'dangling_else': ['nested_conditionals'], 'control_flow': ['statement'], 'println': ['statement', 'string_literal']}
+  level boolean_expression: L2 via output_prediction "x > 0; and thats true; x > 10 is false; so big isnt printed either"
   level comparison_operators: L2 via output_prediction "x > 0; and thats true; x > 10 is false"
-  level control_flow: L2 via line_by_line_trace "x > 0; and thats true; so the else is skipped; x > 10 is false; so big isnt printed either"
-  level dangling_else: L0 via misconception "Nothing; The else lines up with if; x > 0; and thats true; so the else is skipped"
-  level if_else_statement: L2 via line_by_line_trace "x > 0; and thats true; so the else is skipped; x > 10 is false; so big isnt printed either"
   level if_statement: L2 via line_by_line_trace "x > 0; and thats true; so the else is skipped; x > 10 is false; so big isnt printed either"
-  level nested_conditionals: L0 via inconsistent_trace "The else lines up with if; so the else is skipped"
+  level nested_conditionals: L0 via misconception "The else lines up with if; x > 0; and thats true; so the else is skipped"
+  level statement: L2 via line_by_line_trace "x > 0; and thats true; so the else is skipped; x > 10 is false; so big isnt printed either"
+  level if_statement: L0 via error "The else lines up with if; so the else is skipped" (root cause carries a held error)

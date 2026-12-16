@@ -41,7 +41,7 @@ Which code text tagged which concept (a generic concept fires on almost any Java
 | println | False | pattern | 'System.out.println(' | 4 |
 | statement | True | pattern | ';' | 1 |
 
-G: 15 concept nodes (3 generic), 13 concept edges, 129 misconception / error edges, 93 misconception / error nodes, 75 level nodes, 135 level-misconception links, 2 connected piece(s).
+G: 15 concept nodes (3 generic), 13 concept edges, 128 misconception / error edges, 92 misconception / error nodes, 75 level nodes, 135 level-misconception links, 2 connected piece(s).
 Note: concept nodes form 2 pieces (the KG has no edge between them): accumulator_pattern,arithmetic_operators,assignment,boolean_expression,comparison_operators,expression,for_loop,increment_operators,loop_body,loop_control,loop_scope,loop_variable | control_flow,println,statement
 
 Concept edges of G (the links the walk can read; `pre:` = prerequisite A -> B, `par:` = parallel):
@@ -71,7 +71,7 @@ Misconception / error edges per concept (count), and level ways per concept (cou
 | comparison_operators | 8 | 20 |
 | control_flow | 11 | 15 |
 | expression | 8 | 19 |
-| for_loop | 21 | 24 |
+| for_loop | 20 | 24 |
 | increment_operators | 5 | 16 |
 | loop_body | 12 | 14 |
 | loop_control | 11 | 19 |
@@ -94,7 +94,7 @@ The answer split into clauses (at sentence ends, ';', and before 'because' / 'so
 
 start: generic concepts whose tagging text occurs in the answer: assignment
 
-start: BM25 of the answer against each tagged concept: loop_control 25.47 (hits 1), accumulator_pattern 25.05 (hits 1), for_loop 23.00 (hits 1), increment_operators 20.66 (hits 1), loop_variable 17.74 (hits 1), loop_scope 17.13 (hits 1), loop_body 16.98 (hits 1), arithmetic_operators 16.86 (hits 1), assignment 14.42 (hits 1), println 9.37 (hits 1), boolean_expression 8.49 (hits 1), control_flow 8.44 (hits 1), comparison_operators 1.87 (hits 1)
+start: BM25 of the answer against each tagged concept: loop_control 25.43 (hits 1), accumulator_pattern 25.02 (hits 1), for_loop 21.84 (hits 1), increment_operators 20.63 (hits 1), loop_variable 17.72 (hits 1), loop_scope 17.10 (hits 1), loop_body 16.94 (hits 1), arithmetic_operators 16.84 (hits 1), assignment 14.39 (hits 1), println 9.35 (hits 1), boolean_expression 8.47 (hits 1), control_flow 8.42 (hits 1), comparison_operators 1.87 (hits 1)
 
 start: chosen loop_control, accumulator_pattern, for_loop
 
@@ -327,7 +327,7 @@ Parsed labels:
 | lvl:accumulator_pattern@L0#0 | shown | 0.3 | 0.85 | 0.26 | c1, c2, c3 | It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
 | lvl:accumulator_pattern@L0#2 | not applied |  |  | 0.0 |  |  |
 
-#### for_loop, misconceptions: 21 edges offered
+#### for_loop, misconceptions: 20 edges offered
 Edges offered:
 | edge |
 |---|
@@ -348,16 +348,15 @@ Edges offered:
 | mis:for_loop->LoopHeaderIsEquations \| wrong rule: The initialization, condition and update of a for header are equations that all hold at the same time. \| right rule: The three header parts are statements run at different moments: init once, then condition test, body, update, repeated. |
 | mis:for_loop->LoopImpliedByOneTest \| wrong rule: Testing one case is enough; Java will repeat the test for the other values by itself. \| right rule: A statement runs once each time control reaches it; repeating a test for many values needs a loop. |
 | mis:for_loop->LoopStepAlwaysOne \| wrong rule: A loop variable always goes up or down by 1, whatever the update says (so i = i - 4 is read as i--). \| right rule: The loop variable changes exactly as the update expression says (i += 2, i = i - 4, i *= 2, ...). |
-| mis:for_loop->MissingBraces \| wrong rule: Omits braces around a single-statement body of if, for or while. \| right rule: Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later. |
 | mis:for_loop->ProgramEndsAfterLoop \| wrong rule: When a loop finishes the program ends, so code after the loop never runs. \| right rule: When the loop condition becomes false, control continues with the first statement after the loop. |
 | mis:for_loop->ReturnDoesNotExitLoop \| wrong rule: A return inside a loop does not end the loop; it sets a value each pass (the last one is returned) or returns several values. \| right rule: When return executes, the method ends at once, so the loop stops on that pass. |
 | mis:for_loop->SingleIterationInsteadOfLoop \| wrong rule: A task that must be repeated is written once, without a loop, as if one pass were enough. \| right rule: A step that must happen several times (or an unknown number of times) needs a loop such as while or for; code without a loop runs once. |
 
 Prune: the model's reply (edge id and score; the kept edges sum to 1):
 ```
-mis:for_loop->LoopCountIsStatementCount (0.45), mis:for_loop->ForLoopPartSkipped (0.30), mis:for_loop->IdiomOverridesCode (0.25)
+mis:for_loop->LoopCountIsStatementCount (0.40), mis:for_loop->ForLoopPartSkipped (0.35), mis:for_loop->IdiomOverridesCode (0.25)
 ```
-Kept by pruning: mis:for_loop->LoopCountIsStatementCount (0.45), mis:for_loop->ForLoopPartSkipped (0.30), mis:for_loop->IdiomOverridesCode (0.25)
+Kept by pruning: mis:for_loop->LoopCountIsStatementCount (0.40), mis:for_loop->ForLoopPartSkipped (0.35), mis:for_loop->IdiomOverridesCode (0.25)
 
 Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
 | edge |
@@ -376,7 +375,7 @@ Parsed labels:
 | edge | label | prune score | confidence | score | clauses | words |
 |---|---|---|---|---|---|---|
 | mis:for_loop->LoopCountIsStatementCount | not applied |  |  | 0.0 |  |  |
-| mis:for_loop->ForLoopPartSkipped | held | 0.3 | 0.6 | 0.18 | c2, c3 | sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
+| mis:for_loop->ForLoopPartSkipped | held | 0.35 | 0.6 | 0.21 | c2, c3 | sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
 | mis:for_loop->IdiomOverridesCode | not applied |  |  | 0.0 |  |  |
 
 #### for_loop, level ways: 24 edges offered
@@ -455,7 +454,7 @@ Parsed labels:
 
 **Kept on a path at this depth** (best N in tiers: held misconception / broken edge, then held error, then correct / confirmed / shown):
 
-mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime [held, tier 0, 0.34], mis:loop_control->ForLoopPartSkipped [held, tier 0, 0.19], mis:for_loop->ForLoopPartSkipped [held, tier 0, 0.18]
+mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime [held, tier 0, 0.34], mis:for_loop->ForLoopPartSkipped [held, tier 0, 0.21], mis:loop_control->ForLoopPartSkipped [held, tier 0, 0.19]
 
 **Clause coverage after this depth:**
 | clause | text | covered by |
@@ -468,7 +467,7 @@ mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime [held, tier 0, 0.34], 
 
 Figure 4 (the graph after depth 1): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalized_Learning\results\viewer\MY06_figure04.png
 
-### Depth 2: current concepts 'accumulator_pattern', 'loop_control', 'for_loop'
+### Depth 2: current concepts 'accumulator_pattern', 'for_loop', 'loop_control'
 
 #### accumulator_pattern, concept edges: 1 edges offered
 Edges offered:
@@ -497,21 +496,41 @@ Parsed labels:
 |---|---|---|---|---|---|---|
 | pre:loop_body->accumulator_pattern | broken | 1.0 | 0.7 | 0.7 | c1, c2, c3 | It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
 
-#### loop_control, concept edges: 3 edges offered
+#### for_loop, concept edges: 3 edges offered
 Edges offered:
 | edge |
 |---|
+| pre:for_loop->loop_body \| rule: The statements in braces after the for header are the loop body; they run once on every pass, between the test and the increment, exactly as in a while loop. |
+| pre:for_loop->loop_scope \| rule: A variable declared in the for header exists only from its declaration to the end of the for statement's block. |
 | pre:loop_control->for_loop \| rule: The for header is exactly the three control slots, and the body runs after the test and before the update on each pass. |
-| pre:loop_control->increment_operators \| rule: The loop update i = i + 1 comes first; ++ (and +=) are then introduced as shorthand for that update. |
-| pre:loop_variable->loop_control \| rule: The init, condition and update all act on the loop variable: the init sets it, the condition tests it, the update changes it. |
 
 Prune: the model's reply (edge id and score; the kept edges sum to 1):
 ```
-{pre:loop_control->for_loop (Score: 0.6)}
-{pre:loop_variable->loop_control (Score: 0.25)}
-{pre:loop_control->increment_operators (Score: 0.15)}
+{pre:for_loop->loop_body (Score: 0.6)}
+{pre:for_loop->loop_scope (Score: 0.3)}
+{pre:loop_control->for_loop (Score: 0.1)}
 ```
-Kept by pruning: pre:loop_control->for_loop (0.60), pre:loop_variable->loop_control (0.25), pre:loop_control->increment_operators (0.15)
+Kept by pruning: pre:for_loop->loop_body (0.60), pre:for_loop->loop_scope (0.30), pre:loop_control->for_loop (0.10)
+
+Label prompt for concept edge pre:for_loop->loop_body (for_loop -> loop_body, prerequisite):
+> The statements in braces after the for header are the loop body; they run once on every pass, between the test and the increment, exactly as in a while loop.
+
+Model's reply:
+```
+Label: broken
+Clauses: 1, 2, 3
+Confidence: 0.85
+```
+
+Label prompt for concept edge pre:for_loop->loop_scope (for_loop -> loop_scope, prerequisite):
+> A variable declared in the for header exists only from its declaration to the end of the for statement's block.
+
+Model's reply:
+```
+Label: not applied
+Clauses: none
+Confidence: 0.6
+```
 
 Label prompt for concept edge pre:loop_control->for_loop (loop_control -> for_loop, prerequisite):
 > The for header is exactly the three control slots, and the body runs after the test and before the update on each pass.
@@ -522,6 +541,27 @@ Label: broken
 Clauses: 2, 3
 Confidence: 0.6
 ```
+
+Parsed labels:
+| edge | label | prune score | confidence | score | clauses | words |
+|---|---|---|---|---|---|---|
+| pre:for_loop->loop_body | broken | 0.6000000000000001 | 0.85 | 0.51 | c1, c2, c3 | It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
+| pre:for_loop->loop_scope | not applied |  |  | 0.0 |  |  |
+| pre:loop_control->for_loop | broken | 0.10000000000000002 | 0.6 | 0.06 | c2, c3 | sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
+
+#### loop_control, concept edges: 2 edges offered
+Edges offered:
+| edge |
+|---|
+| pre:loop_control->for_loop \| rule: The for header is exactly the three control slots, and the body runs after the test and before the update on each pass. |
+| pre:loop_control->increment_operators \| rule: The loop update i = i + 1 comes first; ++ (and +=) are then introduced as shorthand for that update. |
+| pre:loop_variable->loop_control \| rule: The init, condition and update all act on the loop variable: the init sets it, the condition tests it, the update changes it. |
+
+Prune: the model's reply (edge id and score; the kept edges sum to 1):
+```
+pre:loop_variable->loop_control (0.70), pre:loop_control->increment_operators (0.30)
+```
+Kept by pruning: pre:loop_variable->loop_control (0.70), pre:loop_control->increment_operators (0.30)
 
 Label prompt for concept edge pre:loop_variable->loop_control (loop_variable -> loop_control, prerequisite):
 > The init, condition and update all act on the loop variable: the init sets it, the condition tests it, the update changes it.
@@ -546,54 +586,12 @@ Confidence: 0.55
 Parsed labels:
 | edge | label | prune score | confidence | score | clauses | words |
 |---|---|---|---|---|---|---|
-| pre:loop_control->for_loop | broken | 0.6 | 0.6 | 0.36 | c2, c3 | sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
-| pre:loop_variable->loop_control | confirmed | 0.25 | 0.6 | 0.15 | c1, c3 | It prints 1, then 3, then 6; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
-| pre:loop_control->increment_operators | confirmed | 0.15 | 0.55 | 0.08 | c3 | so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
-
-#### for_loop, concept edges: 2 edges offered
-Edges offered:
-| edge |
-|---|
-| pre:for_loop->loop_body \| rule: The statements in braces after the for header are the loop body; they run once on every pass, between the test and the increment, exactly as in a while loop. |
-| pre:for_loop->loop_scope \| rule: A variable declared in the for header exists only from its declaration to the end of the for statement's block. |
-| pre:loop_control->for_loop \| rule: The for header is exactly the three control slots, and the body runs after the test and before the update on each pass. |
-
-Prune: the model's reply (edge id and score; the kept edges sum to 1):
-```
-{pre:for_loop->loop_body (Score: 0.8)}
-{pre:for_loop->loop_scope (Score: 0.2)}
-```
-Kept by pruning: pre:for_loop->loop_body (0.80), pre:for_loop->loop_scope (0.20)
-
-Label prompt for concept edge pre:for_loop->loop_body (for_loop -> loop_body, prerequisite):
-> The statements in braces after the for header are the loop body; they run once on every pass, between the test and the increment, exactly as in a while loop.
-
-Model's reply:
-```
-Label: broken
-Clauses: 1, 2, 3
-Confidence: 0.85
-```
-
-Label prompt for concept edge pre:for_loop->loop_scope (for_loop -> loop_scope, prerequisite):
-> A variable declared in the for header exists only from its declaration to the end of the for statement's block.
-
-Model's reply:
-```
-Label: not applied
-Clauses: none
-Confidence: 0.6
-```
-
-Parsed labels:
-| edge | label | prune score | confidence | score | clauses | words |
-|---|---|---|---|---|---|---|
-| pre:for_loop->loop_body | broken | 0.8 | 0.85 | 0.68 | c1, c2, c3 | It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
-| pre:for_loop->loop_scope | not applied |  |  | 0.0 |  |  |
+| pre:loop_variable->loop_control | confirmed | 0.7 | 0.6 | 0.42 | c1, c3 | It prints 1, then 3, then 6; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
+| pre:loop_control->increment_operators | confirmed | 0.3 | 0.55 | 0.17 | c3 | so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
 
 **Kept on a path at this depth** (best N in tiers: held misconception / broken edge, then held error, then correct / confirmed / shown):
 
-pre:loop_body->accumulator_pattern [broken, tier 0, 0.70], pre:for_loop->loop_body [broken, tier 0, 0.68], pre:loop_control->for_loop [broken, tier 0, 0.36]
+pre:loop_body->accumulator_pattern [broken, tier 0, 0.70], pre:for_loop->loop_body [broken, tier 0, 0.51], pre:loop_control->for_loop [broken, tier 0, 0.06]
 
 reached across pre:loop_body->accumulator_pattern, entered next: loop_body
 
@@ -932,7 +930,7 @@ Root-cause walk: held on ['accumulator_pattern', 'loop_body'], broken at [] (con
 - loop_control: L2 via output_prediction "It prints 1, then 3, then 6; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6"
 - loop_variable: L2 via output_prediction "so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6"
 
-**Stop:** sufficient at depth 4; prompts {'prune': 15, 'label': 29}, fresh model calls 0, cache hits 44
+**Stop:** sufficient at depth 4; prompts {'prune': 15, 'label': 29}, fresh model calls 2, cache hits 42
 
 ### Held misconceptions
 | concept | misconception | kind | quote | score | shares_evidence_with |
@@ -944,14 +942,14 @@ Root-cause walk: held on ['accumulator_pattern', 'loop_body'], broken at [] (con
 | concept | misconception | shadow_of | quote | score |
 |---|---|---|---|---|
 | loop_control | ForLoopPartSkipped | mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime | sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 | 0.1925 |
-| for_loop | ForLoopPartSkipped | mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime | sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 | 0.18 |
+| for_loop | ForLoopPartSkipped | mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime | sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 | 0.21 |
 
 ### Broken concept edges
 | edge | quote | score | consequence_of |
 |---|---|---|---|
 | pre:loop_body->accumulator_pattern | It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 | 0.7 | mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime |
-| pre:for_loop->loop_body | It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 | 0.68 | mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime |
-| pre:loop_control->for_loop | sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 | 0.36 | mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime |
+| pre:for_loop->loop_body | It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 | 0.51 | mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime |
+| pre:loop_control->for_loop | sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 | 0.06 | mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime |
 
 ### Root cause: loop_body / LoopBodyStatementOutsideLoop
 
@@ -971,6 +969,14 @@ Ways above L2 the model answered "wrong" (the kind of thing is done, but what is
 
 ### Overall level: L0
 
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L0**
+
+The L4 check was not run: the overall level is not L3. No model question was asked.
+
+**Final overall level: L0** (decided by: held mistake)
+
 Clause coverage (final):
 | clause | covered by |
 |---|---|
@@ -989,12 +995,12 @@ Figure 8 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 | 1 | accumulator_pattern | err:accumulator_pattern->AccumulatorDeclaredInLoop | error | held | 0.45 | 0.9 | 0.405 | [1, 3] | It prints 1, then 3, then 6; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
 | 1 | accumulator_pattern | mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime | misconception | held | 0.4 | 0.85 | 0.34 | [2, 3] | sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
 | 1 | accumulator_pattern | lvl:accumulator_pattern@L0#0 | level | shown | 0.3 | 0.85 | 0.255 | [1, 2, 3] | It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
-| 1 | for_loop | mis:for_loop->ForLoopPartSkipped | misconception | held | 0.3 | 0.6 | 0.18 | [2, 3] | sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
+| 1 | for_loop | mis:for_loop->ForLoopPartSkipped | misconception | held | 0.35 | 0.6 | 0.21 | [2, 3] | sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
 | 2 | accumulator_pattern | pre:loop_body->accumulator_pattern | prerequisite | broken | 1.0 | 0.7 | 0.7 | [1, 2, 3] | It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
-| 2 | loop_control | pre:loop_control->for_loop | prerequisite | broken | 0.6 | 0.6 | 0.36 | [2, 3] | sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
-| 2 | loop_control | pre:loop_variable->loop_control | prerequisite | confirmed | 0.25 | 0.6 | 0.15 | [1, 3] | It prints 1, then 3, then 6; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
-| 2 | loop_control | pre:loop_control->increment_operators | prerequisite | confirmed | 0.15 | 0.55 | 0.0825 | [3] | so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
-| 2 | for_loop | pre:for_loop->loop_body | prerequisite | broken | 0.8 | 0.85 | 0.68 | [1, 2, 3] | It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
+| 2 | for_loop | pre:for_loop->loop_body | prerequisite | broken | 0.6000000000000001 | 0.85 | 0.51 | [1, 2, 3] | It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
+| 2 | for_loop | pre:loop_control->for_loop | prerequisite | broken | 0.10000000000000002 | 0.6 | 0.06 | [2, 3] | sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
+| 2 | loop_control | pre:loop_variable->loop_control | prerequisite | confirmed | 0.7 | 0.6 | 0.42 | [1, 3] | It prints 1, then 3, then 6; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
+| 2 | loop_control | pre:loop_control->increment_operators | prerequisite | confirmed | 0.3 | 0.55 | 0.165 | [3] | so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
 | 3 | loop_body | mis:loop_body->LoopBodyStatementOutsideLoop | misconception | held | 0.6 | 0.9 | 0.54 | [2, 3] | sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
 | 3 | loop_body | mis:loop_body->LoopOutputSameEachPass | misconception | correct | 0.15 | 0.8 | 0.12 | [1, 3] | It prints 1, then 3, then 6; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
 | 3 | loop_body | lvl:loop_body@L0#6 | level | shown | 0.5 | 0.7 | 0.35 | [1, 2, 3] | It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6 |
@@ -1009,11 +1015,11 @@ Figure 8 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 | depth | source | edge | kind | label | score | clauses |
 |---|---|---|---|---|---|---|
 | 1 | accumulator_pattern | mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime | misconception | held | 0.34 | [2, 3] |
+| 1 | for_loop | mis:for_loop->ForLoopPartSkipped | misconception | held | 0.21 | [2, 3] |
 | 1 | loop_control | mis:loop_control->ForLoopPartSkipped | misconception | held | 0.1925 | [2, 3] |
-| 1 | for_loop | mis:for_loop->ForLoopPartSkipped | misconception | held | 0.18 | [2, 3] |
 | 2 | accumulator_pattern | pre:loop_body->accumulator_pattern | prerequisite | broken | 0.7 | [1, 2, 3] |
-| 2 | for_loop | pre:for_loop->loop_body | prerequisite | broken | 0.68 | [1, 2, 3] |
-| 2 | loop_control | pre:loop_control->for_loop | prerequisite | broken | 0.36 | [2, 3] |
+| 2 | for_loop | pre:for_loop->loop_body | prerequisite | broken | 0.51 | [1, 2, 3] |
+| 2 | for_loop | pre:loop_control->for_loop | prerequisite | broken | 0.06 | [2, 3] |
 | 3 | loop_body | mis:loop_body->LoopBodyStatementOutsideLoop | misconception | held | 0.54 | [2, 3] |
 | 3 | loop_control | pre:loop_variable->loop_control | prerequisite | confirmed | 0.42 | [1, 3] |
 | 3 | loop_body | lvl:loop_body@L0#6 | level | shown | 0.35 | [1, 2, 3] |
@@ -1025,7 +1031,7 @@ Figure 8 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 ```
 clauses: It prints 1, then 3, then 6 | sum starts at 0 and on every pass i is added to it | so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6
 start: generic concepts whose tagging text occurs in the answer: assignment
-start: BM25 of the answer against each tagged concept: loop_control 25.47 (hits 1), accumulator_pattern 25.05 (hits 1), for_loop 23.00 (hits 1), increment_operators 20.66 (hits 1), loop_variable 17.74 (hits 1), loop_scope 17.13 (hits 1), loop_body 16.98 (hits 1), arithmetic_operators 16.86 (hits 1), assignment 14.42 (hits 1), println 9.37 (hits 1), boolean_expression 8.49 (hits 1), control_flow 8.44 (hits 1), comparison_operators 1.87 (hits 1)
+start: BM25 of the answer against each tagged concept: loop_control 25.43 (hits 1), accumulator_pattern 25.02 (hits 1), for_loop 21.84 (hits 1), increment_operators 20.63 (hits 1), loop_variable 17.72 (hits 1), loop_scope 17.10 (hits 1), loop_body 16.94 (hits 1), arithmetic_operators 16.84 (hits 1), assignment 14.39 (hits 1), println 9.35 (hits 1), boolean_expression 8.47 (hits 1), control_flow 8.42 (hits 1), comparison_operators 1.87 (hits 1)
 start: chosen loop_control, accumulator_pattern, for_loop
 start concepts (3): loop_control, accumulator_pattern, for_loop
 --- depth 1: current concepts ['loop_control', 'accumulator_pattern', 'for_loop']
@@ -1046,28 +1052,28 @@ start concepts (3): loop_control, accumulator_pattern, for_loop
     lvl:accumulator_pattern@L4#1 -> not applied (0.00) ""
     lvl:accumulator_pattern@L0#0 -> shown (0.26) "It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6"
     lvl:accumulator_pattern@L0#2 -> not applied (0.00) ""
-  for_loop (misconceptions): 21 candidates -> kept mis:for_loop->LoopCountIsStatementCount (0.45), mis:for_loop->ForLoopPartSkipped (0.30), mis:for_loop->IdiomOverridesCode (0.25)
+  for_loop (misconceptions): 20 candidates -> kept mis:for_loop->LoopCountIsStatementCount (0.40), mis:for_loop->ForLoopPartSkipped (0.35), mis:for_loop->IdiomOverridesCode (0.25)
     mis:for_loop->LoopCountIsStatementCount -> not applied (0.00) ""
-    mis:for_loop->ForLoopPartSkipped -> held (0.18) "sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6"
+    mis:for_loop->ForLoopPartSkipped -> held (0.21) "sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6"
     mis:for_loop->IdiomOverridesCode -> not applied (0.00) ""
   for_loop (level ways): 24 candidates -> kept lvl:for_loop@L2#1 (0.40), lvl:for_loop@L0#11 (0.30), lvl:for_loop@L2#2 (0.30)
     lvl:for_loop@L2#1 -> not applied (0.00) ""
     lvl:for_loop@L0#11 -> not applied (0.00) ""
     lvl:for_loop@L2#2 -> not applied (0.00) ""
-  kept: mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime [held, tier 0, 0.34], mis:loop_control->ForLoopPartSkipped [held, tier 0, 0.19], mis:for_loop->ForLoopPartSkipped [held, tier 0, 0.18]
+  kept: mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime [held, tier 0, 0.34], mis:for_loop->ForLoopPartSkipped [held, tier 0, 0.21], mis:loop_control->ForLoopPartSkipped [held, tier 0, 0.19]
   clause coverage: c1 <- err:loop_control->WrongIterationCount; c2 <- mis:loop_control->ForLoopPartSkipped; c3 <- mis:loop_control->ForLoopPartSkipped
   not yet read: pre:for_loop->loop_body, pre:for_loop->loop_scope, pre:loop_body->accumulator_pattern, pre:loop_control->for_loop, pre:loop_control->increment_operators, pre:loop_variable->loop_control
---- depth 2: current concepts ['accumulator_pattern', 'loop_control', 'for_loop']
+--- depth 2: current concepts ['accumulator_pattern', 'for_loop', 'loop_control']
   accumulator_pattern (concept edges): 1 candidates -> kept pre:loop_body->accumulator_pattern (1.00)
     pre:loop_body->accumulator_pattern -> broken (0.70) "It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6"
-  loop_control (concept edges): 3 candidates -> kept pre:loop_control->for_loop (0.60), pre:loop_variable->loop_control (0.25), pre:loop_control->increment_operators (0.15)
-    pre:loop_control->for_loop -> broken (0.36) "sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6"
-    pre:loop_variable->loop_control -> confirmed (0.15) "It prints 1, then 3, then 6; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6"
-    pre:loop_control->increment_operators -> confirmed (0.08) "so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6"
-  for_loop (concept edges): 2 candidates -> kept pre:for_loop->loop_body (0.80), pre:for_loop->loop_scope (0.20)
-    pre:for_loop->loop_body -> broken (0.68) "It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6"
+  for_loop (concept edges): 3 candidates -> kept pre:for_loop->loop_body (0.60), pre:for_loop->loop_scope (0.30), pre:loop_control->for_loop (0.10)
+    pre:for_loop->loop_body -> broken (0.51) "It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6"
     pre:for_loop->loop_scope -> not applied (0.00) ""
-  kept: pre:loop_body->accumulator_pattern [broken, tier 0, 0.70], pre:for_loop->loop_body [broken, tier 0, 0.68], pre:loop_control->for_loop [broken, tier 0, 0.36]
+    pre:loop_control->for_loop -> broken (0.06) "sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6"
+  loop_control (concept edges): 2 candidates -> kept pre:loop_variable->loop_control (0.70), pre:loop_control->increment_operators (0.30)
+    pre:loop_variable->loop_control -> confirmed (0.42) "It prints 1, then 3, then 6; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6"
+    pre:loop_control->increment_operators -> confirmed (0.17) "so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6"
+  kept: pre:loop_body->accumulator_pattern [broken, tier 0, 0.70], pre:for_loop->loop_body [broken, tier 0, 0.51], pre:loop_control->for_loop [broken, tier 0, 0.06]
   reached across pre:loop_body->accumulator_pattern, entered next: loop_body
   clause coverage: c1 <- err:loop_control->WrongIterationCount; c2 <- mis:loop_control->ForLoopPartSkipped; c3 <- mis:loop_control->ForLoopPartSkipped
   not yet read: own edges of loop_body
@@ -1120,7 +1126,10 @@ start concepts (3): loop_control, accumulator_pattern, for_loop
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "It prints 1, then 3, then 6",
@@ -1162,7 +1171,7 @@ start concepts (3): loop_control, accumulator_pattern, for_loop
    "misconception": "ForLoopPartSkipped",
    "shadow_of": "mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime",
    "quote": "sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
-   "score": 0.18
+   "score": 0.21
   }
  ],
  "broken_edges": [
@@ -1175,13 +1184,13 @@ start concepts (3): loop_control, accumulator_pattern, for_loop
   {
    "edge": "pre:for_loop->loop_body",
    "quote": "It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
-   "score": 0.68,
+   "score": 0.51,
    "consequence_of": "mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime"
   },
   {
    "edge": "pre:loop_control->for_loop",
    "quote": "sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
-   "score": 0.36,
+   "score": 0.06,
    "consequence_of": "mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime"
   }
  ],
@@ -1250,6 +1259,25 @@ start concepts (3): loop_control, accumulator_pattern, for_loop
   },
   {
    "depth": 1,
+   "source": "for_loop",
+   "edge": "mis:for_loop->ForLoopPartSkipped",
+   "target": "ForLoopPartSkipped",
+   "kind": "misconception",
+   "label": "held",
+   "clauses": [
+    2,
+    3
+   ],
+   "quote": "sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
+   "confidence": 0.6,
+   "prune_score": 0.35,
+   "score": 0.21,
+   "logic": "A pass of a loop may leave out one of its parts (the condition test, the body, the update, or the initialization).",
+   "twin_logic": "Each pass of a for loop runs test, then body, then update, every time; the initialization runs once, at the start.",
+   "role": "primary"
+  },
+  {
+   "depth": 1,
    "source": "loop_control",
    "edge": "mis:loop_control->ForLoopPartSkipped",
    "target": "ForLoopPartSkipped",
@@ -1266,25 +1294,6 @@ start concepts (3): loop_control, accumulator_pattern, for_loop
    "logic": "A pass of a loop may leave out one of its parts (the condition test, the body, the update, or the initialization).",
    "twin_logic": "Each pass of a for loop runs test, then body, then update, every time; the initialization runs once, at the start.",
    "role": "context"
-  },
-  {
-   "depth": 1,
-   "source": "for_loop",
-   "edge": "mis:for_loop->ForLoopPartSkipped",
-   "target": "ForLoopPartSkipped",
-   "kind": "misconception",
-   "label": "held",
-   "clauses": [
-    2,
-    3
-   ],
-   "quote": "sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
-   "confidence": 0.6,
-   "prune_score": 0.3,
-   "score": 0.18,
-   "logic": "A pass of a loop may leave out one of its parts (the condition test, the body, the update, or the initialization).",
-   "twin_logic": "Each pass of a for loop runs test, then body, then update, every time; the initialization runs once, at the start.",
-   "role": "primary"
   },
   {
    "depth": 2,
@@ -1320,17 +1329,17 @@ start concepts (3): loop_control, accumulator_pattern, for_loop
    ],
    "quote": "It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
    "confidence": 0.85,
-   "prune_score": 0.8,
-   "score": 0.68,
+   "prune_score": 0.6000000000000001,
+   "score": 0.51,
    "logic": "The statements in braces after the for header are the loop body; they run once on every pass, between the test and the increment, exactly as in a while loop.",
    "twin_logic": null,
    "consequence_of": "mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime"
   },
   {
    "depth": 2,
-   "source": "loop_control",
+   "source": "for_loop",
    "edge": "pre:loop_control->for_loop",
-   "target": "for_loop",
+   "target": "loop_control",
    "kind": "prerequisite",
    "label": "broken",
    "clauses": [
@@ -1339,8 +1348,8 @@ start concepts (3): loop_control, accumulator_pattern, for_loop
    ],
    "quote": "sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
    "confidence": 0.6,
-   "prune_score": 0.6,
-   "score": 0.36,
+   "prune_score": 0.10000000000000002,
+   "score": 0.06,
    "logic": "The for header is exactly the three control slots, and the body runs after the test and before the update on each pass.",
    "twin_logic": null,
    "consequence_of": "mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime"
@@ -1593,8 +1602,8 @@ start concepts (3): loop_control, accumulator_pattern, for_loop
    ],
    "quote": "sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
    "confidence": 0.6,
-   "prune_score": 0.3,
-   "score": 0.18,
+   "prune_score": 0.35,
+   "score": 0.21,
    "logic": "A pass of a loop may leave out one of its parts (the condition test, the body, the update, or the initialization).",
    "twin_logic": "Each pass of a for loop runs test, then body, then update, every time; the initialization runs once, at the start.",
    "role": "primary"
@@ -1621,9 +1630,29 @@ start concepts (3): loop_control, accumulator_pattern, for_loop
   },
   {
    "depth": 2,
-   "source": "loop_control",
+   "source": "for_loop",
+   "edge": "pre:for_loop->loop_body",
+   "target": "loop_body",
+   "kind": "prerequisite",
+   "label": "broken",
+   "clauses": [
+    1,
+    2,
+    3
+   ],
+   "quote": "It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
+   "confidence": 0.85,
+   "prune_score": 0.6000000000000001,
+   "score": 0.51,
+   "logic": "The statements in braces after the for header are the loop body; they run once on every pass, between the test and the increment, exactly as in a while loop.",
+   "twin_logic": null,
+   "consequence_of": "mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime"
+  },
+  {
+   "depth": 2,
+   "source": "for_loop",
    "edge": "pre:loop_control->for_loop",
-   "target": "for_loop",
+   "target": "loop_control",
    "kind": "prerequisite",
    "label": "broken",
    "clauses": [
@@ -1632,8 +1661,8 @@ start concepts (3): loop_control, accumulator_pattern, for_loop
    ],
    "quote": "sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
    "confidence": 0.6,
-   "prune_score": 0.6,
-   "score": 0.36,
+   "prune_score": 0.10000000000000002,
+   "score": 0.06,
    "logic": "The for header is exactly the three control slots, and the body runs after the test and before the update on each pass.",
    "twin_logic": null,
    "consequence_of": "mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime"
@@ -1651,8 +1680,8 @@ start concepts (3): loop_control, accumulator_pattern, for_loop
    ],
    "quote": "It prints 1, then 3, then 6; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
    "confidence": 0.6,
-   "prune_score": 0.25,
-   "score": 0.15,
+   "prune_score": 0.7,
+   "score": 0.42,
    "logic": "The init, condition and update all act on the loop variable: the init sets it, the condition tests it, the update changes it.",
    "twin_logic": null
   },
@@ -1668,30 +1697,10 @@ start concepts (3): loop_control, accumulator_pattern, for_loop
    ],
    "quote": "so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
    "confidence": 0.55,
-   "prune_score": 0.15,
-   "score": 0.0825,
+   "prune_score": 0.3,
+   "score": 0.165,
    "logic": "The loop update i = i + 1 comes first; ++ (and +=) are then introduced as shorthand for that update.",
    "twin_logic": null
-  },
-  {
-   "depth": 2,
-   "source": "for_loop",
-   "edge": "pre:for_loop->loop_body",
-   "target": "loop_body",
-   "kind": "prerequisite",
-   "label": "broken",
-   "clauses": [
-    1,
-    2,
-    3
-   ],
-   "quote": "It prints 1, then 3, then 6; sum starts at 0 and on every pass i is added to it; so sum keeps the running total: 0+1 = 1, then 1+2 = 3, then 3+3 = 6",
-   "confidence": 0.85,
-   "prune_score": 0.8,
-   "score": 0.68,
-   "logic": "The statements in braces after the for header are the loop body; they run once on every pass, between the test and the increment, exactly as in a while loop.",
-   "twin_logic": null,
-   "consequence_of": "mis:accumulator_pattern->LoopBodyScopeImpliesLoopLifetime"
   },
   {
    "depth": 3,
@@ -1872,8 +1881,8 @@ start concepts (3): loop_control, accumulator_pattern, for_loop
  "unexplained_clauses": [],
  "stop_reason": "sufficient",
  "depth_reached": 4,
- "llm_calls": 0,
- "llm_cache_hits": 44,
+ "llm_calls": 2,
+ "llm_cache_hits": 42,
  "llm_calls_by_step": {
   "prune": 15,
   "label": 29
@@ -1906,6 +1915,25 @@ start concepts (3): loop_control, accumulator_pattern, for_loop
    }
   ],
   "not_counted": []
+ },
+ "overall_level_stage7": "L0",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "accumulator_pattern": "L0",
+   "loop_body": "L0",
+   "loop_control": "L2",
+   "loop_variable": "L2"
+  },
+  "shares": {
+   "L0": 0.5,
+   "L2": 0.5
+  },
+  "coherent": false,
+  "largest_share": "L0",
+  "base_level": "L0",
+  "decided_by": "held mistake",
+  "l4_check": "not run"
  }
 }
 ```

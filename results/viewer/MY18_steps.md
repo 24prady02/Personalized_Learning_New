@@ -48,7 +48,7 @@ Which code text tagged which concept (a generic concept fires on almost any Java
 | run_time_error | False | pattern | '<= a.length' | 2 |
 | statement | True | pattern | ';' | 1 |
 
-G: 23 concept nodes (4 generic), 23 concept edges, 159 misconception / error edges, 116 misconception / error nodes, 115 level nodes, 173 level-misconception links, 2 connected piece(s).
+G: 23 concept nodes (4 generic), 23 concept edges, 158 misconception / error edges, 115 misconception / error nodes, 115 level nodes, 173 level-misconception links, 2 connected piece(s).
 Note: concept nodes form 2 pieces (the KG has no edge between them): array_bounds,array_declaration,array_initializer,array_traversal,assignment,boolean_expression,comparison_operators,data_structure,data_type,expression,for_loop,increment_operators,indexing,length_field,loop_body,loop_control,loop_scope,loop_variable,off_by_one_error,run_time_error | control_flow,println,statement
 
 Concept edges of G (the links the walk can read; `pre:` = prerequisite A -> B, `par:` = parallel):
@@ -92,7 +92,7 @@ Misconception / error edges per concept (count), and level ways per concept (cou
 | data_structure | 0 | 11 |
 | data_type | 2 | 14 |
 | expression | 8 | 19 |
-| for_loop | 21 | 24 |
+| for_loop | 20 | 24 |
 | increment_operators | 5 | 16 |
 | indexing | 8 | 21 |
 | length_field | 2 | 15 |
@@ -120,7 +120,7 @@ The answer split into clauses (at sentence ends, ';', and before 'because' / 'so
 
 start: generic concepts whose tagging text occurs in the answer: assignment
 
-start: BM25 of the answer against each tagged concept: array_traversal 22.33 (hits 2), loop_control 17.93 (hits 1), for_loop 15.39 (hits 1), indexing 14.08 (hits 1), off_by_one_error 13.89 (hits 1), increment_operators 12.70 (hits 1), control_flow 11.84 (hits 1), array_declaration 11.75 (hits 1), array_bounds 11.65 (hits 1), array_initializer 11.22 (hits 1), length_field 11.12 (hits 1), boolean_expression 10.87 (hits 1), loop_variable 9.71 (hits 1), assignment 9.31 (hits 1), loop_body 8.10 (hits 1), comparison_operators 7.00 (hits 1), loop_scope 5.79 (hits 1), run_time_error 4.52 (hits 1), println 3.84 (hits 1), data_structure 1.63 (hits 1)
+start: BM25 of the answer against each tagged concept: array_traversal 22.30 (hits 2), loop_control 17.89 (hits 1), for_loop 15.30 (hits 1), indexing 14.06 (hits 1), off_by_one_error 13.88 (hits 1), increment_operators 12.68 (hits 1), control_flow 11.82 (hits 1), array_declaration 11.74 (hits 1), array_bounds 11.64 (hits 1), array_initializer 11.21 (hits 1), length_field 11.11 (hits 1), boolean_expression 10.86 (hits 1), loop_variable 9.69 (hits 1), assignment 9.29 (hits 1), loop_body 8.09 (hits 1), comparison_operators 6.99 (hits 1), loop_scope 5.78 (hits 1), run_time_error 4.52 (hits 1), println 3.83 (hits 1), data_structure 1.63 (hits 1)
 
 start: chosen array_traversal, loop_control, for_loop
 
@@ -357,7 +357,7 @@ Confidence: 0.8
 Parsed labels:
 (none)
 
-#### for_loop, misconceptions: 21 edges offered
+#### for_loop, misconceptions: 20 edges offered
 Edges offered:
 | edge |
 |---|
@@ -378,7 +378,6 @@ Edges offered:
 | mis:for_loop->LoopHeaderIsEquations \| wrong rule: The initialization, condition and update of a for header are equations that all hold at the same time. \| right rule: The three header parts are statements run at different moments: init once, then condition test, body, update, repeated. |
 | mis:for_loop->LoopImpliedByOneTest \| wrong rule: Testing one case is enough; Java will repeat the test for the other values by itself. \| right rule: A statement runs once each time control reaches it; repeating a test for many values needs a loop. |
 | mis:for_loop->LoopStepAlwaysOne \| wrong rule: A loop variable always goes up or down by 1, whatever the update says (so i = i - 4 is read as i--). \| right rule: The loop variable changes exactly as the update expression says (i += 2, i = i - 4, i *= 2, ...). |
-| mis:for_loop->MissingBraces \| wrong rule: Omits braces around a single-statement body of if, for or while. \| right rule: Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later. |
 | mis:for_loop->ProgramEndsAfterLoop \| wrong rule: When a loop finishes the program ends, so code after the loop never runs. \| right rule: When the loop condition becomes false, control continues with the first statement after the loop. |
 | mis:for_loop->ReturnDoesNotExitLoop \| wrong rule: A return inside a loop does not end the loop; it sets a value each pass (the last one is returned) or returns several values. \| right rule: When return executes, the method ends at once, so the loop stops on that pass. |
 | mis:for_loop->SingleIterationInsteadOfLoop \| wrong rule: A task that must be repeated is written once, without a loop, as if one pass were enough. \| right rule: A step that must happen several times (or an unknown number of times) needs a loop such as while or for; code without a loop runs once. |
@@ -1236,7 +1235,7 @@ Root-cause walk: held on ['for_loop', 'indexing', 'loop_control'], broken at [] 
 - loop_variable: L2 via output_prediction "i goes from 0 to a.length"
 - off_by_one_error: L0 via misconception "i goes from 0 to a.length; Using <= or < makes no difference here; because both go through the whole array; so it visits each element once"
 
-**Stop:** max depth at depth 4; prompts {'prune': 20, 'label': 40}, fresh model calls 0, cache hits 60
+**Stop:** max depth at depth 4; prompts {'prune': 20, 'label': 40}, fresh model calls 1, cache hits 59
 
 ### Held misconceptions
 | concept | misconception | kind | quote | score | shares_evidence_with |
@@ -1289,6 +1288,14 @@ Ways above L2 the model answered "wrong" (the kind of thing is done, but what is
 | indexing | lvl:indexing@L3#6 | L3 | relation_to_neighbour | 0.8 | [2, 3] | Using <= or < makes no difference here; because both go through the whole array |
 
 ### Overall level: L0
+
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L0**
+
+The L4 check was not run: the overall level is not L3. No model question was asked.
+
+**Final overall level: L0** (decided by: held mistake)
 
 Clause coverage (final):
 | clause | covered by |
@@ -1347,7 +1354,7 @@ Figure 8 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 ```
 clauses: i goes from 0 to a.length | Using <= or < makes no difference here | because both go through the whole array | so it visits each element once
 start: generic concepts whose tagging text occurs in the answer: assignment
-start: BM25 of the answer against each tagged concept: array_traversal 22.33 (hits 2), loop_control 17.93 (hits 1), for_loop 15.39 (hits 1), indexing 14.08 (hits 1), off_by_one_error 13.89 (hits 1), increment_operators 12.70 (hits 1), control_flow 11.84 (hits 1), array_declaration 11.75 (hits 1), array_bounds 11.65 (hits 1), array_initializer 11.22 (hits 1), length_field 11.12 (hits 1), boolean_expression 10.87 (hits 1), loop_variable 9.71 (hits 1), assignment 9.31 (hits 1), loop_body 8.10 (hits 1), comparison_operators 7.00 (hits 1), loop_scope 5.79 (hits 1), run_time_error 4.52 (hits 1), println 3.84 (hits 1), data_structure 1.63 (hits 1)
+start: BM25 of the answer against each tagged concept: array_traversal 22.30 (hits 2), loop_control 17.89 (hits 1), for_loop 15.30 (hits 1), indexing 14.06 (hits 1), off_by_one_error 13.88 (hits 1), increment_operators 12.68 (hits 1), control_flow 11.82 (hits 1), array_declaration 11.74 (hits 1), array_bounds 11.64 (hits 1), array_initializer 11.21 (hits 1), length_field 11.11 (hits 1), boolean_expression 10.86 (hits 1), loop_variable 9.69 (hits 1), assignment 9.29 (hits 1), loop_body 8.09 (hits 1), comparison_operators 6.99 (hits 1), loop_scope 5.78 (hits 1), run_time_error 4.52 (hits 1), println 3.83 (hits 1), data_structure 1.63 (hits 1)
 start: chosen array_traversal, loop_control, for_loop
 start concepts (3): array_traversal, loop_control, for_loop
 --- depth 1: current concepts ['array_traversal', 'loop_control', 'for_loop']
@@ -1371,7 +1378,7 @@ start concepts (3): array_traversal, loop_control, for_loop
     lvl:loop_control@L3#5: wrong (0.85) -> not applied
     lvl:loop_control@L3#5 -> not applied (0.00) ""
     lvl:loop_control@L2#1 -> not applied (0.00) ""
-  for_loop (misconceptions): 21 candidates -> kept mis:for_loop->IdiomOverridesCode (0.60), err:for_loop->WrongIterationCount (0.30), mis:for_loop->LoopHeaderIsEquations (0.10)
+  for_loop (misconceptions): 20 candidates -> kept mis:for_loop->IdiomOverridesCode (0.60), err:for_loop->WrongIterationCount (0.30), mis:for_loop->LoopHeaderIsEquations (0.10)
     mis:for_loop->IdiomOverridesCode -> held (0.54) "Using <= or < makes no difference here; because both go through the whole array; so it visits each element once"
     err:for_loop->WrongIterationCount -> not applied (0.00) ""
     mis:for_loop->LoopHeaderIsEquations -> not applied (0.00) ""
@@ -1477,7 +1484,10 @@ start concepts (3): array_traversal, loop_control, for_loop
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "i goes from 0 to a.length",
@@ -2336,8 +2346,8 @@ start concepts (3): array_traversal, loop_control, for_loop
  "unexplained_clauses": [],
  "stop_reason": "max depth",
  "depth_reached": 4,
- "llm_calls": 0,
- "llm_cache_hits": 60,
+ "llm_calls": 1,
+ "llm_cache_hits": 59,
  "llm_calls_by_step": {
   "prune": 20,
   "label": 40
@@ -2498,6 +2508,28 @@ start concepts (3): array_traversal, loop_control, for_loop
    }
   ],
   "not_counted": []
+ },
+ "overall_level_stage7": "L0",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "array_traversal": "L0",
+   "for_loop": "L0",
+   "indexing": "L0",
+   "length_field": "L0",
+   "loop_control": "L0",
+   "loop_variable": "L2",
+   "off_by_one_error": "L0"
+  },
+  "shares": {
+   "L0": 0.86,
+   "L2": 0.14
+  },
+  "coherent": false,
+  "largest_share": "L0",
+  "base_level": "L0",
+  "decided_by": "held mistake",
+  "l4_check": "not run"
  }
 }
 ```

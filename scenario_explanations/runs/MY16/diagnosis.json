@@ -6,7 +6,10 @@
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "sum adds every element, giving 22",
@@ -626,20 +629,19 @@
   {
    "depth": 2,
    "source": "for_loop",
-   "edge": "mis:for_loop->ForIsConditional",
-   "target": "ForIsConditional",
-   "kind": "misconception",
+   "edge": "err:for_loop->WrongIterationCount",
+   "target": "WrongIterationCount",
+   "kind": "error",
    "label": "correct",
    "clauses": [
-    1,
-    2
+    1
    ],
-   "quote": "sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9",
-   "confidence": 0.9,
+   "quote": "sum adds every element, giving 22",
+   "confidence": 0.8,
    "prune_score": 0.4,
-   "score": 0.36,
-   "logic": "The body of a for statement executes at most once.",
-   "twin_logic": "The body of a for statement runs once for every pass on which the condition is true, which can be many times.",
+   "score": 0.32,
+   "logic": "Updates the loop counter so that the loop runs the wrong number of times.",
+   "twin_logic": "The init, test and update together decide the number of passes; trace them to check the count.",
    "role": "primary"
   },
   {
@@ -654,9 +656,9 @@
     2
    ],
    "quote": "sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9",
-   "confidence": 0.7,
+   "confidence": 0.6,
    "prune_score": 0.3,
-   "score": 0.21,
+   "score": 0.18,
    "logic": "The repeat count of a counted loop says how many of the body statements are executed.",
    "twin_logic": "The repeat count is how many times the whole body runs; every pass runs all body statements.",
    "role": "primary"
@@ -664,20 +666,21 @@
   {
    "depth": 2,
    "source": "for_loop",
-   "edge": "mis:for_loop->ProgramEndsAfterLoop",
-   "target": "ProgramEndsAfterLoop",
+   "edge": "mis:for_loop->ForIsConditional",
+   "target": "ForIsConditional",
    "kind": "misconception",
    "label": "correct",
    "clauses": [
-    3
+    1,
+    2
    ],
-   "quote": "For avg, sum / a.length is divided first as ints, 22 / 4 = 5, and then the (double) makes it 5.0",
-   "confidence": 0.8,
+   "quote": "sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9",
+   "confidence": 0.85,
    "prune_score": 0.3,
-   "score": 0.24,
-   "logic": "When a loop finishes the program ends, so code after the loop never runs.",
-   "twin_logic": "When the loop condition becomes false, control continues with the first statement after the loop.",
-   "role": "context"
+   "score": 0.255,
+   "logic": "The body of a for statement executes at most once.",
+   "twin_logic": "The body of a for statement runs once for every pass on which the condition is true, which can be many times.",
+   "role": "primary"
   },
   {
    "depth": 2,
@@ -944,8 +947,8 @@
  "unexplained_clauses": [],
  "stop_reason": "max depth",
  "depth_reached": 4,
- "llm_calls": 0,
- "llm_cache_hits": 78,
+ "llm_calls": 2,
+ "llm_cache_hits": 76,
  "llm_calls_by_step": {
   "prune": 26,
   "label": 52
@@ -997,5 +1000,28 @@
     "reason": "confidence 0.60 is not above 0.60"
    }
   ]
+ },
+ "overall_level_stage7": "L0",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "accumulator_pattern": "L2",
+   "arithmetic_operators": "L2",
+   "array_traversal": "L3",
+   "compound_assignment": "L2",
+   "explicit_cast": "L0",
+   "for_loop": "L2",
+   "running_extreme": "L2"
+  },
+  "shares": {
+   "L0": 0.14,
+   "L2": 0.71,
+   "L3": 0.14
+  },
+  "coherent": false,
+  "largest_share": "L2",
+  "base_level": "L0",
+  "decided_by": "held mistake",
+  "l4_check": "not run"
  }
 }

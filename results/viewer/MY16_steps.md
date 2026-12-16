@@ -68,7 +68,7 @@ Which code text tagged which concept (a generic concept fires on almost any Java
 | string_literal | True | pattern | '" "' | 8 |
 | type_conversion | False | pattern | '(double)' | 7 |
 
-G: 32 concept nodes (6 generic), 36 concept edges, 199 misconception / error edges, 141 misconception / error nodes, 160 level nodes, 225 level-misconception links, 1 connected piece(s).
+G: 32 concept nodes (6 generic), 36 concept edges, 197 misconception / error edges, 140 misconception / error nodes, 160 level nodes, 225 level-misconception links, 1 connected piece(s).
 
 Concept edges of G (the links the walk can read; `pre:` = prerequisite A -> B, `par:` = parallel):
 | edge | type | rule (logic) |
@@ -128,8 +128,8 @@ Misconception / error edges per concept (count), and level ways per concept (cou
 | data_type | 2 | 14 |
 | explicit_cast | 6 | 19 |
 | expression | 8 | 19 |
-| for_loop | 21 | 24 |
-| if_statement | 22 | 19 |
+| for_loop | 20 | 24 |
+| if_statement | 21 | 19 |
 | increment_operators | 5 | 16 |
 | indexing | 8 | 21 |
 | length_field | 2 | 15 |
@@ -160,7 +160,7 @@ The answer split into clauses (at sentence ends, ';', and before 'because' / 'so
 
 start: generic concepts whose tagging text occurs in the answer: assignment
 
-start: BM25 of the answer against each tagged concept: accumulator_pattern 24.23 (hits 1), arithmetic_operators 23.06 (hits 1), running_extreme 21.49 (hits 2), loop_body 18.47 (hits 1), for_loop 18.13 (hits 1), compound_assignment 17.90 (hits 1), loop_control 17.72 (hits 1), array_traversal 16.34 (hits 2), assignment 15.20 (hits 1), explicit_cast 15.12 (hits 1), type_conversion 14.88 (hits 1), string_concatenation 14.62 (hits 1), indexing 12.13 (hits 1), if_statement 12.06 (hits 1), println 11.61 (hits 1), array_declaration 11.47 (hits 1), increment_operators 10.82 (hits 1), length_field 10.75 (hits 1), loop_scope 10.70 (hits 1), loop_variable 9.28 (hits 1), control_flow 8.50 (hits 1), boolean_expression 8.24 (hits 2), comparison_operators 6.93 (hits 1), array_initializer 6.81 (hits 1), array_bounds 6.51 (hits 1), string_conversion 5.35 (hits 2), data_structure 1.64 (hits 1)
+start: BM25 of the answer against each tagged concept: accumulator_pattern 24.19 (hits 1), arithmetic_operators 23.03 (hits 1), running_extreme 21.46 (hits 2), loop_body 18.40 (hits 1), for_loop 18.34 (hits 1), compound_assignment 17.87 (hits 1), loop_control 17.68 (hits 1), array_traversal 16.31 (hits 2), assignment 15.15 (hits 1), explicit_cast 15.10 (hits 1), type_conversion 14.86 (hits 1), string_concatenation 14.59 (hits 1), indexing 12.11 (hits 1), if_statement 12.09 (hits 1), println 11.59 (hits 1), array_declaration 11.45 (hits 1), increment_operators 10.79 (hits 1), length_field 10.74 (hits 1), loop_scope 10.68 (hits 1), loop_variable 9.26 (hits 1), control_flow 8.47 (hits 1), boolean_expression 8.22 (hits 2), comparison_operators 6.91 (hits 1), array_initializer 6.80 (hits 1), array_bounds 6.50 (hits 1), string_conversion 5.35 (hits 2), data_structure 1.64 (hits 1)
 
 start: chosen accumulator_pattern, arithmetic_operators, running_extreme
 
@@ -480,7 +480,7 @@ mis:running_extreme->ExtremeStartsAtZero [correct, tier 2, 0.60], mis:accumulato
 | c2 | max starts at 4 and keeps the biggest, 9 | mis:accumulator_pattern->StateChangeIgnoredAcrossPasses |
 | c3 | For avg, sum / a.length is divided first as ints, 22 / 4 = 5, and then the (double) makes it 5.0 | not covered yet |
 
-**Uncovered clauses bring in (BM25 of the uncovered clauses against unvisited concepts):** explicit_cast (15.09), compound_assignment (14.25), for_loop (13.50)
+**Uncovered clauses bring in (BM25 of the uncovered clauses against unvisited concepts):** explicit_cast (15.06), compound_assignment (14.22), for_loop (13.64)
 
 **Graph check, not yet read (the walk may not stop while these remain):** own edges of compound_assignment, own edges of explicit_cast, own edges of for_loop, par:running_extreme~accumulator_pattern, par:string_concatenation~arithmetic_operators, pre:arithmetic_operators->expression, pre:array_traversal->running_extreme, pre:compound_assignment->accumulator_pattern, pre:loop_body->accumulator_pattern
 
@@ -815,7 +815,7 @@ Parsed labels:
 | lvl:compound_assignment@L2#1 | shown | 0.25 | 0.55 | 0.14 | c1 | sum adds every element, giving 22 |
 | lvl:compound_assignment@L3#0 | not applied |  |  | 0.0 |  |  |
 
-#### for_loop, misconceptions: 21 edges offered
+#### for_loop, misconceptions: 20 edges offered
 Edges offered:
 | edge |
 |---|
@@ -836,36 +836,35 @@ Edges offered:
 | mis:for_loop->LoopHeaderIsEquations \| wrong rule: The initialization, condition and update of a for header are equations that all hold at the same time. \| right rule: The three header parts are statements run at different moments: init once, then condition test, body, update, repeated. |
 | mis:for_loop->LoopImpliedByOneTest \| wrong rule: Testing one case is enough; Java will repeat the test for the other values by itself. \| right rule: A statement runs once each time control reaches it; repeating a test for many values needs a loop. |
 | mis:for_loop->LoopStepAlwaysOne \| wrong rule: A loop variable always goes up or down by 1, whatever the update says (so i = i - 4 is read as i--). \| right rule: The loop variable changes exactly as the update expression says (i += 2, i = i - 4, i *= 2, ...). |
-| mis:for_loop->MissingBraces \| wrong rule: Omits braces around a single-statement body of if, for or while. \| right rule: Braces are optional for a single-statement body, but using them anyway avoids bugs when statements are added later. |
 | mis:for_loop->ProgramEndsAfterLoop \| wrong rule: When a loop finishes the program ends, so code after the loop never runs. \| right rule: When the loop condition becomes false, control continues with the first statement after the loop. |
 | mis:for_loop->ReturnDoesNotExitLoop \| wrong rule: A return inside a loop does not end the loop; it sets a value each pass (the last one is returned) or returns several values. \| right rule: When return executes, the method ends at once, so the loop stops on that pass. |
 | mis:for_loop->SingleIterationInsteadOfLoop \| wrong rule: A task that must be repeated is written once, without a loop, as if one pass were enough. \| right rule: A step that must happen several times (or an unknown number of times) needs a loop such as while or for; code without a loop runs once. |
 
 Prune: the model's reply (edge id and score; the kept edges sum to 1):
 ```
-mis:for_loop->ForIsConditional (0.40), mis:for_loop->LoopCountIsStatementCount (0.30), mis:for_loop->ProgramEndsAfterLoop (0.30)
+err:for_loop->WrongIterationCount (0.40), mis:for_loop->LoopCountIsStatementCount (0.30), mis:for_loop->ForIsConditional (0.30)
 ```
-Kept by pruning: mis:for_loop->ForIsConditional (0.40), mis:for_loop->LoopCountIsStatementCount (0.30), mis:for_loop->ProgramEndsAfterLoop (0.30)
+Kept by pruning: err:for_loop->WrongIterationCount (0.40), mis:for_loop->LoopCountIsStatementCount (0.30), mis:for_loop->ForIsConditional (0.30)
 
 Label prompt for the misconception / error edges (judged together). The model saw the program, the question, the numbered clauses, and these edges with their wrong rule and right rule:
 | edge |
 |---|
-| mis:for_loop->ForIsConditional \| wrong rule: The body of a for statement executes at most once. \| right rule: The body of a for statement runs once for every pass on which the condition is true, which can be many times. |
+| err:for_loop->WrongIterationCount \| wrong rule: Updates the loop counter so that the loop runs the wrong number of times. \| right rule: The init, test and update together decide the number of passes; trace them to check the count. |
 | mis:for_loop->LoopCountIsStatementCount \| wrong rule: The repeat count of a counted loop says how many of the body statements are executed. \| right rule: The repeat count is how many times the whole body runs; every pass runs all body statements. |
-| mis:for_loop->ProgramEndsAfterLoop \| wrong rule: When a loop finishes the program ends, so code after the loop never runs. \| right rule: When the loop condition becomes false, control continues with the first statement after the loop. |
+| mis:for_loop->ForIsConditional \| wrong rule: The body of a for statement executes at most once. \| right rule: The body of a for statement runs once for every pass on which the condition is true, which can be many times. |
 Model's reply:
 ```
-mis:for_loop->ForIsConditional | correct | clauses: 1, 2 | confidence: 0.9
-mis:for_loop->LoopCountIsStatementCount | correct | clauses: 1, 2 | confidence: 0.7
-mis:for_loop->ProgramEndsAfterLoop | correct | clauses: 3 | confidence: 0.8
+err:for_loop->WrongIterationCount | correct | clauses: 1 | confidence: 0.8
+mis:for_loop->LoopCountIsStatementCount | correct | clauses: 1, 2 | confidence: 0.6
+mis:for_loop->ForIsConditional | correct | clauses: 1, 2 | confidence: 0.85
 ```
 
 Parsed labels:
 | edge | label | prune score | confidence | score | clauses | words |
 |---|---|---|---|---|---|---|
-| mis:for_loop->ForIsConditional | correct | 0.4 | 0.9 | 0.36 | c1, c2 | sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9 |
-| mis:for_loop->LoopCountIsStatementCount | correct | 0.3 | 0.7 | 0.21 | c1, c2 | sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9 |
-| mis:for_loop->ProgramEndsAfterLoop | correct | 0.3 | 0.8 | 0.24 | c3 | For avg, sum / a.length is divided first as ints, 22 / 4 = 5, and then the (double) makes it 5.0 |
+| err:for_loop->WrongIterationCount | correct | 0.4 | 0.8 | 0.32 | c1 | sum adds every element, giving 22 |
+| mis:for_loop->LoopCountIsStatementCount | correct | 0.3 | 0.6 | 0.18 | c1, c2 | sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9 |
+| mis:for_loop->ForIsConditional | correct | 0.3 | 0.85 | 0.26 | c1, c2 | sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9 |
 
 #### for_loop, level ways: 24 edges offered
 Edges offered:
@@ -1541,7 +1540,7 @@ Root-cause walk: held on ['explicit_cast'], broken at [] (consequences: pre:type
 - for_loop: L2 via output_prediction "sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9"
 - running_extreme: L2 via output_prediction "max starts at 4 and keeps the biggest, 9"
 
-**Stop:** max depth at depth 4; prompts {'prune': 26, 'label': 52}, fresh model calls 0, cache hits 78
+**Stop:** max depth at depth 4; prompts {'prune': 26, 'label': 52}, fresh model calls 2, cache hits 76
 
 ### Held misconceptions
 | concept | misconception | kind | quote | score | shares_evidence_with |
@@ -1580,6 +1579,14 @@ Ways above L2 the model answered "wrong" (the kind of thing is done, but what is
 
 ### Overall level: L0
 
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L0**
+
+The L4 check was not run: the overall level is not L3. No model question was asked.
+
+**Final overall level: L0** (decided by: held mistake)
+
 Clause coverage (final):
 | clause | covered by |
 |---|---|
@@ -1610,9 +1617,9 @@ Figure 8 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 | 2 | explicit_cast | lvl:explicit_cast@L0#0 | level | shown | 0.5 | 0.85 | 0.425 | [3] | For avg, sum / a.length is divided first as ints, 22 / 4 = 5, and then the (double) makes it 5.0 |
 | 2 | compound_assignment | lvl:compound_assignment@L3#3 | level | shown | 0.5 | 0.6 | 0.3 | [1] | sum adds every element, giving 22 |
 | 2 | compound_assignment | lvl:compound_assignment@L2#1 | level | shown | 0.25 | 0.55 | 0.1375 | [1] | sum adds every element, giving 22 |
-| 2 | for_loop | mis:for_loop->ForIsConditional | misconception | correct | 0.4 | 0.9 | 0.36 | [1, 2] | sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9 |
-| 2 | for_loop | mis:for_loop->LoopCountIsStatementCount | misconception | correct | 0.3 | 0.7 | 0.21 | [1, 2] | sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9 |
-| 2 | for_loop | mis:for_loop->ProgramEndsAfterLoop | misconception | correct | 0.3 | 0.8 | 0.24 | [3] | For avg, sum / a.length is divided first as ints, 22 / 4 = 5, and then the (double) makes it 5.0 |
+| 2 | for_loop | err:for_loop->WrongIterationCount | error | correct | 0.4 | 0.8 | 0.32 | [1] | sum adds every element, giving 22 |
+| 2 | for_loop | mis:for_loop->LoopCountIsStatementCount | misconception | correct | 0.3 | 0.6 | 0.18 | [1, 2] | sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9 |
+| 2 | for_loop | mis:for_loop->ForIsConditional | misconception | correct | 0.3 | 0.85 | 0.255 | [1, 2] | sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9 |
 | 2 | for_loop | lvl:for_loop@L2#1 | level | shown | 0.4 | 0.8 | 0.32 | [1, 2] | sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9 |
 | 3 | explicit_cast | pre:type_conversion->explicit_cast | prerequisite | broken | 0.85 | 0.75 | 0.6375 | [3] | For avg, sum / a.length is divided first as ints, 22 / 4 = 5, and then the (double) makes it 5.0 |
 | 3 | array_traversal | mis:array_traversal->OffByOneBound | misconception | correct | 0.3 | 0.6 | 0.18 | [1, 2] | sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9 |
@@ -1646,7 +1653,7 @@ Figure 8 (final picture): C:\Users\magnu\OneDrive\Desktop\ES_VIterbi_Personalize
 ```
 clauses: sum adds every element, giving 22 | max starts at 4 and keeps the biggest, 9 | For avg, sum / a.length is divided first as ints, 22 / 4 = 5, and then the (double) makes it 5.0
 start: generic concepts whose tagging text occurs in the answer: assignment
-start: BM25 of the answer against each tagged concept: accumulator_pattern 24.23 (hits 1), arithmetic_operators 23.06 (hits 1), running_extreme 21.49 (hits 2), loop_body 18.47 (hits 1), for_loop 18.13 (hits 1), compound_assignment 17.90 (hits 1), loop_control 17.72 (hits 1), array_traversal 16.34 (hits 2), assignment 15.20 (hits 1), explicit_cast 15.12 (hits 1), type_conversion 14.88 (hits 1), string_concatenation 14.62 (hits 1), indexing 12.13 (hits 1), if_statement 12.06 (hits 1), println 11.61 (hits 1), array_declaration 11.47 (hits 1), increment_operators 10.82 (hits 1), length_field 10.75 (hits 1), loop_scope 10.70 (hits 1), loop_variable 9.28 (hits 1), control_flow 8.50 (hits 1), boolean_expression 8.24 (hits 2), comparison_operators 6.93 (hits 1), array_initializer 6.81 (hits 1), array_bounds 6.51 (hits 1), string_conversion 5.35 (hits 2), data_structure 1.64 (hits 1)
+start: BM25 of the answer against each tagged concept: accumulator_pattern 24.19 (hits 1), arithmetic_operators 23.03 (hits 1), running_extreme 21.46 (hits 2), loop_body 18.40 (hits 1), for_loop 18.34 (hits 1), compound_assignment 17.87 (hits 1), loop_control 17.68 (hits 1), array_traversal 16.31 (hits 2), assignment 15.15 (hits 1), explicit_cast 15.10 (hits 1), type_conversion 14.86 (hits 1), string_concatenation 14.59 (hits 1), indexing 12.11 (hits 1), if_statement 12.09 (hits 1), println 11.59 (hits 1), array_declaration 11.45 (hits 1), increment_operators 10.79 (hits 1), length_field 10.74 (hits 1), loop_scope 10.68 (hits 1), loop_variable 9.26 (hits 1), control_flow 8.47 (hits 1), boolean_expression 8.22 (hits 2), comparison_operators 6.91 (hits 1), array_initializer 6.80 (hits 1), array_bounds 6.50 (hits 1), string_conversion 5.35 (hits 2), data_structure 1.64 (hits 1)
 start: chosen accumulator_pattern, arithmetic_operators, running_extreme
 start concepts (3): accumulator_pattern, arithmetic_operators, running_extreme
 --- depth 1: current concepts ['accumulator_pattern', 'arithmetic_operators', 'running_extreme']
@@ -1672,7 +1679,7 @@ start concepts (3): accumulator_pattern, arithmetic_operators, running_extreme
     lvl:running_extreme@L1#0 -> shown (0.23) "max starts at 4 and keeps the biggest, 9"
   kept: mis:running_extreme->ExtremeStartsAtZero [correct, tier 2, 0.60], mis:accumulator_pattern->StateChangeIgnoredAcrossPasses [correct, tier 2, 0.42], lvl:accumulator_pattern@L2#1 [shown, tier 2, 0.38]
   clause coverage: c1 <- mis:accumulator_pattern->StateChangeIgnoredAcrossPasses; c2 <- mis:accumulator_pattern->StateChangeIgnoredAcrossPasses; c3 uncovered
-  uncovered clauses bring in: explicit_cast (15.09), compound_assignment (14.25), for_loop (13.50)
+  uncovered clauses bring in: explicit_cast (15.06), compound_assignment (14.22), for_loop (13.64)
   not yet read: own edges of compound_assignment, own edges of explicit_cast, own edges of for_loop, par:running_extreme~accumulator_pattern, par:string_concatenation~arithmetic_operators, pre:arithmetic_operators->expression, pre:array_traversal->running_extreme, pre:compound_assignment->accumulator_pattern, pre:loop_body->accumulator_pattern
 --- depth 2: current concepts ['accumulator_pattern', 'arithmetic_operators', 'running_extreme', 'explicit_cast', 'compound_assignment', 'for_loop']
   accumulator_pattern (concept edges): 3 candidates -> kept par:running_extreme~accumulator_pattern (0.50), pre:loop_body->accumulator_pattern (0.30), pre:compound_assignment->accumulator_pattern (0.20)
@@ -1699,10 +1706,10 @@ start concepts (3): accumulator_pattern, arithmetic_operators, running_extreme
     lvl:compound_assignment@L3#3 -> shown (0.30) "sum adds every element, giving 22"
     lvl:compound_assignment@L2#1 -> shown (0.14) "sum adds every element, giving 22"
     lvl:compound_assignment@L3#0 -> not applied (0.00) ""
-  for_loop (misconceptions): 21 candidates -> kept mis:for_loop->ForIsConditional (0.40), mis:for_loop->LoopCountIsStatementCount (0.30), mis:for_loop->ProgramEndsAfterLoop (0.30)
-    mis:for_loop->ForIsConditional -> correct (0.36) "sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9"
-    mis:for_loop->LoopCountIsStatementCount -> correct (0.21) "sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9"
-    mis:for_loop->ProgramEndsAfterLoop -> correct (0.24) "For avg, sum / a.length is divided first as ints, 22 / 4 = 5, and then the (double) makes it 5.0"
+  for_loop (misconceptions): 20 candidates -> kept err:for_loop->WrongIterationCount (0.40), mis:for_loop->LoopCountIsStatementCount (0.30), mis:for_loop->ForIsConditional (0.30)
+    err:for_loop->WrongIterationCount -> correct (0.32) "sum adds every element, giving 22"
+    mis:for_loop->LoopCountIsStatementCount -> correct (0.18) "sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9"
+    mis:for_loop->ForIsConditional -> correct (0.26) "sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9"
   for_loop (level ways): 24 candidates -> kept lvl:for_loop@L2#1 (0.40), lvl:for_loop@L3#2 (0.35), lvl:for_loop@L2#0 (0.25)
     lvl:for_loop@L2#1 -> shown (0.32) "sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9"
     lvl:for_loop@L3#2 -> not applied (0.00) ""
@@ -1784,7 +1791,10 @@ start concepts (3): accumulator_pattern, arithmetic_operators, running_extreme
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "sum adds every element, giving 22",
@@ -2404,20 +2414,19 @@ start concepts (3): accumulator_pattern, arithmetic_operators, running_extreme
   {
    "depth": 2,
    "source": "for_loop",
-   "edge": "mis:for_loop->ForIsConditional",
-   "target": "ForIsConditional",
-   "kind": "misconception",
+   "edge": "err:for_loop->WrongIterationCount",
+   "target": "WrongIterationCount",
+   "kind": "error",
    "label": "correct",
    "clauses": [
-    1,
-    2
+    1
    ],
-   "quote": "sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9",
-   "confidence": 0.9,
+   "quote": "sum adds every element, giving 22",
+   "confidence": 0.8,
    "prune_score": 0.4,
-   "score": 0.36,
-   "logic": "The body of a for statement executes at most once.",
-   "twin_logic": "The body of a for statement runs once for every pass on which the condition is true, which can be many times.",
+   "score": 0.32,
+   "logic": "Updates the loop counter so that the loop runs the wrong number of times.",
+   "twin_logic": "The init, test and update together decide the number of passes; trace them to check the count.",
    "role": "primary"
   },
   {
@@ -2432,9 +2441,9 @@ start concepts (3): accumulator_pattern, arithmetic_operators, running_extreme
     2
    ],
    "quote": "sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9",
-   "confidence": 0.7,
+   "confidence": 0.6,
    "prune_score": 0.3,
-   "score": 0.21,
+   "score": 0.18,
    "logic": "The repeat count of a counted loop says how many of the body statements are executed.",
    "twin_logic": "The repeat count is how many times the whole body runs; every pass runs all body statements.",
    "role": "primary"
@@ -2442,20 +2451,21 @@ start concepts (3): accumulator_pattern, arithmetic_operators, running_extreme
   {
    "depth": 2,
    "source": "for_loop",
-   "edge": "mis:for_loop->ProgramEndsAfterLoop",
-   "target": "ProgramEndsAfterLoop",
+   "edge": "mis:for_loop->ForIsConditional",
+   "target": "ForIsConditional",
    "kind": "misconception",
    "label": "correct",
    "clauses": [
-    3
+    1,
+    2
    ],
-   "quote": "For avg, sum / a.length is divided first as ints, 22 / 4 = 5, and then the (double) makes it 5.0",
-   "confidence": 0.8,
+   "quote": "sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9",
+   "confidence": 0.85,
    "prune_score": 0.3,
-   "score": 0.24,
-   "logic": "When a loop finishes the program ends, so code after the loop never runs.",
-   "twin_logic": "When the loop condition becomes false, control continues with the first statement after the loop.",
-   "role": "context"
+   "score": 0.255,
+   "logic": "The body of a for statement executes at most once.",
+   "twin_logic": "The body of a for statement runs once for every pass on which the condition is true, which can be many times.",
+   "role": "primary"
   },
   {
    "depth": 2,
@@ -2722,8 +2732,8 @@ start concepts (3): accumulator_pattern, arithmetic_operators, running_extreme
  "unexplained_clauses": [],
  "stop_reason": "max depth",
  "depth_reached": 4,
- "llm_calls": 0,
- "llm_cache_hits": 78,
+ "llm_calls": 2,
+ "llm_cache_hits": 76,
  "llm_calls_by_step": {
   "prune": 26,
   "label": 52
@@ -2775,6 +2785,29 @@ start concepts (3): accumulator_pattern, arithmetic_operators, running_extreme
     "reason": "confidence 0.60 is not above 0.60"
    }
   ]
+ },
+ "overall_level_stage7": "L0",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "accumulator_pattern": "L2",
+   "arithmetic_operators": "L2",
+   "array_traversal": "L3",
+   "compound_assignment": "L2",
+   "explicit_cast": "L0",
+   "for_loop": "L2",
+   "running_extreme": "L2"
+  },
+  "shares": {
+   "L0": 0.14,
+   "L2": 0.71,
+   "L3": 0.14
+  },
+  "coherent": false,
+  "largest_share": "L2",
+  "base_level": "L0",
+  "decided_by": "held mistake",
+  "l4_check": "not run"
  }
 }
 ```

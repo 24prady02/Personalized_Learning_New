@@ -31,8 +31,8 @@ System.out.println(i);
 | L0 | prestructural | holds a rule that contradicts Java, or reads the code in an everyday sense |
 | L1 | unistructural | names a part or states one rule without applying it |
 | L2 | multistructural | applies the rules to the code step by step (a trace, a predicted output, one step) |
-| L3 | relational | relates the parts to each other or gives the purpose of the whole |
-| L4 | extended abstract | reasons beyond the given code (a change, an error, a new program) |
+| L3 | relational | relates the parts to each other or gives the purpose of the whole; also predicts the change, diagnoses the error or writes the program that the question asks for |
+| L4 | extended abstract | goes beyond the question and the code: a general rule, a case or a change that nobody asked about |
 
 A level is never asked from the model directly. For each concept the model only says which *ways* of showing a level the student's words show (for example "output prediction", which sits at L2) and which wrong rules the student holds. The level is then read off by fixed rules.
 
@@ -62,7 +62,7 @@ Stage 1 read the program and found 12 concepts in it. Not all of them count for 
 
 ![The concepts of this run, coloured by level](figure08.png)
 
-*The concepts of this program and the links between them, after the run. A coloured concept has a level (red L0, orange L1, yellow L2, light green L3, green L4); a grey concept was found in the code but the answer shows nothing about it. A thick black outline marks the root cause, and a diamond is a wrong rule the student holds. The picture also colours generic concepts that have a level; the table above says which of them are counted.*
+*The concepts of this program and the links between them, after the run. A coloured concept has a level (red L0, orange L1, yellow L2, light green L3, green L4; with the L4 check no single concept is above L3); a grey concept was found in the code but the answer shows nothing about it. A thick black outline marks the root cause, and a diamond is a wrong rule the student holds. The picture also colours generic concepts that have a level; the table above says which of them are counted.*
 
 **Where this step comes from**
 
@@ -79,6 +79,8 @@ Each component gets its level by the first of these rules that fits:
 - **(c)** otherwise the **highest** level at which a way is shown. One shown way is enough, because the levels build on each other.
 
 A way above L2 is counted only when the model's confidence is above 0.60 and it does not rest only on the words of a held mistake.
+
+Three ways are filed at L4 in the graph: "predict a change", "diagnose an error" and "transfer to a new program". When one of them is shown it counts here as a way at **L3**: an answer that predicts the change, finds the error or writes the program that the question asks for has met the task, and that is relational. So no component is above L3. Whether the answer as a whole is L4 is decided in step 6.
 
 ### `for_loop`: L0
 
@@ -106,6 +108,7 @@ A way above L2 is counted only when the model's confidence is above 0.60 and it 
 - **Rule (b).** Only L0 ways are shown: inconsistent trace.
 - Student's words: "Each pass starts again with i = 1; so i goes 1, 2, 3 and back to 1, and the println lines are never reached"
 - All ways shown on this concept: L0 "inconsistent trace" (confidence 0.85).
+- The error WrongIterationCount is also noted on this concept. An error makes a concept L0 only at the root cause, so the level here stays L0.
 - The student does this kind of thing, but what is said is wrong in Java, so it is not counted: L3 "relation to neighbour".
 
 ### `loop_variable`: L0
@@ -135,8 +138,6 @@ A real mistake is a wrong rule (misconception) or a broken rule (error) that the
 
 - **ForInitRepeats.** Wrong rule: "The initialization of a for loop runs again after a pass of the body." Right rule: "The initialization runs exactly once, before the first condition test."
 - **StateChangeIgnoredAcrossPasses.** Wrong rule: "Values changed by one pass of a loop (other than the loop variable) do not affect later passes." Right rule: "Each pass starts from the state left by the previous pass, so a change in one pass carries into the next ones."
-
-Read a second time at another concept and therefore not counted again: LoopHeaderIsEquations at `loop_control`; ForInitRepeats at `loop_variable`.
 
 **Yes.** Root cause: `for_loop`, with ForInitRepeats.
 
@@ -176,6 +177,19 @@ The components are two or more levels apart, so the answer is marked **LOW coher
 - Adjacent levels are coherent. Jin et al. 2019, p. 1338: “each student produced responses at adjacent levels, suggesting that those students’ ideas are coherent to a certain degree”.
 - Far apart, no inference. Jin et al. 2019, p. 1337: “If the result shows evidence of ‘knowledge-in-pieces’ (e.g. probabilities of responses at different levels are about the same) … we cannot make any inferences about the students’ levels”.
 
+## Step 6. The L4 check: does the answer go beyond the question?
+
+L4 is not a level of one concept. It is decided once for the whole answer, and only when the level so far is L3: the levels build on each other, so an answer must first relate the parts before it can go beyond them. The answer is L4 when at least one correct sentence adds something that is in neither the question nor the code. Doing what the question asks is L3, even when the question itself gives a change, an error or a new problem.
+
+**Not made.** A real mistake is held, so the level is L0 and the check is not made.
+
+**Where this step comes from**
+
+- **This step is this project's own.** It applies the definition of the highest SOLO level to the whole answer.
+- Lister et al. 2006: an extended abstract response "goes beyond the immediate problem to be solved, and links the problem to a broader context".
+- Vrachnos & Jimoyiannis 2017: L4 is "going beyond key programming principles or the problem assigned"; modifying given code is coded as relational (L3).
+- These two quotations are those given in the task description for this step; they were not checked again against the papers here.
+
 ## Conclusion
 
 5 components; a real mistake is held (ForInitRepeats at `for_loop`); so the overall level is **L0**. Shares: L0 0.80, L2 0.20; LOW coherence.
@@ -199,3 +213,4 @@ The quotations and page numbers on this page are those given in the LP test inst
 - Where the sources disagree: Jimoyiannis (2011) codes some misconception-driven answers at L1 to L2, not L0, and modifying given code as L3, not L4 (also Vrachnos & Jimoyiannis 2017).
 
 The rule and how it was made are in the [folder README](../../README.md).
+- Lister et al. 2006 and Vrachnos & Jimoyiannis 2017: what makes an answer extended abstract (step 6).

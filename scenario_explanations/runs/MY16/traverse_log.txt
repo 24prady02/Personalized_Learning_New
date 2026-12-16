@@ -1,6 +1,6 @@
 clauses: sum adds every element, giving 22 | max starts at 4 and keeps the biggest, 9 | For avg, sum / a.length is divided first as ints, 22 / 4 = 5, and then the (double) makes it 5.0
 start: generic concepts whose tagging text occurs in the answer: assignment
-start: BM25 of the answer against each tagged concept: accumulator_pattern 24.23 (hits 1), arithmetic_operators 23.06 (hits 1), running_extreme 21.49 (hits 2), loop_body 18.47 (hits 1), for_loop 18.13 (hits 1), compound_assignment 17.90 (hits 1), loop_control 17.72 (hits 1), array_traversal 16.34 (hits 2), assignment 15.20 (hits 1), explicit_cast 15.12 (hits 1), type_conversion 14.88 (hits 1), string_concatenation 14.62 (hits 1), indexing 12.13 (hits 1), if_statement 12.06 (hits 1), println 11.61 (hits 1), array_declaration 11.47 (hits 1), increment_operators 10.82 (hits 1), length_field 10.75 (hits 1), loop_scope 10.70 (hits 1), loop_variable 9.28 (hits 1), control_flow 8.50 (hits 1), boolean_expression 8.24 (hits 2), comparison_operators 6.93 (hits 1), array_initializer 6.81 (hits 1), array_bounds 6.51 (hits 1), string_conversion 5.35 (hits 2), data_structure 1.64 (hits 1)
+start: BM25 of the answer against each tagged concept: accumulator_pattern 24.19 (hits 1), arithmetic_operators 23.03 (hits 1), running_extreme 21.46 (hits 2), loop_body 18.40 (hits 1), for_loop 18.34 (hits 1), compound_assignment 17.87 (hits 1), loop_control 17.68 (hits 1), array_traversal 16.31 (hits 2), assignment 15.15 (hits 1), explicit_cast 15.10 (hits 1), type_conversion 14.86 (hits 1), string_concatenation 14.59 (hits 1), indexing 12.11 (hits 1), if_statement 12.09 (hits 1), println 11.59 (hits 1), array_declaration 11.45 (hits 1), increment_operators 10.79 (hits 1), length_field 10.74 (hits 1), loop_scope 10.68 (hits 1), loop_variable 9.26 (hits 1), control_flow 8.47 (hits 1), boolean_expression 8.22 (hits 2), comparison_operators 6.91 (hits 1), array_initializer 6.80 (hits 1), array_bounds 6.50 (hits 1), string_conversion 5.35 (hits 2), data_structure 1.64 (hits 1)
 start: chosen accumulator_pattern, arithmetic_operators, running_extreme
 start concepts (3): accumulator_pattern, arithmetic_operators, running_extreme
 --- depth 1: current concepts ['accumulator_pattern', 'arithmetic_operators', 'running_extreme']
@@ -26,7 +26,7 @@ start concepts (3): accumulator_pattern, arithmetic_operators, running_extreme
     lvl:running_extreme@L1#0 -> shown (0.23) "max starts at 4 and keeps the biggest, 9"
   kept: mis:running_extreme->ExtremeStartsAtZero [correct, tier 2, 0.60], mis:accumulator_pattern->StateChangeIgnoredAcrossPasses [correct, tier 2, 0.42], lvl:accumulator_pattern@L2#1 [shown, tier 2, 0.38]
   clause coverage: c1 <- mis:accumulator_pattern->StateChangeIgnoredAcrossPasses; c2 <- mis:accumulator_pattern->StateChangeIgnoredAcrossPasses; c3 uncovered
-  uncovered clauses bring in: explicit_cast (15.09), compound_assignment (14.25), for_loop (13.50)
+  uncovered clauses bring in: explicit_cast (15.06), compound_assignment (14.22), for_loop (13.64)
   not yet read: own edges of compound_assignment, own edges of explicit_cast, own edges of for_loop, par:running_extreme~accumulator_pattern, par:string_concatenation~arithmetic_operators, pre:arithmetic_operators->expression, pre:array_traversal->running_extreme, pre:compound_assignment->accumulator_pattern, pre:loop_body->accumulator_pattern
 --- depth 2: current concepts ['accumulator_pattern', 'arithmetic_operators', 'running_extreme', 'explicit_cast', 'compound_assignment', 'for_loop']
   accumulator_pattern (concept edges): 3 candidates -> kept par:running_extreme~accumulator_pattern (0.50), pre:loop_body->accumulator_pattern (0.30), pre:compound_assignment->accumulator_pattern (0.20)
@@ -53,10 +53,10 @@ start concepts (3): accumulator_pattern, arithmetic_operators, running_extreme
     lvl:compound_assignment@L3#3 -> shown (0.30) "sum adds every element, giving 22"
     lvl:compound_assignment@L2#1 -> shown (0.14) "sum adds every element, giving 22"
     lvl:compound_assignment@L3#0 -> not applied (0.00) ""
-  for_loop (misconceptions): 21 candidates -> kept mis:for_loop->ForIsConditional (0.40), mis:for_loop->LoopCountIsStatementCount (0.30), mis:for_loop->ProgramEndsAfterLoop (0.30)
-    mis:for_loop->ForIsConditional -> correct (0.36) "sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9"
-    mis:for_loop->LoopCountIsStatementCount -> correct (0.21) "sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9"
-    mis:for_loop->ProgramEndsAfterLoop -> correct (0.24) "For avg, sum / a.length is divided first as ints, 22 / 4 = 5, and then the (double) makes it 5.0"
+  for_loop (misconceptions): 20 candidates -> kept err:for_loop->WrongIterationCount (0.40), mis:for_loop->LoopCountIsStatementCount (0.30), mis:for_loop->ForIsConditional (0.30)
+    err:for_loop->WrongIterationCount -> correct (0.32) "sum adds every element, giving 22"
+    mis:for_loop->LoopCountIsStatementCount -> correct (0.18) "sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9"
+    mis:for_loop->ForIsConditional -> correct (0.26) "sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9"
   for_loop (level ways): 24 candidates -> kept lvl:for_loop@L2#1 (0.40), lvl:for_loop@L3#2 (0.35), lvl:for_loop@L2#0 (0.25)
     lvl:for_loop@L2#1 -> shown (0.32) "sum adds every element, giving 22; max starts at 4 and keeps the biggest, 9"
     lvl:for_loop@L3#2 -> not applied (0.00) ""

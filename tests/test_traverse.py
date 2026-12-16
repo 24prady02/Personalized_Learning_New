@@ -120,6 +120,8 @@ CFG = {**DEFAULT_TRAVERSAL, "width": 3, "depth": 3}
 
 def test_the_model_is_asked_in_two_places_only():
     assert STEPS == ("prune", "label")
+    # with the trial setting l4_after_l3 there is a third place, asked once per answer after the overall level (tests/test_l4_check.py)
+    assert traverse.STEPS_L4 == ("prune", "label", "l4_check") and DEFAULT_TRAVERSAL["l4_after_l3"] is False
     import prompts
     assert not hasattr(prompts, "START") and not hasattr(prompts, "SUFFICIENCY") and not hasattr(prompts, "LEVEL_LADDER")
 

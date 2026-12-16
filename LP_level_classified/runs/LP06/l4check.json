@@ -1,0 +1,26 @@
+{
+ "scenario": "LP06",
+ "base": "L0",
+ "run": false,
+ "why": "the overall level is not L3",
+ "final": "L0",
+ "by": "held mistake",
+ "components": {
+  "for_loop": "L0",
+  "increment_operators": "L2",
+  "loop_body": "L0",
+  "loop_control": "L0",
+  "loop_variable": "L0"
+ },
+ "shares": {
+  "L0": 0.8,
+  "L2": 0.2
+ },
+ "coherent": false,
+ "settings": {
+  "l4_after_l3": true,
+  "l4_check": "clause",
+  "model": "claude-opus-5-5",
+  "backend": "claude-cli"
+ }
+}

@@ -678,7 +678,15 @@ Root-cause walk: held on [], broken at [], prerequisites {'switch_statement': ['
 | println | L2 | output_prediction |  | level_way | Tue, then Wed |  |  |  |
 | switch_statement | L3 | relation_to_neighbour |  | level_way | Case 2 has no break; so it carries on into case 3 and stops at the break there |  | L2 line_by_line_trace, L2 output_prediction |  |
 
-### Overall level: L3
+### Overall level: L2
+
+### The L4 check (after the overall level; this project's own step)
+
+Base level (the rule of overall_level.py: a held mistake -> L0, otherwise the largest share): **L2**
+
+The L4 check was not run: the overall level is not L3. No model question was asked.
+
+**Final overall level: L2** (decided by: largest share)
 
 Clause coverage (final):
 | clause | covered by |
@@ -792,7 +800,10 @@ start concepts (3): break_statement, control_flow, println
   "prune_tools": "llm",
   "model": "claude-opus-5-5",
   "backend": "claude-cli",
-  "level_v2": true
+  "rule_fixes": true,
+  "level_v2": true,
+  "l4_after_l3": true,
+  "l4_as_l3": true
  },
  "clauses": [
   "Tue, then Wed",
@@ -853,7 +864,7 @@ start concepts (3): break_statement, control_flow, println
    ]
   }
  },
- "overall_level": "L3",
+ "overall_level": "L2",
  "paths": [
   {
    "depth": 1,
@@ -1351,6 +1362,25 @@ start concepts (3): break_statement, control_flow, println
  "level_v2": {
   "wrong_ways": [],
   "not_counted": []
+ },
+ "overall_level_stage7": "L3",
+ "overall": {
+  "rule": "LP_level_classified",
+  "components": {
+   "break_statement": "L3",
+   "control_flow": "L2",
+   "println": "L2",
+   "switch_statement": "L3"
+  },
+  "shares": {
+   "L2": 0.5,
+   "L3": 0.5
+  },
+  "coherent": true,
+  "largest_share": "L2",
+  "base_level": "L2",
+  "decided_by": "largest share",
+  "l4_check": "not run"
  }
 }
 ```
