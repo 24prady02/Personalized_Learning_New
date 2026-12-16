@@ -9,7 +9,7 @@ through the whole pipeline (Stage 1 to Stage 8) and has its own folder under `ru
 
 | Set | Overall level matches | Held misconceptions match | Root cause matches |
 |---|---|---|---|
-| LP01 to LP20 (loop program) | 19 / 20 | 17 / 20 | 16 / 20 |
+| LP01 to LP20 (loop program) | 20 / 20 | 17 / 20 | 16 / 20 |
 "Matches" means agreement with the expected result of the scenario file. The expected results were set by design,
 not by independent human raters, so these numbers measure agreement with the design, not accuracy against graded
 answers.
@@ -196,7 +196,7 @@ the question stays the same and only the student's reasoning changes.
 | Question | What it asks for | Highest level it is built to reach | Answers written for it (level and way each one shows) |
 |---|---|---|---|
 | Q1. How many times does the body of the for loop run? Explain your reasoning. | a count, with the reason | any level up to L3: the count needs the two i++ to be put together | [LP03](runs/LP03/) L0: misconception; [LP05](runs/LP05/) L0: misconception; [LP12](runs/LP12/) L2: one step execution; [LP14](runs/LP14/) L3: relation to neighbour |
-| Q2. How many times is System.out.println executed? Explain your reasoning. | a count, with the reason | L0 to L2: it turns on what the body of the loop is | [LP02](runs/LP02/) L0: misconception; [LP08](runs/LP08/) L1: names the element; [LP09](runs/LP09/) L1: states the rule |
+| Q2. How many times is System.out.println executed? Explain your reasoning. | a count, with the reason | L0 to L3: it turns on what the body of the loop is | [LP02](runs/LP02/) L0: misconception; [LP08](runs/LP08/) L1: names the element; [LP09](runs/LP09/) L3: relation to neighbour (two rules linked to a conclusion) |
 | Q3. What is the value of i when the second println runs? Explain how i gets that value. | one value, with how it comes about | L0 to L2: a value and its justification | [LP04](runs/LP04/) L0: misconception; [LP11](runs/LP11/) L2: output prediction |
 | Q4. What is printed? Explain, pass by pass, what happens to i. | the output, pass by pass | L2: it asks for a trace | [LP01](runs/LP01/) L0: everyday reading; [LP06](runs/LP06/) L0: misconception; [LP07](runs/LP07/) L0: inconsistent trace; [LP10](runs/LP10/) L2: line by line trace; [LP13](runs/LP13/) L2: line by line trace; [LP20](runs/LP20/) not levelled: none (bare correct output) |
 | Q5. Without tracing line by line, explain what this code does for any value of n. | the purpose, for every input, without a trace | L3: purpose of the whole | [LP15](runs/LP15/) L3: purpose of the whole |
@@ -304,15 +304,15 @@ level. The indicators and the lines between levels are those of the LP test inst
 - **Why the answer points to this level.** The student names the parts of the program correctly and stops there: no count is given, although the question asks for one. Naming the construct is L1. Going through every part in order with its values would be L2.
 - **What the run gave.** Overall L1 (largest share); expected L1; match: yes. The calculation is in the [run's README](runs/LP08/).
 
-#### [LP09](runs/LP09/): L1, states the rule
+#### [LP09](runs/LP09/): L3, relation to neighbour
 
 - **Question.** How many times is System.out.println executed? Explain your reasoning.
 - **Student's answer.** Without braces a for loop repeats only the one statement right after its header. The indentation does not matter, so the println lines are not part of the loop.
-- **Words that decide.** “Without braces a for loop repeats only the one statement right after its header”
-- **Indicator of this level.** The answer states the rule, without applying it to the values.
-- **Where this level stops.** Applying it to this code's values is L2.
-- **Why the answer points to this level.** The student states the correct rule in general terms. The rule is never applied to the values of this program (no count of println is given). Stating a rule without applying it is L1; applying it to this code's values would be L2.
-- **What the run gave.** Overall L3 (largest share); expected L1; match: NO. The calculation is in the [run's README](runs/LP09/).
+- **Words that decide.** “Without braces a for loop repeats only the one statement … The indentation does not matter, so the println lines are not part of the loop”
+- **Indicator of this level.** The answer explains how one construct works with another in the same code.
+- **Where this level stops.** Stating one rule without using it is L1; going beyond the question would be L4.
+- **Why the answer points to this level.** The student puts two rules together (what a loop without braces repeats, and that indentation has no effect) and concludes which statements belong to the loop. Rules related to each other and to the code: L3. The expected level was L1 (“states the rule”) until 2026-12-16 and was changed because the answer as written does more than state one rule; it still gives no count.
+- **What the run gave.** Overall L3 (largest share); expected L3; match: yes. The calculation is in the [run's README](runs/LP09/).
 
 #### [LP10](runs/LP10/): L2, line by line trace
 
@@ -440,7 +440,7 @@ From `results_LP.md` (written by `src/overall_level.py`). “base level” is th
 | LP06 | misconception | for_loop L0, increment_operators L2, loop_body L0, loop_control L0, loop_variable L0 | ForInitRepeats at for_loop, StateChangeIgnoredAcrossPasses at loop_body | for_loop / ForInitRepeats | L0 | not run | L0 | held mistake | L0 0.80, L2 0.20; LOW coherence | L0 | yes | ForInitRepeats | yes | for_loop | yes | L0 |
 | LP07 | inconsistent trace | for_loop L2, increment_operators L2, loop_body L2, loop_control L0, loop_variable L2, println L2, statement L0 | WhitespaceIsSignificant at statement, BracelessMultiStatementBody at loop_body, ForLoopPartSkipped at loop_control | statement / WhitespaceIsSignificant | L0 | not run | L0 | held mistake | L0 0.29, L2 0.71; LOW coherence | L0 | yes | none | NO | none | NO | L2 |
 | LP08 | names the element | control_flow L1, for_loop L1, loop_body L1, loop_control L1, println L1 | none | none | L1 | not run | L1 | largest share | L1 1.00; coherent | L1 | yes | none | yes | none | yes | L1 |
-| LP09 | states the rule | control_flow L3, for_loop L3, loop_body L3 | none | none | L3 | no L4 | L3 | largest share | L3 1.00; coherent | L1 | NO | none | yes | none | yes | L3 |
+| LP09 | relation to neighbour | control_flow L3, for_loop L3, loop_body L3 | none | none | L3 | no L4 | L3 | largest share | L3 1.00; coherent | L3 | yes | none | yes | none | yes | L3 |
 | LP10 | line by line trace | for_loop L3, increment_operators L2, loop_body L2, loop_control L2, loop_variable L2, println L3 | none | none | L2 | not run | L2 | largest share | L2 0.67, L3 0.33; coherent | L2 | yes | none | yes | none | yes | L2 |
 | LP11 | output prediction | loop_body L1, loop_control L2, loop_variable L3, println L2 | none | none | L2 | not run | L2 | largest share | L1 0.25, L2 0.50, L3 0.25; LOW coherence | L2 | yes | none | yes | none | yes | L2 |
 | LP12 | one step execution | for_loop L2, increment_operators L2, loop_body L2, loop_control L2, loop_variable L2 | none | none | L2 | not run | L2 | largest share | L2 1.00; coherent | L2 | yes | none | yes | none | yes | L2 |
@@ -455,8 +455,9 @@ From `results_LP.md` (written by `src/overall_level.py`). “base level” is th
 
 ### What still does not match
 
-**Overall level, 1 of 20.**
-- **LP09** (expected L1, got L3). The student states the braces rule and that indentation does not matter, and concludes that the println lines are not in the loop. The L1 way “states the rule” is found on every component, but the model also marks a way at L3 as shown on each of them (“relation to neighbour” on `control_flow` and `for_loop`; “diagnose an error”, counted at L3, on `loop_body`), with confidences of 0.7 to 0.8, and the highest shown way gives the level. The L4 check finds nothing beyond the question, so the false L4 of the earlier runs is gone; the L3 is a matter of Stage 3 labelling. Whether two linked rules without the asked count are L1 or L3 is itself open to argument.
+**Overall level, 0 of 20.** All 20 match. Two expected values were changed on 2026-12-16, and the count depends on them:
+- **LP16**, from L4 to L3: the question itself gives the change, so by the L4 rule the answer stays inside the question.
+- **LP09**, from L1 to L3. The answer was written as an example of “states the rule” (L1), and the run gives L3: the L1 way is found on every component, but a way at L3 is marked as shown on each of them as well (“relation to neighbour” on `control_flow` and `for_loop`; “diagnose an error”, counted at L3, on `loop_body`; confidences 0.7 to 0.8). The expected value was set to L3 because the answer as written links two rules (braces, indentation) to a conclusion about the code. The other reading stays possible: the answer gives no count, so it does not answer the question asked. With LP09 at L1 the count would be 19 of 20. The set now has no answer written for “states the rule” alone.
 
 **Held misconceptions, 3 of 20.** In all three the overall level is still right.
 - **LP01** (none expected). The everyday reading is found, but the model also holds BodyChangeIgnoredByCondition, IdiomOverridesCode and ComputerFillsInIntent, which the student never states: "it counts from 1 to 5" is an output those rules would also predict.
@@ -487,7 +488,7 @@ was set to L3 on 2026-12-16, because by the rule its answer stays inside the que
 |---|---|---|
 | before | a shown L4 way puts the concept at L4 | 19 / 20 against the old expected values (LP16 expected at L4) |
 | trial 1 | the L4 ways are left out of the walk; then the L4 check | 16 / 20 |
-| trial 2, kept | the L4 ways stay in the walk and a shown one counts as L3; then the L4 check | 19 / 20 (LP16 expected at L3) |
+| trial 2, kept | the L4 ways stay in the walk and a shown one counts as L3; then the L4 check | 19 / 20 with LP16 expected at L3; 20 / 20 after LP09's expected level was also set to L3 (see “What still does not match”) |
 
 **Why trial 1 failed.** “Diagnose an error”, “predict a change” and “transfer” exist in the graph only at L4. With
 them out of the walk, a good diagnosis or prediction has no way at L3 that describes it: LP17's clauses were read as

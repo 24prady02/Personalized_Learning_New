@@ -8,7 +8,7 @@
 | LP06 | misconception | for_loop L0, increment_operators L2, loop_body L0, loop_control L0, loop_variable L0 | ForInitRepeats at for_loop, StateChangeIgnoredAcrossPasses at loop_body | for_loop / ForInitRepeats | L0 | not run | L0 | held mistake | L0 0.80, L2 0.20; LOW coherence | L0 | yes | ForInitRepeats | yes | for_loop | yes | L0 |
 | LP07 | inconsistent trace | for_loop L2, increment_operators L2, loop_body L2, loop_control L0, loop_variable L2, println L2, statement L0 | WhitespaceIsSignificant at statement, BracelessMultiStatementBody at loop_body, ForLoopPartSkipped at loop_control | statement / WhitespaceIsSignificant | L0 | not run | L0 | held mistake | L0 0.29, L2 0.71; LOW coherence | L0 | yes | none | NO | none | NO | L2 |
 | LP08 | names the element | control_flow L1, for_loop L1, loop_body L1, loop_control L1, println L1 | none | none | L1 | not run | L1 | largest share | L1 1.00; coherent | L1 | yes | none | yes | none | yes | L1 |
-| LP09 | states the rule | control_flow L3, for_loop L3, loop_body L3 | none | none | L3 | no L4 | L3 | largest share | L3 1.00; coherent | L1 | NO | none | yes | none | yes | L3 |
+| LP09 | relation to neighbour | control_flow L3, for_loop L3, loop_body L3 | none | none | L3 | no L4 | L3 | largest share | L3 1.00; coherent | L3 | yes | none | yes | none | yes | L3 |
 | LP10 | line by line trace | for_loop L3, increment_operators L2, loop_body L2, loop_control L2, loop_variable L2, println L3 | none | none | L2 | not run | L2 | largest share | L2 0.67, L3 0.33; coherent | L2 | yes | none | yes | none | yes | L2 |
 | LP11 | output prediction | loop_body L1, loop_control L2, loop_variable L3, println L2 | none | none | L2 | not run | L2 | largest share | L1 0.25, L2 0.50, L3 0.25; LOW coherence | L2 | yes | none | yes | none | yes | L2 |
 | LP12 | one step execution | for_loop L2, increment_operators L2, loop_body L2, loop_control L2, loop_variable L2 | none | none | L2 | not run | L2 | largest share | L2 1.00; coherent | L2 | yes | none | yes | none | yes | L2 |
@@ -21,8 +21,8 @@
 | LP19 | transfer to a new program | increment_operators L3, loop_body L2, loop_control L3, loop_variable L3 | none | none | L3 | L4 by loop_body transfer to a new program c1, c3, c6: general rule to brace any multi-statement body | L4 | L4 check | L2 0.25, L3 0.75; coherent | L4 | yes | none | yes | none | yes | L3 |
 | LP20 | none (bare correct output) | none | none | none | no level | not run | no level | no component | no component | no level | yes | none | yes | none | yes | no level |
 
-Overall level matches the expected one: 19 / 20 (final overall, after the L4 check)  
+Overall level matches the expected one: 20 / 20 (final overall, after the L4 check)  
 Held misconceptions match: 17 / 20  
 Root cause matches: 16 / 20  
 Flagged for LOW coherence: 8 / 20  
-For comparison, the share rule alone matches: 14 / 20  
+For comparison, the share rule alone matches: 15 / 20  

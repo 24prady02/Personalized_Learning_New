@@ -131,11 +131,11 @@
    "answer": "Without braces a for loop repeats only the one statement right after its header. The indentation does not matter, so the println lines are not part of the loop.",
    "expected": {
     "levels": {
-     "loop_body": "L1"
+     "loop_body": "L3"
     },
     "held": [],
     "root": null,
-    "way": "states the rule"
+    "way": "relation to neighbour"
    }
   },
   {

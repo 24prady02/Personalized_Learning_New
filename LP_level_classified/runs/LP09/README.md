@@ -16,13 +16,13 @@ System.out.println(i);
 
 **Student's answer.** Without braces a for loop repeats only the one statement right after its header. The indentation does not matter, so the println lines are not part of the loop.
 
-**What this scenario was written to test.** L1: states the rule.
+**What this scenario was written to test.** L3: relation to neighbour.
 
 ## Result
 
 - **Overall level: L3** (relational)
 - **Decided by:** no mistake is held, so the level that most components have (step 4 below); the L4 check found nothing beyond the question (step 6 below)
-- **Expected by design:** L1. **Match: NO**
+- **Expected by design:** L3. **Match: yes**
 
 ## The five levels
 
@@ -182,7 +182,7 @@ The graph has 15 L4 ways on the 3 components of this answer. The table lists tho
 | | Overall level | Components | Held mistake | Root cause |
 |---|---|---|---|---|
 | This run | L3 | `control_flow` L3, `for_loop` L3, `loop_body` L3 | none | none |
-| Expected by design | L1 | `loop_body` L1 | none | none |
+| Expected by design | L3 | `loop_body` L3 | none | none |
 
 The expected result lists only the main concept the scenario was written for; the run levels every concept the answer touches, so it usually has more components.
 

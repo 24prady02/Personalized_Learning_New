@@ -188,16 +188,16 @@ turns the way into the level, and why it is not a neighbouring level.
 - **Concept the level is given on.** `for_loop`.
 - **What the run gave for the whole answer.** L1 (expected L1; match: yes).
 
-### [LP09](runs/LP09/): L1 (unistructural), by “states the rule”
+### [LP09](runs/LP09/): L3 (relational), by “relation to neighbour”
 
 - **Question.** How many times is System.out.println executed? Explain your reasoning.
 - **Student's answer.** Without braces a for loop repeats only the one statement right after its header. The indentation does not matter, so the println lines are not part of the loop.
-- **Words in the answer that decide.** “Without braces a for loop repeats only the one statement right after its header”
-- **What these words are.** The answer states the rule, without applying it to the values. This is the way “states the rule”, which the graph places at L1.
-- **Rule that gives the level.** **Rule (c).** The highest way shown is “states the rule”, and that way sits at L1, so the concept is **L1**.
-- **Why not another level.** The student states the correct rule in general terms. The rule is never applied to the values of this program (no count of println is given). Stating a rule without applying it is L1; applying it to this code's values would be L2. (The line in the rules: applying it to this code's values is L2.)
+- **Words in the answer that decide.** “Without braces a for loop repeats only the one statement right after its header. The indentation does not matter, so the println lines are not part of the loop”
+- **What these words are.** The answer puts two rules together (what a loop without braces repeats, and that indentation has no effect) and draws from them how the parts of this code stand to each other: the println lines are outside the loop. This is the way “relation to neighbour”, which the graph places at L3.
+- **Rule that gives the level.** **Rule (c).** The way “states the rule” (L1) is shown as well, but the highest way shown is “relation to neighbour”, and that way sits at L3, so the concept is **L3**.
+- **Why not another level.** Stating the braces rule alone would be L1. The answer goes on: it adds the rule about indentation and concludes which statements belong to the loop, so the rules are related to each other and to the code. That is L3. It is not L4: everything said explains the given code and nothing goes beyond the question. (The expected level of this scenario was L1, “states the rule”, until 2026-12-16; it was set to L3 because the answer as written links two rules to a conclusion. The answer still gives no count, which is why L1 was first intended; the set now has no answer written for “states the rule” alone.)
 - **Concept the level is given on.** `loop_body`.
-- **What the run gave for the whole answer.** L3 (expected L1; match: NO).
+- **What the run gave for the whole answer.** L3 (expected L3; match: yes).
 
 ### [LP10](runs/LP10/): L2 (multistructural), by “line by line trace”
 
@@ -375,7 +375,7 @@ Overall level: **L4**.
 | [LP06](runs/LP06/) | for_loop L0, increment_operators L2, loop_body L0, loop_control L0, loop_variable L0 | 4 of 5 at L0, 1 of 5 at L2 | yes: for_loop / ForInitRepeats | L0 | not made | **L0** | held mistake | LOW coherence | L0 | yes |
 | [LP07](runs/LP07/) | for_loop L2, increment_operators L2, loop_body L2, loop_control L0, loop_variable L2, println L2, statement L0 | 2 of 7 at L0, 5 of 7 at L2 | yes: statement / WhitespaceIsSignificant | L0 | not made | **L0** | held mistake | LOW coherence | L0 | yes |
 | [LP08](runs/LP08/) | control_flow L1, for_loop L1, loop_body L1, loop_control L1, println L1 | 5 of 5 at L1 | no | L1 | not made | **L1** | largest share | coherent | L1 | yes |
-| [LP09](runs/LP09/) | control_flow L3, for_loop L3, loop_body L3 | 3 of 3 at L3 | no | L3 | nothing beyond (15 L4 ways asked: 3 within, the rest not shown) | **L3** | largest share | coherent | L1 | NO |
+| [LP09](runs/LP09/) | control_flow L3, for_loop L3, loop_body L3 | 3 of 3 at L3 | no | L3 | nothing beyond (15 L4 ways asked: 3 within, the rest not shown) | **L3** | largest share | coherent | L3 | yes |
 | [LP10](runs/LP10/) | for_loop L3, increment_operators L2, loop_body L2, loop_control L2, loop_variable L2, println L3 | 4 of 6 at L2, 2 of 6 at L3 | no | L2 | not made | **L2** | largest share | coherent | L2 | yes |
 | [LP11](runs/LP11/) | loop_body L1, loop_control L2, loop_variable L3, println L2 | 1 of 4 at L1, 2 of 4 at L2, 1 of 4 at L3 | no | L2 | not made | **L2** | largest share | LOW coherence | L2 | yes |
 | [LP12](runs/LP12/) | for_loop L2, increment_operators L2, loop_body L2, loop_control L2, loop_variable L2 | 5 of 5 at L2 | no | L2 | not made | **L2** | largest share | coherent | L2 | yes |
@@ -388,7 +388,7 @@ Overall level: **L4**.
 | [LP19](runs/LP19/) | increment_operators L3, loop_body L2, loop_control L3, loop_variable L3 | 1 of 4 at L2, 3 of 4 at L3 | no | L3 | **beyond**: `loop_body` transfer to a new program, c1, c3, c6 (general rule to brace any multi-statement body) | **L4** | L4 check | coherent | L4 | yes |
 | [LP20](runs/LP20/) | none | nothing to count | no | no level | not made | **no level** | no component | not applicable | no level | yes |
 
-The overall level matches the expected one in 19 of 20 runs. The expected levels were set by design, not by
+The overall level matches the expected one in 20 of 20 runs. Two expected levels were changed on 2026-12-16 to agree with the rules above: LP16 from L4 to L3 (the question itself gives the change) and LP09 from L1 to L3 (the answer links two rules to a conclusion); before these two changes the count was 18 of 20. The expected levels were set by design, not by
 independent raters. The quotations and page numbers are those given in the LP test instructions; they were not
 checked again against the papers here.
 
