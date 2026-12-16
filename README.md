@@ -263,6 +263,8 @@ A student can show the same level in different ways. One explains the rule, anot
 
 So L1 always has 2 ways and L2 always 3, while L0 (1–20), L3 (2–11) and L4 (3–10) vary by concept.
 
+**How the L4 ways are used.** The graph files "predict a change", "diagnose an error" and "transfer to a new program" at L4, and this section describes the graph as it is. In the diagnosis a concept is never given L4: a shown L4 way counts as L3 for its concept (Stage 6.3), and the same L4 ways are then put to the model once more for the whole answer, only when its overall level is L3, to decide whether the answer goes beyond the question and the code (Stage 8). Doing what the question asks, even a change, an error or a new program that the question itself gives, is L3.
+
 **Example, `for_loop` (37 ways):**
 
 | Level | Ways | One of them (exact rule) |
